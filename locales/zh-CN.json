@@ -1722,6 +1722,8 @@
             "errors": {
                 "invalidUrl": "无效的模型 URL 格式",
                 "noVersions": "此模型没有可用版本",
+                "linkedFileNotFound": "[TODO: Translate] File {fileId} was not found in the requested model version.",
+                "linkedFileNotWeightFile": "[TODO: Translate] File {fileId} is not a downloadable model file.",
                 "mixedSources": "无法在同一批次中混合使用 CivitAI 和 Hugging Face / ModelScope URL。",
                 "noModelFiles": "在此仓库中未找到模型文件。"
             },
@@ -2818,7 +2820,9 @@
             "noItemsSelected": "未选中要删除的 {type}",
             "deleteError": "错误：{message}",
             "deleteSuccess": "成功删除 {count} 个 {type}",
-            "deleteFailed": "删除 {type} 失败：{message}"
+            "deleteFailed": "删除 {type} 失败：{message}",
+            "deletePartialFailed": "[TODO: Translate] Failed to delete {failed} selected {type}: {message}",
+            "cacheUpdateFailed": "[TODO: Translate] The files were deleted but the library cache could not be updated. Run Rebuild Cache to refresh the list."
         },
         "controls": {
             "reloadFailed": "重新加载 {pageType} 失败：{message}",
