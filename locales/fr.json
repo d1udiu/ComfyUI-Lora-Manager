@@ -156,7 +156,9 @@
             "embeddingNameCopied": "Syntaxe dembedding copiée",
             "modelNameCopied": "Nom du modèle copié",
             "sendCheckpointToWorkflow": "Envoyer vers ComfyUI",
-            "sendEmbeddingToWorkflow": "Envoyer vers ComfyUI"
+            "sendEmbeddingToWorkflow": "Envoyer vers ComfyUI",
+            "openInComfyUI": "Ouvrir dans ComfyUI",
+            "copyWorkflowToClipboard": "Copier le workflow dans le presse-papiers"
         },
         "nsfw": {
             "matureContent": "Contenu pour adultes",
@@ -244,6 +246,7 @@
             "checkpoints": "Checkpoints",
             "embeddings": "Embeddings",
             "other": "Autres",
+            "workflows": "Workflows",
             "statistics": "Statistiques"
         },
         "search": {
@@ -633,6 +636,11 @@
             "defaultControlnetRootHelp": "Définir le répertoire racine ControlNet par défaut pour les téléchargements, imports et déplacements",
             "enableOtherModels": "Gestion des autres modèles",
             "enableOtherModelsHelp": "Lorsque cette option est désactivée, les dossiers VAE / Upscaler / Text Encoder / CLIP Vision / ControlNet ne sont pas analysés, la page Autres modèles reste désactivée et ces types de modèles ne peuvent pas être téléchargés.",
+            "enableWorkflows": "Gestion des workflows",
+            "enableWorkflowsHelp": "Lorsque cette option est désactivée, le dossier de la bibliothèque des workflows n'est pas analysé, la page Workflows reste désactivée et les ressources Workflow de CivitAI ne peuvent pas être liées ni téléchargées.",
+            "workflowFolder": "Dossier de la bibliothèque des workflows",
+            "workflowFolderHelp": "Dossier unique analysé pour les fichiers JSON de workflow ComfyUI. Géré uniquement par LoRA Manager (non partagé avec ComfyUI) ; les modifications s'appliquent immédiatement.",
+            "workflowFolderPlaceholder": "/path/to/workflows",
             "otherSubTypes": "Types de modèles gérés",
             "otherSubTypesHelp": "Choisissez les catégories d’autres modèles analysées et affichées sur la page Autres modèles.",
             "subTypeVae": "VAE",
@@ -1445,6 +1453,49 @@
             "openSettings": "Ouvrir les paramètres",
             "openModelPaths": "Configurer les dossiers de modèles",
             "openSettingsFolder": "Ouvrir le dossier des paramètres"
+        }
+    },
+    "workflows": {
+        "title": "Workflows",
+        "contextMenu": {
+            "sendToComfy": "Ouvrir dans ComfyUI",
+            "updateFromComfy": "Mettre à jour depuis ComfyUI",
+            "copyWorkflow": "Copier le workflow",
+            "restoreDownloaded": "Restaurer la version téléchargée"
+        },
+        "sendToComfy": {
+            "success": "Workflow envoyé vers ComfyUI",
+            "failed": "Échec de l'envoi du workflow : {message}"
+        },
+        "restoreDownloaded": {
+            "title": "Restaurer la version téléchargée ?",
+            "message": "Cela supprime les modifications locales et restaure le workflow dans sa version téléchargée.",
+            "confirmButton": "Restaurer",
+            "restoring": "Restauration du workflow en cours...",
+            "success": "Workflow restauré dans sa version téléchargée",
+            "failed": "Échec de la restauration du workflow : {message}"
+        },
+        "updateFromComfy": {
+            "success": "Workflow mis à jour depuis ComfyUI",
+            "noChanges": "Aucune modification à réécrire depuis ComfyUI",
+            "cancelled": "Mise à jour annulée",
+            "failed": "Échec de la mise à jour depuis ComfyUI : {message}"
+        },
+        "copyWorkflow": {
+            "failed": "Échec de la copie du workflow : {message}"
+        },
+        "disabled": {
+            "title": "La gestion des workflows est désactivée",
+            "description": "Activez-la pour analyser et gérer les fichiers de workflow ComfyUI, conserver leurs métadonnées et aperçus CivitAI et les envoyer dans le graphe ComfyUI en cours d'exécution.",
+            "enableButton": "Activer les workflows",
+            "hint": "Vous pourrez désactiver cette fonctionnalité plus tard dans Paramètres > Bibliothèque.",
+            "enableFailed": "Échec de l'activation des workflows"
+        },
+        "noPaths": {
+            "title": "Aucun dossier de workflows configuré",
+            "description": "La gestion des workflows est activée, mais aucun dossier de workflows n'est configuré. Indiquez le dossier de workflows dans Paramètres → Bibliothèque, puis rechargez cette page.",
+            "hint": "Le dossier de la bibliothèque des workflows est distinct de la liste de workflows intégrée à ComfyUI.",
+            "openSettings": "Ouvrir les paramètres"
         }
     },
     "sidebar": {
@@ -2271,6 +2322,10 @@
         "other": {
             "title": "Initialisation du gestionnaire Autres modèles",
             "message": "Analyse et construction du cache de modèles. Cela peut prendre quelques minutes..."
+        },
+        "workflows": {
+            "title": "Initialisation du gestionnaire de workflows",
+            "message": "Scan et construction du cache workflow. Cela peut prendre quelques minutes..."
         },
         "recipes": {
             "title": "Initialisation du gestionnaire de recipes",
