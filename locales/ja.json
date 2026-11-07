@@ -262,7 +262,8 @@
                 "title": "レシピタイトル",
                 "loraName": "LoRAファイル名",
                 "loraModel": "LoRAモデル名",
-                "prompt": "プロンプト"
+                "prompt": "プロンプト",
+                "triggerWords": "[TODO: Translate] Trigger Words"
             }
         },
         "filter": {
@@ -704,7 +705,16 @@
             "pathPlaceholder": "パスを入力...",
             "go": "移動",
             "emptyFolder": "サブフォルダがありません",
-            "loadError": "ディレクトリの読み込みに失敗しました"
+            "loadError": "ディレクトリの読み込みに失敗しました",
+            "newFolder": "新規フォルダ",
+            "newFolderPlaceholder": "フォルダ名",
+            "create": "作成",
+            "cancel": "キャンセル",
+            "createError": "フォルダの作成に失敗しました",
+            "nameRequired": "フォルダ名を入力してください",
+            "nameInvalid": "フォルダ名に無効な文字が含まれています",
+            "alreadyExists": "同じ名前のフォルダが既に存在します",
+            "permissionDenied": "権限がありません"
         },
         "pathValidation": {
             "valid": "パスは有効です",
@@ -749,10 +759,12 @@
                 "customTemplate": "カスタムテンプレート"
             },
             "customTemplatePlaceholder": "カスタムテンプレートを入力（例：{base_model}/{author}/{first_tag}）",
+            "workflowHint": "[TODO: Translate] Applies to workflow downloads and to Auto-Organize on the Workflows page.",
             "modelTypes": {
                 "lora": "LoRA",
                 "checkpoint": "Checkpoint",
-                "embedding": "Embedding"
+                "embedding": "Embedding",
+                "workflow": "[TODO: Translate] Workflow"
             },
             "baseModelPathMappings": "ベースモデルパスマッピング",
             "baseModelPathMappingsHelp": "特定のベースモデルのフォルダ名をカスタマイズ（例：\"Flux.1 D\" → \"flux\"）",

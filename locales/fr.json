@@ -262,7 +262,8 @@
                 "title": "Titre de la recipe",
                 "loraName": "Nom de fichier LoRA",
                 "loraModel": "Nom du modèle LoRA",
-                "prompt": "Prompt"
+                "prompt": "Prompt",
+                "triggerWords": "[TODO: Translate] Trigger Words"
             }
         },
         "filter": {
@@ -704,7 +705,16 @@
             "pathPlaceholder": "Saisir un chemin...",
             "go": "Aller",
             "emptyFolder": "Aucun sous-dossier",
-            "loadError": "Échec du chargement du dossier"
+            "loadError": "Échec du chargement du dossier",
+            "newFolder": "Nouveau dossier",
+            "newFolderPlaceholder": "Nom du dossier",
+            "create": "Créer",
+            "cancel": "Annuler",
+            "createError": "Échec de la création du dossier",
+            "nameRequired": "Saisissez un nom de dossier",
+            "nameInvalid": "Le nom du dossier contient des caractères invalides",
+            "alreadyExists": "Un dossier portant ce nom existe déjà",
+            "permissionDenied": "Permission refusée"
         },
         "pathValidation": {
             "valid": "Le chemin est valide",
@@ -749,10 +759,12 @@
                 "customTemplate": "Modèle personnalisé"
             },
             "customTemplatePlaceholder": "Entrez un modèle personnalisé (ex: {base_model}/{author}/{first_tag})",
+            "workflowHint": "[TODO: Translate] Applies to workflow downloads and to Auto-Organize on the Workflows page.",
             "modelTypes": {
                 "lora": "LoRA",
                 "checkpoint": "Checkpoint",
-                "embedding": "Embedding"
+                "embedding": "Embedding",
+                "workflow": "[TODO: Translate] Workflow"
             },
             "baseModelPathMappings": "Mappages de chemin de modèle de base",
             "baseModelPathMappingsHelp": "Personnaliser les noms de dossiers pour des modèles de base spécifiques (ex: \"Flux.1 D\" → \"flux\")",
