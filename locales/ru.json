@@ -263,7 +263,7 @@
                 "loraName": "Имя файла LoRA",
                 "loraModel": "Название модели LoRA",
                 "prompt": "Промпт",
-                "triggerWords": "[TODO: Translate] Trigger Words"
+                "triggerWords": "Триггерные слова"
             }
         },
         "filter": {
@@ -389,6 +389,7 @@
             "contentFiltering": "Фильтрация контента",
             "downloads": "Загрузки",
             "videoSettings": "Настройки видео",
+            "cardPreview": "Превью карточек",
             "layoutSettings": "Настройки макета",
             "licenseIcons": "Значки лицензии",
             "misc": "Разное",
@@ -412,7 +413,30 @@
             "interface": "Интерфейс",
             "library": "Библиотека",
             "organization": "Организация",
+            "about": "О программе",
             "modelPaths": "Пути к моделям"
+        },
+        "about": {
+            "environmentTitle": "Окружение",
+            "environmentDescription": "Версии, используемые LoRA Manager и ComfyUI.",
+            "copy": "Скопировать",
+            "appVersion": "LoRA Manager",
+            "comfyuiVersion": "ComfyUI",
+            "frontendVersion": "Фронтенд ComfyUI",
+            "pythonVersion": "Python",
+            "os": "ОС",
+            "browser": "Браузер",
+            "hint": "Прикладывайте эти сведения при сообщении о проблеме.",
+            "unavailable": "Недоступно",
+            "copySuccess": "Сведения об окружении скопированы",
+            "copyFailed": "Не удалось скопировать сведения об окружении",
+            "linksTitle": "Поддержка и ссылки",
+            "links": {
+                "reportIssue": "Сообщить о проблеме",
+                "wiki": "Wiki документации",
+                "github": "Репозиторий GitHub",
+                "discord": "Присоединиться к Discord"
+            }
         },
         "search": {
             "placeholder": "Поиск в настройках...",
@@ -440,6 +464,18 @@
         "videoSettings": {
             "autoplayOnHover": "Автовоспроизведение видео при наведении",
             "autoplayOnHoverHelp": "Воспроизводить превью видео только при наведении курсора"
+        },
+        "cardPreview": {
+            "cycleOnHover": "Переключать примеры изображений при наведении",
+            "cycleOnHoverHelp": "При наведении на карточку с превью изображения по очереди показываются примеры изображений. Выбранное изображение превью остаётся неизменным. На превью видео это не влияет.",
+            "cycleInterval": "Интервал переключения",
+            "cycleIntervalHelp": "Время между сменой примеров изображений при наведении на карточку.",
+            "cycleIntervalOptions": {
+                "fast": "Быстрый (2 секунды)",
+                "normal": "Обычный (3 секунды)",
+                "relaxed": "Неспешный (5 секунд)",
+                "slow": "Медленный (8 секунд)"
+            }
         },
         "autoOrganizeExclusions": {
             "label": "Исключения автосортировки",
@@ -759,12 +795,12 @@
                 "customTemplate": "Пользовательский шаблон"
             },
             "customTemplatePlaceholder": "Введите пользовательский шаблон (например, {base_model}/{author}/{first_tag})",
-            "workflowHint": "[TODO: Translate] Applies to workflow downloads and to Auto-Organize on the Workflows page.",
+            "workflowHint": "Применяется к загрузкам workflow и автоматической организации на странице Workflows.",
             "modelTypes": {
                 "lora": "LoRA",
                 "checkpoint": "Checkpoint",
                 "embedding": "Embedding",
-                "workflow": "[TODO: Translate] Workflow"
+                "workflow": "Workflow"
             },
             "baseModelPathMappings": "Сопоставления путей базовых моделей",
             "baseModelPathMappingsHelp": "Настройте имена папок для конкретных базовых моделей (например, \"Flux.1 D\" → \"flux\")",

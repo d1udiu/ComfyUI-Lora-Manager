@@ -263,7 +263,7 @@
                 "loraName": "LoRA 文件名",
                 "loraModel": "LoRA 模型名称",
                 "prompt": "提示词",
-                "triggerWords": "[TODO: Translate] Trigger Words"
+                "triggerWords": "触发词"
             }
         },
         "filter": {
@@ -389,6 +389,7 @@
             "contentFiltering": "内容过滤",
             "downloads": "下载",
             "videoSettings": "视频设置",
+            "cardPreview": "卡片预览",
             "layoutSettings": "布局设置",
             "licenseIcons": "许可协议图标",
             "misc": "其他",
@@ -412,7 +413,30 @@
             "interface": "界面",
             "library": "库",
             "organization": "整理",
+            "about": "关于",
             "modelPaths": "模型路径"
+        },
+        "about": {
+            "environmentTitle": "环境",
+            "environmentDescription": "LoRA Manager 与 ComfyUI 使用的版本。",
+            "copy": "复制",
+            "appVersion": "LoRA Manager",
+            "comfyuiVersion": "ComfyUI",
+            "frontendVersion": "ComfyUI 前端",
+            "pythonVersion": "Python",
+            "os": "操作系统",
+            "browser": "浏览器",
+            "hint": "报告问题时请附上这些信息。",
+            "unavailable": "不可用",
+            "copySuccess": "环境信息已复制",
+            "copyFailed": "复制环境信息失败",
+            "linksTitle": "支持与链接",
+            "links": {
+                "reportIssue": "报告问题",
+                "wiki": "文档 Wiki",
+                "github": "GitHub 仓库",
+                "discord": "加入 Discord"
+            }
         },
         "search": {
             "placeholder": "搜索设置...",
@@ -440,6 +464,18 @@
         "videoSettings": {
             "autoplayOnHover": "悬停时自动播放视频",
             "autoplayOnHoverHelp": "仅在悬停时播放视频预览"
+        },
+        "cardPreview": {
+            "cycleOnHover": "悬停时轮播示例图片",
+            "cycleOnHoverHelp": "悬停在带有图片预览的卡片上时，会轮播其示例图片。所选预览图片本身不会改变。视频预览不受影响。",
+            "cycleInterval": "轮播间隔",
+            "cycleIntervalHelp": "悬停卡片时，示例图片切换的时间间隔。",
+            "cycleIntervalOptions": {
+                "fast": "快（2 秒）",
+                "normal": "正常（3 秒）",
+                "relaxed": "舒缓（5 秒）",
+                "slow": "慢（8 秒）"
+            }
         },
         "autoOrganizeExclusions": {
             "label": "自动整理排除项",
@@ -759,12 +795,12 @@
                 "customTemplate": "自定义模板"
             },
             "customTemplatePlaceholder": "输入自定义模板（如：{base_model}/{author}/{first_tag}）",
-            "workflowHint": "[TODO: Translate] Applies to workflow downloads and to Auto-Organize on the Workflows page.",
+            "workflowHint": "适用于工作流下载以及工作流页面上的自动整理。",
             "modelTypes": {
                 "lora": "LoRA",
                 "checkpoint": "Checkpoint",
                 "embedding": "Embedding",
-                "workflow": "[TODO: Translate] Workflow"
+                "workflow": "工作流"
             },
             "baseModelPathMappings": "基础模型路径映射",
             "baseModelPathMappingsHelp": "为特定基础模型自定义文件夹名称（如“Flux.1 D”→“flux”）",

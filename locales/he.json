@@ -263,7 +263,7 @@
                 "loraName": "שם קובץ LoRA",
                 "loraModel": "שם מודל LoRA",
                 "prompt": "פרומפט",
-                "triggerWords": "[TODO: Translate] Trigger Words"
+                "triggerWords": "מילות טריגר"
             }
         },
         "filter": {
@@ -389,6 +389,7 @@
             "contentFiltering": "סינון תוכן",
             "downloads": "הורדות",
             "videoSettings": "הגדרות וידאו",
+            "cardPreview": "תצוגה מקדימה של כרטיסים",
             "layoutSettings": "הגדרות פריסה",
             "licenseIcons": "סמלי רישיון",
             "misc": "שונות",
@@ -412,7 +413,30 @@
             "interface": "ממשק",
             "library": "ספרייה",
             "organization": "ארגון",
+            "about": "אודות",
             "modelPaths": "נתיבי מודלים"
+        },
+        "about": {
+            "environmentTitle": "סביבה",
+            "environmentDescription": "הגרסאות שבהן משתמשים LoRA Manager ו-ComfyUI.",
+            "copy": "העתק",
+            "appVersion": "LoRA Manager",
+            "comfyuiVersion": "ComfyUI",
+            "frontendVersion": "ComfyUI Frontend",
+            "pythonVersion": "Python",
+            "os": "מערכת הפעלה",
+            "browser": "דפדפן",
+            "hint": "כלול את המידע הזה בעת דיווח על בעיה.",
+            "unavailable": "לא זמין",
+            "copySuccess": "פרטי הסביבה הועתקו",
+            "copyFailed": "העתקת פרטי הסביבה נכשלה",
+            "linksTitle": "תמיכה וקישורים",
+            "links": {
+                "reportIssue": "דווח על בעיה",
+                "wiki": "ויקי התיעוד",
+                "github": "מאגר GitHub",
+                "discord": "הצטרף לדיסקורד"
+            }
         },
         "search": {
             "placeholder": "חיפוש בהגדרות...",
@@ -440,6 +464,18 @@
         "videoSettings": {
             "autoplayOnHover": "נגן וידאו אוטומטית בריחוף",
             "autoplayOnHoverHelp": "נגן תצוגות מקדימות של וידאו רק בעת ריחוף מעליהן"
+        },
+        "cardPreview": {
+            "cycleOnHover": "עבור בין תמונות דוגמה בריחוף",
+            "cycleOnHoverHelp": "בריחוף מעל כרטיס עם תמונת תצוגה מקדימה, תמונות הדוגמה שלו מוצגות בזו אחר זו. תמונת התצוגה המקדימה שנבחרה נשארת ללא שינוי. תצוגות מקדימות של וידאו אינן מושפעות.",
+            "cycleInterval": "מרווח החלפה",
+            "cycleIntervalHelp": "הזמן בין החלפת תמונות דוגמה בעת ריחוף מעל כרטיס.",
+            "cycleIntervalOptions": {
+                "fast": "מהיר (2 שניות)",
+                "normal": "רגיל (3 שניות)",
+                "relaxed": "נינוח (5 שניות)",
+                "slow": "איטי (8 שניות)"
+            }
         },
         "autoOrganizeExclusions": {
             "label": "יוצא דופן של ארגון אוטומטי",
@@ -759,12 +795,12 @@
                 "customTemplate": "תבנית מותאמת אישית"
             },
             "customTemplatePlaceholder": "הזן תבנית מותאמת אישית (למשל, {base_model}/{author}/{first_tag})",
-            "workflowHint": "[TODO: Translate] Applies to workflow downloads and to Auto-Organize on the Workflows page.",
+            "workflowHint": "חל על הורדות workflow ועל ארגון אוטומטי בדף Workflows.",
             "modelTypes": {
                 "lora": "LoRA",
                 "checkpoint": "Checkpoint",
                 "embedding": "Embedding",
-                "workflow": "[TODO: Translate] Workflow"
+                "workflow": "Workflow"
             },
             "baseModelPathMappings": "מיפוי נתיבי מודל בסיס",
             "baseModelPathMappingsHelp": "התאם אישית שמות תיקיות עבור מודלי בסיס ספציפיים (למשל, \"Flux.1 D\" → \"flux\")",

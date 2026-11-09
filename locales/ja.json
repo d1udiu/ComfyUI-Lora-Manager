@@ -263,7 +263,7 @@
                 "loraName": "LoRAファイル名",
                 "loraModel": "LoRAモデル名",
                 "prompt": "プロンプト",
-                "triggerWords": "[TODO: Translate] Trigger Words"
+                "triggerWords": "トリガーワード"
             }
         },
         "filter": {
@@ -389,6 +389,7 @@
             "contentFiltering": "コンテンツフィルタリング",
             "downloads": "ダウンロード",
             "videoSettings": "動画設定",
+            "cardPreview": "カードプレビュー",
             "layoutSettings": "レイアウト設定",
             "licenseIcons": "ライセンスアイコン",
             "misc": "その他",
@@ -412,7 +413,30 @@
             "interface": "インターフェース",
             "library": "ライブラリ",
             "organization": "整理",
+            "about": "このアプリについて",
             "modelPaths": "モデルパス"
+        },
+        "about": {
+            "environmentTitle": "環境",
+            "environmentDescription": "LoRA ManagerとComfyUIで使用しているバージョンです。",
+            "copy": "コピー",
+            "appVersion": "LoRA Manager",
+            "comfyuiVersion": "ComfyUI",
+            "frontendVersion": "ComfyUIフロントエンド",
+            "pythonVersion": "Python",
+            "os": "OS",
+            "browser": "ブラウザ",
+            "hint": "問題を報告する際は、この情報を含めてください。",
+            "unavailable": "利用不可",
+            "copySuccess": "環境情報をコピーしました",
+            "copyFailed": "環境情報のコピーに失敗しました",
+            "linksTitle": "サポートとリンク",
+            "links": {
+                "reportIssue": "問題を報告",
+                "wiki": "ドキュメントWiki",
+                "github": "GitHubリポジトリ",
+                "discord": "Discordに参加"
+            }
         },
         "search": {
             "placeholder": "設定を検索...",
@@ -440,6 +464,18 @@
         "videoSettings": {
             "autoplayOnHover": "ホバー時に動画を自動再生",
             "autoplayOnHoverHelp": "動画プレビューはホバー時にのみ再生されます"
+        },
+        "cardPreview": {
+            "cycleOnHover": "ホバー時に例画像を切り替え",
+            "cycleOnHoverHelp": "画像プレビューのあるカードにホバーすると、その例画像が順に切り替わります。選択中のプレビュー画像自体は変わりません。動画プレビューは対象外です。",
+            "cycleInterval": "切り替え間隔",
+            "cycleIntervalHelp": "カードにホバーしている間、例画像を切り替える間隔です。",
+            "cycleIntervalOptions": {
+                "fast": "速い（2秒）",
+                "normal": "標準（3秒）",
+                "relaxed": "のんびり（5秒）",
+                "slow": "遅い（8秒）"
+            }
         },
         "autoOrganizeExclusions": {
             "label": "自動整理除外設定",
@@ -759,12 +795,12 @@
                 "customTemplate": "カスタムテンプレート"
             },
             "customTemplatePlaceholder": "カスタムテンプレートを入力（例：{base_model}/{author}/{first_tag}）",
-            "workflowHint": "[TODO: Translate] Applies to workflow downloads and to Auto-Organize on the Workflows page.",
+            "workflowHint": "ワークフローのダウンロードと、ワークフローページの自動整理に適用されます。",
             "modelTypes": {
                 "lora": "LoRA",
                 "checkpoint": "Checkpoint",
                 "embedding": "Embedding",
-                "workflow": "[TODO: Translate] Workflow"
+                "workflow": "ワークフロー"
             },
             "baseModelPathMappings": "ベースモデルパスマッピング",
             "baseModelPathMappingsHelp": "特定のベースモデルのフォルダ名をカスタマイズ（例：\"Flux.1 D\" → \"flux\"）",

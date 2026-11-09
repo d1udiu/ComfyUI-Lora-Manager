@@ -389,6 +389,7 @@
       "contentFiltering": "Content Filtering",
       "downloads": "Downloads",
       "videoSettings": "Video Settings",
+      "cardPreview": "Card Preview",
       "layoutSettings": "Layout Settings",
       "licenseIcons": "License Icons",
       "misc": "Miscellaneous",
@@ -412,7 +413,30 @@
       "interface": "Interface",
       "library": "Library",
       "organization": "Organization",
+      "about": "About",
       "modelPaths": "Model Paths"
+    },
+    "about": {
+      "environmentTitle": "Environment",
+      "environmentDescription": "Versions used by LoRA Manager and ComfyUI.",
+      "copy": "Copy",
+      "appVersion": "LoRA Manager",
+      "comfyuiVersion": "ComfyUI",
+      "frontendVersion": "ComfyUI Frontend",
+      "pythonVersion": "Python",
+      "os": "OS",
+      "browser": "Browser",
+      "hint": "Include this information when reporting an issue.",
+      "unavailable": "Unavailable",
+      "copySuccess": "Environment info copied",
+      "copyFailed": "Failed to copy environment info",
+      "linksTitle": "Support & Links",
+      "links": {
+        "reportIssue": "Report an Issue",
+        "wiki": "Documentation Wiki",
+        "github": "GitHub Repository",
+        "discord": "Join Discord"
+      }
     },
     "search": {
       "placeholder": "Search settings...",
@@ -440,6 +464,18 @@
     "videoSettings": {
       "autoplayOnHover": "Autoplay Videos on Hover",
       "autoplayOnHoverHelp": "Only play video previews when hovering over them"
+    },
+    "cardPreview": {
+      "cycleOnHover": "Cycle Example Images on Hover",
+      "cycleOnHoverHelp": "When hovering a card with an image preview, cycle through its example images. The selected preview image itself stays unchanged. Video previews are not affected.",
+      "cycleInterval": "Cycle Interval",
+      "cycleIntervalHelp": "Time between example image switches while hovering a card.",
+      "cycleIntervalOptions": {
+        "fast": "Fast (2s)",
+        "normal": "Normal (3s)",
+        "relaxed": "Relaxed (5s)",
+        "slow": "Slow (8s)"
+      }
     },
     "autoOrganizeExclusions": {
       "label": "Auto-organize exclusions",

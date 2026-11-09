@@ -263,7 +263,7 @@
                 "loraName": "LoRA 파일명",
                 "loraModel": "LoRA 모델명",
                 "prompt": "프롬프트",
-                "triggerWords": "[TODO: Translate] Trigger Words"
+                "triggerWords": "트리거 단어"
             }
         },
         "filter": {
@@ -389,6 +389,7 @@
             "contentFiltering": "콘텐츠 필터링",
             "downloads": "다운로드",
             "videoSettings": "비디오 설정",
+            "cardPreview": "카드 미리보기",
             "layoutSettings": "레이아웃 설정",
             "licenseIcons": "라이선스 아이콘",
             "misc": "기타",
@@ -412,7 +413,30 @@
             "interface": "인터페이스",
             "library": "라이브러리",
             "organization": "정리",
+            "about": "정보",
             "modelPaths": "모델 경로"
+        },
+        "about": {
+            "environmentTitle": "환경",
+            "environmentDescription": "LoRA Manager와 ComfyUI에서 사용하는 버전입니다.",
+            "copy": "복사",
+            "appVersion": "LoRA Manager",
+            "comfyuiVersion": "ComfyUI",
+            "frontendVersion": "ComfyUI 프런트엔드",
+            "pythonVersion": "Python",
+            "os": "OS",
+            "browser": "브라우저",
+            "hint": "문제를 보고할 때 이 정보를 포함해 주세요.",
+            "unavailable": "사용 불가",
+            "copySuccess": "환경 정보가 복사되었습니다",
+            "copyFailed": "환경 정보를 복사하지 못했습니다",
+            "linksTitle": "지원 및 링크",
+            "links": {
+                "reportIssue": "문제 보고",
+                "wiki": "문서 Wiki",
+                "github": "GitHub 리포지토리",
+                "discord": "Discord 참여"
+            }
         },
         "search": {
             "placeholder": "설정 검색...",
@@ -440,6 +464,18 @@
         "videoSettings": {
             "autoplayOnHover": "호버 시 비디오 자동 재생",
             "autoplayOnHoverHelp": "마우스를 올렸을 때만 비디오 미리보기를 재생합니다"
+        },
+        "cardPreview": {
+            "cycleOnHover": "호버 시 예시 이미지 전환",
+            "cycleOnHoverHelp": "이미지 미리보기가 있는 카드에 마우스를 올리면 예시 이미지가 차례로 전환됩니다. 선택한 미리보기 이미지 자체는 바뀌지 않습니다. 비디오 미리보기는 영향을 받지 않습니다.",
+            "cycleInterval": "전환 간격",
+            "cycleIntervalHelp": "카드에 마우스를 올려 둔 동안 예시 이미지가 전환되는 간격입니다.",
+            "cycleIntervalOptions": {
+                "fast": "빠름 (2초)",
+                "normal": "보통 (3초)",
+                "relaxed": "느긋함 (5초)",
+                "slow": "느림 (8초)"
+            }
         },
         "autoOrganizeExclusions": {
             "label": "자동 정리 제외 항목",
@@ -759,12 +795,12 @@
                 "customTemplate": "사용자 정의 템플릿"
             },
             "customTemplatePlaceholder": "사용자 정의 템플릿 입력 (예: {base_model}/{author}/{first_tag})",
-            "workflowHint": "[TODO: Translate] Applies to workflow downloads and to Auto-Organize on the Workflows page.",
+            "workflowHint": "워크플로 다운로드와 워크플로 페이지의 자동 정리에 적용됩니다.",
             "modelTypes": {
                 "lora": "LoRA",
                 "checkpoint": "Checkpoint",
                 "embedding": "Embedding",
-                "workflow": "[TODO: Translate] Workflow"
+                "workflow": "워크플로"
             },
             "baseModelPathMappings": "베이스 모델 경로 매핑",
             "baseModelPathMappingsHelp": "특정 베이스 모델의 폴더 이름을 사용자 정의합니다 (예: \"Flux.1 D\" → \"flux\")",
