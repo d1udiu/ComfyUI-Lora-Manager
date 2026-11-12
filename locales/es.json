@@ -385,6 +385,14 @@
             "copied": "Ruta de configuración copiada al portapapeles: {{path}}",
             "clipboardFallback": "Ruta de configuración: {{path}}"
         },
+        "comfyuiNodes": {
+            "title": "Configuración de nodos de ComfyUI",
+            "description": "La configuración relacionada con los nodos está disponible en la configuración de ComfyUI.",
+            "openButton": "Abrir la configuración de ComfyUI",
+            "modelNameDisplayLink": "Las etiquetas de los nodos se configuran por separado en la configuración de nodos de ComfyUI",
+            "openSucceeded": "Configuración de ComfyUI abierta.",
+            "openFailed": "No se pudo abrir la configuración de ComfyUI. Abre ComfyUI primero."
+        },
         "sections": {
             "contentFiltering": "Filtrado de contenido",
             "downloads": "Descargas",
@@ -411,6 +419,7 @@
         "nav": {
             "general": "General",
             "interface": "Interfaz",
+            "comfyuiNodes": "Nodos de ComfyUI",
             "library": "Biblioteca",
             "organization": "Organización",
             "about": "Acerca de",
@@ -467,14 +476,13 @@
         },
         "cardPreview": {
             "cycleOnHover": "Cambiar imágenes de ejemplo al pasar el ratón",
-            "cycleOnHoverHelp": "Al pasar el ratón sobre una tarjeta con una imagen de vista previa, sus imágenes de ejemplo se muestran una tras otra. La imagen de vista previa seleccionada no cambia. Las vistas previas de video no se ven afectadas.",
+            "cycleOnHoverHelp": "Al pasar el ratón sobre la imagen de vista previa de una tarjeta, sus imágenes de ejemplo se muestran una tras otra. Pasar el ratón sobre el encabezado o el pie de la tarjeta no inicia el ciclo, por lo que los botones de acción y los tooltips siguen utilizables. La imagen de vista previa seleccionada no cambia. Las vistas previas de video no se ven afectadas.",
             "cycleInterval": "Intervalo de cambio",
             "cycleIntervalHelp": "Tiempo entre cada cambio de imagen de ejemplo mientras se pasa el ratón sobre una tarjeta.",
             "cycleIntervalOptions": {
-                "fast": "Rápido (2 s)",
-                "normal": "Normal (3 s)",
-                "relaxed": "Pausado (5 s)",
-                "slow": "Lento (8 s)"
+                "fast": "Rápido (1,5 s)",
+                "normal": "Normal (2 s)",
+                "relaxed": "Pausado (3 s)"
             }
         },
         "autoOrganizeExclusions": {
@@ -649,10 +657,6 @@
             "cardBlurAmountHelp": "Ajuste la intensidad de desenfoque de las superposiciones del encabezado y pie de página en las tarjetas de modelos y recetas (0 = sin desenfoque, 20 = desenfoque máximo)."
         },
         "folderSettings": {
-            "activeLibrary": "Biblioteca activa (obsoleto)",
-            "activeLibraryHelp": "Alterna entre las bibliotecas configuradas para actualizar las carpetas predeterminadas. Cambiar la selección recarga la página. Obsoleto: la compatibilidad con varias bibliotecas se eliminará en una próxima versión. Varias raíces de carpeta dentro de una misma biblioteca siguen siendo totalmente compatibles.",
-            "loadingLibraries": "Cargando bibliotecas...",
-            "noLibraries": "No hay bibliotecas configuradas",
             "defaultLoraRoot": "Raíz de LoRA",
             "defaultLoraRootHelp": "Establecer el directorio raíz predeterminado de LoRA para descargas, importaciones y movimientos",
             "defaultCheckpointRoot": "Raíz de checkpoint",
@@ -762,6 +766,13 @@
         "priorityTags": {
             "title": "Etiquetas prioritarias",
             "description": "Personaliza el orden de prioridad de etiquetas para cada tipo de modelo (p. ej., character, concept, style(toon|toon_style))",
+            "unsortedFallback": {
+                "label": "Agrupar en una sola carpeta los modelos sin etiqueta prioritaria",
+                "help": "Los modelos cuyas etiquetas no coinciden con ninguna etiqueta prioritaria se guardan en una sola carpeta en lugar de una carpeta creada a partir de {first_tag}. Los modelos sin etiquetas no se ven afectados. Desactivado por defecto; las carpetas existentes no cambian hasta que se vuelva a organizar un modelo.",
+                "folderLabel": "Nombre de la carpeta",
+                "folderHelp": "Se usa en lugar de {first_tag} cuando no coincide ninguna etiqueta prioritaria. Con la plantilla predeterminada {base_model}/{first_tag}, el resultado es {base_model}/<nombre de la carpeta>. Déjalo vacío para mantener el comportamiento actual.",
+                "folderPlaceholder": "unsorted"
+            },
             "placeholder": "character, concept, style(toon|toon_style)",
             "helpLinkLabel": "Abrir ayuda de etiquetas prioritarias",
             "modelTypes": {
@@ -2770,6 +2781,7 @@
             "downloadSkippedByBaseModel": "Descarga omitida porque el modelo base {baseModel} está excluido",
             "autoOrganizeSuccess": "Auto-organización completada exitosamente para {count} {type}",
             "autoOrganizePartialSuccess": "Auto-organización completada con {success} movidos, {failures} fallidos de un total de {total} modelos",
+            "autoOrganizeProgressUnavailable": "Auto-organización completada con {success} movidos, {failures} fallidos de un total de {total} modelos; el progreso en vivo no estuvo disponible",
             "autoOrganizeFailed": "Auto-organización fallida: {error}",
             "filenameTemplateSuccess": "Plantilla de nombres de archivo aplicada exitosamente para {count} {type}",
             "filenameTemplatePartialSuccess": "Plantilla de nombres de archivo aplicada con {success} renombrados, {failures} fallidos de un total de {total} modelos",
@@ -2948,8 +2960,6 @@
             "compactModeToggled": "Modo compacto {state}",
             "settingSaveFailed": "Error al guardar configuración: {message}",
             "displayDensitySet": "Densidad de visualización establecida a {density}",
-            "libraryLoadFailed": "No se pudieron cargar las bibliotecas: {message}",
-            "libraryActivateFailed": "No se pudo activar la biblioteca: {message}",
             "languageChangeFailed": "Error al cambiar idioma: {message}",
             "cacheCleared": "Archivos de caché limpiados exitosamente. La caché se reconstruirá en la próxima acción.",
             "cacheClearFailed": "Error al limpiar caché: {error}",

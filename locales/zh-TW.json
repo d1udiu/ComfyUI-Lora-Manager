@@ -385,6 +385,14 @@
             "copied": "設定路徑已複製到剪貼簿：{{path}}",
             "clipboardFallback": "設定路徑：{{path}}"
         },
+        "comfyuiNodes": {
+            "title": "ComfyUI 節點設定",
+            "description": "與節點相關的設定位於 ComfyUI 設定中。",
+            "openButton": "開啟 ComfyUI 設定",
+            "modelNameDisplayLink": "節點標籤請在 ComfyUI 節點設定中另行設定",
+            "openSucceeded": "已開啟 ComfyUI 設定。",
+            "openFailed": "無法開啟 ComfyUI 設定，請先開啟 ComfyUI。"
+        },
         "sections": {
             "contentFiltering": "內容過濾",
             "downloads": "下載",
@@ -411,6 +419,7 @@
         "nav": {
             "general": "通用",
             "interface": "介面",
+            "comfyuiNodes": "ComfyUI 節點",
             "library": "模型庫",
             "organization": "整理",
             "about": "關於",
@@ -467,14 +476,13 @@
         },
         "cardPreview": {
             "cycleOnHover": "滑鼠懸停時輪播範例圖片",
-            "cycleOnHoverHelp": "滑鼠懸停在帶有圖片預覽的卡片上時，會輪播其範例圖片。所選的預覽圖片本身不會改變。影片預覽不受影響。",
+            "cycleOnHoverHelp": "滑鼠懸停在卡片的預覽圖片上時，會輪播其範例圖片。滑鼠懸停在卡片的頂部或底部區域不會觸發輪播，因此操作按鈕和懸浮提示仍可正常使用。所選的預覽圖片本身不會改變。影片預覽不受影響。",
             "cycleInterval": "輪播間隔",
             "cycleIntervalHelp": "滑鼠懸停於卡片時，範例圖片切換的時間間隔。",
             "cycleIntervalOptions": {
-                "fast": "快（2 秒）",
-                "normal": "正常（3 秒）",
-                "relaxed": "舒緩（5 秒）",
-                "slow": "慢（8 秒）"
+                "fast": "快（1.5 秒）",
+                "normal": "正常（2 秒）",
+                "relaxed": "舒緩（3 秒）"
             }
         },
         "autoOrganizeExclusions": {
@@ -649,10 +657,6 @@
             "cardBlurAmountHelp": "調整模型和配方卡片上頁首和頁尾疊加層的模糊強度（0 = 無模糊，20 = 最大模糊）。"
         },
         "folderSettings": {
-            "activeLibrary": "使用中的資料庫（已棄用）",
-            "activeLibraryHelp": "在已設定的資料庫之間切換以更新預設資料夾。變更選項將重新載入頁面。已棄用：多資料庫支援將在即將推出的版本中移除。單一資料庫內的多個資料夾根目錄仍完全受支援。",
-            "loadingLibraries": "正在載入資料庫...",
-            "noLibraries": "尚未設定任何資料庫",
             "defaultLoraRoot": "LoRA 根目錄",
             "defaultLoraRootHelp": "設定下載、匯入和移動時的預設 LoRA 根目錄",
             "defaultCheckpointRoot": "Checkpoint 根目錄",
@@ -762,6 +766,13 @@
         "priorityTags": {
             "title": "優先標籤",
             "description": "為每種模型類型自訂標籤的優先順序 (例如: character, concept, style(toon|toon_style))",
+            "unsortedFallback": {
+                "label": "將沒有符合優先標籤的模型放入同一個資料夾",
+                "help": "沒有符合優先標籤的模型會放入同一個資料夾，而不是依 {first_tag} 建立資料夾。完全沒有標籤的模型不受影響。預設關閉；在重新整理模型之前，現有資料夾維持不變。",
+                "folderLabel": "資料夾名稱",
+                "folderHelp": "沒有符合優先標籤時，用它取代 {first_tag}。使用預設範本 {base_model}/{first_tag} 時，結果為 {base_model}/<資料夾名稱>。留空則維持目前行為。",
+                "folderPlaceholder": "unsorted"
+            },
             "placeholder": "character, concept, style(toon|toon_style)",
             "helpLinkLabel": "開啟優先標籤說明",
             "modelTypes": {
@@ -2770,6 +2781,7 @@
             "downloadSkippedByBaseModel": "由於基礎模型 {baseModel} 已被排除，已跳過下載",
             "autoOrganizeSuccess": "自動整理已成功完成，共 {count} 個 {type} 已整理",
             "autoOrganizePartialSuccess": "自動整理完成：已移動 {success} 個，{failures} 個失敗，共 {total} 個模型",
+            "autoOrganizeProgressUnavailable": "自動整理完成：已移動 {success} 個，{failures} 個失敗，共 {total} 個模型；即時進度不可用",
             "autoOrganizeFailed": "自動整理失敗：{error}",
             "filenameTemplateSuccess": "已成功為 {count} 個 {type} 套用檔案名稱範本",
             "filenameTemplatePartialSuccess": "檔案名稱範本套用完成：已重新命名 {success} 個，{failures} 個失敗，共 {total} 個模型",
@@ -2948,8 +2960,6 @@
             "compactModeToggled": "緊湊模式已{state}",
             "settingSaveFailed": "儲存設定失敗：{message}",
             "displayDensitySet": "顯示密度已設為 {density}",
-            "libraryLoadFailed": "載入模型庫失敗：{message}",
-            "libraryActivateFailed": "啟動模型庫失敗：{message}",
             "languageChangeFailed": "切換語言失敗：{message}",
             "cacheCleared": "快取檔案已成功清除。快取將於下次操作時重建。",
             "cacheClearFailed": "清除快取失敗：{error}",
