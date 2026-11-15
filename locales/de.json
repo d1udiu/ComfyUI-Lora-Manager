@@ -478,12 +478,7 @@
             "cycleOnHover": "Beispielbilder bei Hover durchblättern",
             "cycleOnHoverHelp": "Beim Hovern über das Vorschaubild einer Karte werden die Beispielbilder durchgeblättert. Das Hovern über die Kopf- oder Fußzeile der Karte startet das Durchblättern nicht, sodass Aktions-Schaltflächen und Tooltips nutzbar bleiben. Das ausgewählte Vorschaubild selbst bleibt unverändert. Video-Vorschauen sind nicht betroffen.",
             "cycleInterval": "Wechselintervall",
-            "cycleIntervalHelp": "Zeit zwischen dem Wechsel der Beispielbilder beim Hovern über eine Karte.",
-            "cycleIntervalOptions": {
-                "fast": "Schnell (1,5 s)",
-                "normal": "Normal (2 s)",
-                "relaxed": "Gemächlich (3 s)"
-            }
+            "cycleIntervalHelp": "Zeit zwischen dem Wechsel der Beispielbilder beim Hovern über eine Karte."
         },
         "autoOrganizeExclusions": {
             "label": "Auto-Organisierungs-Ausnahmen",
@@ -2170,7 +2165,35 @@
                 "aboutThisVersion": "Über diese Version",
                 "baseModelSearchPlaceholder": "Basismodell suchen...",
                 "baseModelSuggested": "Vorschlag",
-                "baseModelNoMatch": "Keine passenden Basismodelle"
+                "baseModelNoMatch": "Keine passenden Basismodelle",
+                "creator": "Ersteller",
+                "creatorAdd": "Ersteller hinzufügen",
+                "creatorEdit": "Ersteller bearbeiten",
+                "creatorSearchPlaceholder": "Ersteller suchen oder einen neuen Namen eingeben...",
+                "creatorLibraryHeader": "Ersteller in Ihrer Bibliothek",
+                "creatorMatchingHeader": "Passende Ersteller",
+                "creatorLibraryCount": "{count} in der Bibliothek",
+                "creatorCurrent": "Aktuell: {name}",
+                "creatorCreate": "„{name}“ erstellen",
+                "creatorCreateAnnounce": "Drücken Sie Enter, um {name} zu erstellen.",
+                "creatorNew": "Neuer Ersteller",
+                "creatorNoMatch": "Kein vorhandener Ersteller entspricht „{name}“",
+                "creatorEmptyLibrary": "Noch keine Ersteller in Ihrer Bibliothek. Geben Sie einen Namen ein, um den ersten hinzuzufügen.",
+                "creatorModelCount": "{count} Modelle",
+                "creatorModelCountOne": "{count} Modell",
+                "creatorMatchCount": "{count} Treffer",
+                "creatorMatchCountOne": "{count} Treffer",
+                "creatorShowing": "{shown} von {total} werden angezeigt — weiter tippen zum Eingrenzen",
+                "creatorRemove": "Ersteller entfernen",
+                "creatorManual": "Manuell",
+                "creatorManualHint": "Manuell hinzugefügt. Eine Metadaten-Aktualisierung überschreibt ihn nicht.",
+                "creatorSaved": "Ersteller aktualisiert",
+                "creatorRemoved": "Ersteller entfernt",
+                "creatorSaveFailed": "Ersteller konnte nicht aktualisiert werden. Versuchen Sie es erneut.",
+                "creatorLoadFailed": "Ersteller konnten nicht geladen werden. Sie können trotzdem einen neuen Namen eingeben.",
+                "creatorTooLong": "Der Erstellername ist zu lang (max. 64 Zeichen)",
+                "creatorLoading": "Ersteller werden geladen...",
+                "creatorKeyboardHint": "↑↓ navigieren · ↵ auswählen · esc abbrechen"
             },
             "notes": {
                 "saved": "Notizen erfolgreich gespeichert",
@@ -2218,7 +2241,7 @@
             "description": {
                 "noDescription": "Keine Modellbeschreibung verfügbar",
                 "failedToLoad": "Fehler beim Laden der Modellbeschreibung",
-                "offline": "[TODO: Translate] The description is stored with the model file, which is on an offline disk. Reconnect the disk to read it.",
+                "offline": "Die Beschreibung wird zusammen mit der Modelldatei gespeichert, die sich auf einem Offline-Datenträger befindet. Verbinden Sie den Datenträger erneut, um sie zu lesen.",
                 "editTitle": "Modellbeschreibung bearbeiten",
                 "validation": {
                     "cannotBeEmpty": "Beschreibung darf nicht leer sein"
@@ -2252,8 +2275,8 @@
                 "restrictionsLabel": "Lizenzbeschränkungen"
             },
             "notices": {
-                "offline": "[TODO: Translate] The disk holding this model is offline. Showing cached information — file actions and edits stay unavailable until it is reconnected.",
-                "partial": "[TODO: Translate] The model metadata file could not be read. Showing cached information — description, examples and creator avatar may be unavailable."
+                "offline": "Der Datenträger mit diesem Modell ist offline. Es werden zwischengespeicherte Informationen angezeigt — Dateiaktionen und Bearbeitungen bleiben bis zur erneuten Verbindung nicht verfügbar.",
+                "partial": "Die Metadatendatei des Modells konnte nicht gelesen werden. Es werden zwischengespeicherte Informationen angezeigt — Beschreibung, Beispielbilder und der Avatar des Erstellers sind möglicherweise nicht verfügbar."
             },
             "loading": {
                 "exampleImages": "Beispielbilder werden geladen...",

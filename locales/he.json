@@ -478,12 +478,7 @@
             "cycleOnHover": "עבור בין תמונות דוגמה בריחוף",
             "cycleOnHoverHelp": "בריחוף מעל תמונת התצוגה המקדימה של כרטיס, תמונות הדוגמה שלו מוצגות בזו אחר זו. ריחוף מעל הכותרת העליונה או התחתונה של הכרטיס אינו מתחיל את המעבר, כך שכפתורי הפעולה וההסברים הקופצים נשארים שמישים. תמונת התצוגה המקדימה שנבחרה נשארת ללא שינוי. תצוגות מקדימות של וידאו אינן מושפעות.",
             "cycleInterval": "מרווח החלפה",
-            "cycleIntervalHelp": "הזמן בין החלפת תמונות דוגמה בעת ריחוף מעל כרטיס.",
-            "cycleIntervalOptions": {
-                "fast": "מהיר (1.5 שניות)",
-                "normal": "רגיל (2 שניות)",
-                "relaxed": "נינוח (3 שניות)"
-            }
+            "cycleIntervalHelp": "הזמן בין החלפת תמונות דוגמה בעת ריחוף מעל כרטיס."
         },
         "autoOrganizeExclusions": {
             "label": "יוצא דופן של ארגון אוטומטי",
@@ -2170,7 +2165,35 @@
                 "aboutThisVersion": "אודות גרסה זו",
                 "baseModelSearchPlaceholder": "חפש מודל בסיס...",
                 "baseModelSuggested": "מוצע",
-                "baseModelNoMatch": "אין מודלי בסיס תואמים"
+                "baseModelNoMatch": "אין מודלי בסיס תואמים",
+                "creator": "יוצר",
+                "creatorAdd": "הוסף יוצר",
+                "creatorEdit": "ערוך יוצר",
+                "creatorSearchPlaceholder": "חפש יוצרים או הקלד שם חדש...",
+                "creatorLibraryHeader": "יוצרים בספרייה שלך",
+                "creatorMatchingHeader": "יוצרים מתאימים",
+                "creatorLibraryCount": "{count} בספרייה",
+                "creatorCurrent": "נוכחי: {name}",
+                "creatorCreate": "צור «{name}»",
+                "creatorCreateAnnounce": "לחץ Enter כדי ליצור את {name}.",
+                "creatorNew": "יוצר חדש",
+                "creatorNoMatch": "אין יוצר קיים שמתאים ל«{name}»",
+                "creatorEmptyLibrary": "עדיין אין יוצרים בספרייה שלך. הקלד שם כדי להוסיף את הראשון.",
+                "creatorModelCount": "{count} מודלים",
+                "creatorModelCountOne": "{count} מודל",
+                "creatorMatchCount": "{count} התאמות",
+                "creatorMatchCountOne": "{count} התאמה",
+                "creatorShowing": "מציג {shown} מתוך {total} — המשך להקליד כדי לצמצם",
+                "creatorRemove": "הסר יוצר",
+                "creatorManual": "ידני",
+                "creatorManualHint": "נוסף ידנית. רענון מטא-נתונים לא ידרוס אותו.",
+                "creatorSaved": "היוצר עודכן",
+                "creatorRemoved": "היוצר הוסר",
+                "creatorSaveFailed": "לא ניתן היה לעדכן את היוצר. נסה שוב.",
+                "creatorLoadFailed": "לא ניתן היה לטעון יוצרים. עדיין אפשר להקליד שם חדש.",
+                "creatorTooLong": "שם היוצר ארוך מדי (עד 64 תווים)",
+                "creatorLoading": "טוען יוצרים...",
+                "creatorKeyboardHint": "↑↓ ניווט · ↵ בחירה · esc ביטול"
             },
             "notes": {
                 "saved": "הערות נשמרו בהצלחה",
@@ -2218,7 +2241,7 @@
             "description": {
                 "noDescription": "אין תיאור מודל זמין",
                 "failedToLoad": "טעינת תיאור המודל נכשלה",
-                "offline": "[TODO: Translate] The description is stored with the model file, which is on an offline disk. Reconnect the disk to read it.",
+                "offline": "התיאור נשמר יחד עם קובץ המודל, שנמצא בדיסק לא זמין. חבר מחדש את הדיסק כדי לקרוא אותו.",
                 "editTitle": "ערוך תיאור מודל",
                 "validation": {
                     "cannotBeEmpty": "התיאור לא יכול להיות ריק"
@@ -2252,8 +2275,8 @@
                 "restrictionsLabel": "הגבלות רישיון"
             },
             "notices": {
-                "offline": "[TODO: Translate] The disk holding this model is offline. Showing cached information — file actions and edits stay unavailable until it is reconnected.",
-                "partial": "[TODO: Translate] The model metadata file could not be read. Showing cached information — description, examples and creator avatar may be unavailable."
+                "offline": "הדיסק שמכיל את המודל הזה אינו זמין. מוצג מידע שמור במטמון — פעולות קובץ ועריכות לא יהיו זמינות עד לחיבור מחדש.",
+                "partial": "לא ניתן היה לקרוא את קובץ מטא-הנתונים של המודל. מוצג מידע שמור במטמון — ייתכן שהתיאור, תמונות לדוגמה ותמונת הפרופיל של היוצר לא יהיו זמינים."
             },
             "loading": {
                 "exampleImages": "טוען תמונות דוגמה...",

@@ -478,12 +478,7 @@
             "cycleOnHover": "Faire défiler les images d'exemple au survol",
             "cycleOnHoverHelp": "Lors du survol de l'image d'aperçu d'une carte, ses images d'exemple défilent. Le survol de l'en-tête ou du pied de la carte ne lance pas le défilement, donc les boutons d'action et les infobulles restent utilisables. L'image d'aperçu sélectionnée reste inchangée. Les aperçus vidéo ne sont pas affectés.",
             "cycleInterval": "Intervalle de défilement",
-            "cycleIntervalHelp": "Temps entre chaque changement d'image d'exemple lors du survol d'une carte.",
-            "cycleIntervalOptions": {
-                "fast": "Rapide (1,5 s)",
-                "normal": "Normal (2 s)",
-                "relaxed": "Posé (3 s)"
-            }
+            "cycleIntervalHelp": "Temps entre chaque changement d'image d'exemple lors du survol d'une carte."
         },
         "autoOrganizeExclusions": {
             "label": "Exclusions de l'auto-organisation",
@@ -2170,7 +2165,35 @@
                 "aboutThisVersion": "À propos de cette version",
                 "baseModelSearchPlaceholder": "Rechercher un modèle de base...",
                 "baseModelSuggested": "Suggéré",
-                "baseModelNoMatch": "Aucun modèle de base correspondant"
+                "baseModelNoMatch": "Aucun modèle de base correspondant",
+                "creator": "Créateur",
+                "creatorAdd": "Ajouter un créateur",
+                "creatorEdit": "Modifier le créateur",
+                "creatorSearchPlaceholder": "Rechercher des créateurs ou saisir un nouveau nom...",
+                "creatorLibraryHeader": "Créateurs de votre bibliothèque",
+                "creatorMatchingHeader": "Créateurs correspondants",
+                "creatorLibraryCount": "{count} dans la bibliothèque",
+                "creatorCurrent": "Actuel : {name}",
+                "creatorCreate": "Créer « {name} »",
+                "creatorCreateAnnounce": "Appuyez sur Entrée pour créer {name}.",
+                "creatorNew": "Nouveau créateur",
+                "creatorNoMatch": "Aucun créateur existant ne correspond à « {name} »",
+                "creatorEmptyLibrary": "Aucun créateur dans votre bibliothèque pour l’instant. Saisissez un nom pour ajouter le premier.",
+                "creatorModelCount": "{count} modèles",
+                "creatorModelCountOne": "{count} modèle",
+                "creatorMatchCount": "{count} correspondances",
+                "creatorMatchCountOne": "{count} correspondance",
+                "creatorShowing": "Affichage de {shown} sur {total} — continuez à saisir pour affiner",
+                "creatorRemove": "Retirer le créateur",
+                "creatorManual": "Manuel",
+                "creatorManualHint": "Ajouté manuellement. L’actualisation des métadonnées ne l’écrasera pas.",
+                "creatorSaved": "Créateur mis à jour",
+                "creatorRemoved": "Créateur retiré",
+                "creatorSaveFailed": "Impossible de mettre à jour le créateur. Réessayez.",
+                "creatorLoadFailed": "Impossible de charger les créateurs. Vous pouvez toujours saisir un nouveau nom.",
+                "creatorTooLong": "Le nom du créateur est trop long (64 caractères max)",
+                "creatorLoading": "Chargement des créateurs...",
+                "creatorKeyboardHint": "↑↓ naviguer · ↵ sélectionner · esc annuler"
             },
             "notes": {
                 "saved": "Notes sauvegardées avec succès",
@@ -2218,7 +2241,7 @@
             "description": {
                 "noDescription": "Aucune description de modèle disponible",
                 "failedToLoad": "Échec du chargement de la description du modèle",
-                "offline": "[TODO: Translate] The description is stored with the model file, which is on an offline disk. Reconnect the disk to read it.",
+                "offline": "La description est stockée avec le fichier de modèle, qui se trouve sur un disque hors ligne. Reconnectez le disque pour la lire.",
                 "editTitle": "Modifier la description du modèle",
                 "validation": {
                     "cannotBeEmpty": "La description ne peut pas être vide"
@@ -2252,8 +2275,8 @@
                 "restrictionsLabel": "Restrictions de licence"
             },
             "notices": {
-                "offline": "[TODO: Translate] The disk holding this model is offline. Showing cached information — file actions and edits stay unavailable until it is reconnected.",
-                "partial": "[TODO: Translate] The model metadata file could not be read. Showing cached information — description, examples and creator avatar may be unavailable."
+                "offline": "Le disque contenant ce modèle est hors ligne. Affichage des informations en cache — les actions sur les fichiers et les modifications restent indisponibles jusqu’à sa reconnexion.",
+                "partial": "Le fichier de métadonnées du modèle n’a pas pu être lu. Affichage des informations en cache — la description, les images d’exemple et l’avatar du créateur peuvent être indisponibles."
             },
             "loading": {
                 "exampleImages": "Chargement des images d'exemple...",

@@ -478,12 +478,7 @@
       "cycleOnHover": "Cycle Example Images on Hover",
       "cycleOnHoverHelp": "When hovering a card's preview image, cycle through its example images. Hovering the card header or footer does not start cycling, so action buttons and tooltips stay usable. The selected preview image itself stays unchanged. Video previews are not affected.",
       "cycleInterval": "Cycle Interval",
-      "cycleIntervalHelp": "Time between example image switches while hovering a card.",
-      "cycleIntervalOptions": {
-        "fast": "Fast (1.5s)",
-        "normal": "Normal (2s)",
-        "relaxed": "Relaxed (3s)"
-      }
+      "cycleIntervalHelp": "Time between example image switches while hovering a card."
     },
     "autoOrganizeExclusions": {
       "label": "Auto-organize exclusions",
@@ -2170,7 +2165,35 @@
         "aboutThisVersion": "About this version",
         "baseModelSearchPlaceholder": "Search base model…",
         "baseModelSuggested": "Suggested",
-        "baseModelNoMatch": "No matching base models"
+        "baseModelNoMatch": "No matching base models",
+        "creator": "Creator",
+        "creatorAdd": "Add creator",
+        "creatorEdit": "Edit creator",
+        "creatorSearchPlaceholder": "Search creators or type a new name...",
+        "creatorLibraryHeader": "Creators in your library",
+        "creatorMatchingHeader": "Matching creators",
+        "creatorLibraryCount": "{count} in library",
+        "creatorCurrent": "Current: {name}",
+        "creatorCreate": "Create “{name}”",
+        "creatorCreateAnnounce": "Press Enter to create {name}.",
+        "creatorNew": "New creator",
+        "creatorNoMatch": "No existing creator matches “{name}”",
+        "creatorEmptyLibrary": "No creators in your library yet. Type a name to add the first one.",
+        "creatorModelCount": "{count} models",
+        "creatorModelCountOne": "{count} model",
+        "creatorMatchCount": "{count} matches",
+        "creatorMatchCountOne": "{count} match",
+        "creatorShowing": "Showing {shown} of {total} — keep typing",
+        "creatorRemove": "Remove creator",
+        "creatorManual": "Manual",
+        "creatorManualHint": "Added manually. Metadata refresh won't overwrite it.",
+        "creatorSaved": "Creator updated",
+        "creatorRemoved": "Creator removed",
+        "creatorSaveFailed": "Couldn't update creator. Try again.",
+        "creatorLoadFailed": "Couldn't load creators. You can still type a new name.",
+        "creatorTooLong": "Creator name is too long (max 64 characters)",
+        "creatorLoading": "Loading creators...",
+        "creatorKeyboardHint": "↑↓ navigate · ↵ select · esc cancel"
       },
       "notes": {
         "saved": "Notes saved successfully",

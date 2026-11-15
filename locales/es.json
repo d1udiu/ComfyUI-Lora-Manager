@@ -478,12 +478,7 @@
             "cycleOnHover": "Cambiar imágenes de ejemplo al pasar el ratón",
             "cycleOnHoverHelp": "Al pasar el ratón sobre la imagen de vista previa de una tarjeta, sus imágenes de ejemplo se muestran una tras otra. Pasar el ratón sobre el encabezado o el pie de la tarjeta no inicia el ciclo, por lo que los botones de acción y los tooltips siguen utilizables. La imagen de vista previa seleccionada no cambia. Las vistas previas de video no se ven afectadas.",
             "cycleInterval": "Intervalo de cambio",
-            "cycleIntervalHelp": "Tiempo entre cada cambio de imagen de ejemplo mientras se pasa el ratón sobre una tarjeta.",
-            "cycleIntervalOptions": {
-                "fast": "Rápido (1,5 s)",
-                "normal": "Normal (2 s)",
-                "relaxed": "Pausado (3 s)"
-            }
+            "cycleIntervalHelp": "Tiempo entre cada cambio de imagen de ejemplo mientras se pasa el ratón sobre una tarjeta."
         },
         "autoOrganizeExclusions": {
             "label": "Exclusiones de auto-organización",
@@ -2170,7 +2165,35 @@
                 "aboutThisVersion": "Acerca de esta versión",
                 "baseModelSearchPlaceholder": "Buscar modelo base...",
                 "baseModelSuggested": "Sugerido",
-                "baseModelNoMatch": "No hay modelos base que coincidan"
+                "baseModelNoMatch": "No hay modelos base que coincidan",
+                "creator": "Creador",
+                "creatorAdd": "Añadir creador",
+                "creatorEdit": "Editar creador",
+                "creatorSearchPlaceholder": "Buscar creadores o escribir un nombre nuevo...",
+                "creatorLibraryHeader": "Creadores de tu biblioteca",
+                "creatorMatchingHeader": "Creadores coincidentes",
+                "creatorLibraryCount": "{count} en la biblioteca",
+                "creatorCurrent": "Actual: {name}",
+                "creatorCreate": "Crear «{name}»",
+                "creatorCreateAnnounce": "Pulsa Intro para crear {name}.",
+                "creatorNew": "Nuevo creador",
+                "creatorNoMatch": "Ningún creador existente coincide con «{name}»",
+                "creatorEmptyLibrary": "Aún no hay creadores en tu biblioteca. Escribe un nombre para añadir el primero.",
+                "creatorModelCount": "{count} modelos",
+                "creatorModelCountOne": "{count} modelo",
+                "creatorMatchCount": "{count} coincidencias",
+                "creatorMatchCountOne": "{count} coincidencia",
+                "creatorShowing": "Mostrando {shown} de {total} — sigue escribiendo para filtrar",
+                "creatorRemove": "Eliminar creador",
+                "creatorManual": "Manual",
+                "creatorManualHint": "Añadido manualmente. La actualización de metadatos no lo sobrescribirá.",
+                "creatorSaved": "Creador actualizado",
+                "creatorRemoved": "Creador eliminado",
+                "creatorSaveFailed": "No se pudo actualizar el creador. Inténtalo de nuevo.",
+                "creatorLoadFailed": "No se pudieron cargar los creadores. Aún puedes escribir un nombre nuevo.",
+                "creatorTooLong": "El nombre del creador es demasiado largo (máx. 64 caracteres)",
+                "creatorLoading": "Cargando creadores...",
+                "creatorKeyboardHint": "↑↓ navegar · ↵ seleccionar · esc cancelar"
             },
             "notes": {
                 "saved": "Notas guardadas exitosamente",
@@ -2218,7 +2241,7 @@
             "description": {
                 "noDescription": "No hay descripción del modelo disponible",
                 "failedToLoad": "Error al cargar la descripción del modelo",
-                "offline": "[TODO: Translate] The description is stored with the model file, which is on an offline disk. Reconnect the disk to read it.",
+                "offline": "La descripción se guarda junto con el archivo de modelo, que está en un disco sin conexión. Vuelve a conectar el disco para leerla.",
                 "editTitle": "Editar descripción del modelo",
                 "validation": {
                     "cannotBeEmpty": "La descripción no puede estar vacía"
@@ -2252,8 +2275,8 @@
                 "restrictionsLabel": "Restricciones de licencia"
             },
             "notices": {
-                "offline": "[TODO: Translate] The disk holding this model is offline. Showing cached information — file actions and edits stay unavailable until it is reconnected.",
-                "partial": "[TODO: Translate] The model metadata file could not be read. Showing cached information — description, examples and creator avatar may be unavailable."
+                "offline": "El disco que contiene este modelo está sin conexión. Se muestra información en caché — las acciones de archivo y las ediciones no estarán disponibles hasta que se vuelva a conectar.",
+                "partial": "No se pudo leer el archivo de metadatos del modelo. Se muestra información en caché — es posible que la descripción, las imágenes de ejemplo y el avatar del creador no estén disponibles."
             },
             "loading": {
                 "exampleImages": "Cargando imágenes de ejemplo...",
