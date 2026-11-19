@@ -309,6 +309,46 @@
   color: var(--lm-danger-text);
 }
 
+/* Transient "this row just changed" cue for a LoRA added or enabled from a
+   surface other than the list itself (prompt autocomplete, quick picker).
+   Purely visual: the selection state is never touched, so a flashing row is
+   not a selected row. `added` fades the new row in, `enabled` only rings the
+   row that was switched on; both fade the outline back out. The classes are
+   removed by the widget after the animation. */
+.lm-lora-entry--flash-added,
+.lm-lora-entry--flash-enabled {
+  outline: 2px solid transparent;
+  outline-offset: -1px;
+}
+
+.lm-lora-entry--flash-added {
+  animation:
+    lm-lora-row-fade-in 160ms ease-out,
+    lm-lora-row-ring 1100ms ease-out;
+}
+
+.lm-lora-entry--flash-enabled {
+  animation: lm-lora-row-ring 900ms ease-out;
+}
+
+@keyframes lm-lora-row-fade-in {
+  from { opacity: 0.35; }
+  to { opacity: 1; }
+}
+
+@keyframes lm-lora-row-ring {
+  from { outline-color: var(--lm-accent-border); }
+  to { outline-color: transparent; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lm-lora-entry--flash-added,
+  .lm-lora-entry--flash-enabled {
+    animation: none;
+    outline-color: var(--lm-accent-border);
+  }
+}
+
 .lm-lora-name {
   margin-left: 4px;
   flex: 1;
@@ -1671,6 +1711,23 @@ body.lm-lora-reordering * {
   border-color: var(--lm-accent-border);
 }
 
+.lm-lora-info-button--lbw {
+  position: relative;
+  color: var(--lm-accent-text);
+  border-color: var(--lm-accent-border);
+}
+
+.lm-lora-info-button--lbw::after {
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  width: 5px;
+  height: 5px;
+  content: "";
+  background: var(--lm-accent);
+  border-radius: 50%;
+}
+
 .lm-info-card .lm-floating-panel__body {
   gap: 0;
 }
@@ -1825,6 +1882,88 @@ body.lm-lora-reordering * {
   border: 1px solid var(--lm-border-soft);
   border-radius: 5px;
   cursor: text;
+}
+
+.lm-info-card__lbw-help {
+  margin: 0 0 12px;
+  color: var(--lm-fg-muted);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.lm-info-card__lbw-enable {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+  cursor: pointer;
+}
+
+.lm-info-card__lbw-controls {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.lm-info-card__lbw-controls:disabled {
+  opacity: 0.55;
+}
+
+.lm-info-card__lbw-preset-row {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.lm-info-card__lbw-preset {
+  flex: 1;
+  min-width: 0;
+  padding: 5px 7px;
+  color: var(--lm-fg);
+  background: var(--lm-surface);
+  border: 1px solid var(--lm-border-soft);
+  border-radius: 5px;
+}
+
+.lm-info-card__lbw-weight {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 7px 0;
+}
+
+.lm-info-card__lbw-weight-label {
+  flex: 1;
+  min-width: 0;
+  color: var(--lm-fg-muted);
+  font-size: 12px;
+}
+
+.lm-info-card__lbw-number {
+  flex: none;
+}
+
+.lm-info-card__lbw-individual {
+  margin-top: 12px;
+  border-top: 1px solid var(--lm-border-soft);
+}
+
+.lm-info-card__lbw-individual summary {
+  padding: 10px 0 4px;
+  color: var(--lm-fg-muted);
+  cursor: pointer;
+  font-size: 11px;
+}
+
+.lm-info-card__lbw-individual-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 14px;
+}
+
+.lm-info-card__lbw-individual-list .lm-info-card__lbw-number {
+  width: 64px;
 }
 
 .lm-info-card__usage,
