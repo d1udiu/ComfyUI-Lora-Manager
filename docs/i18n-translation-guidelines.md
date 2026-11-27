@@ -4,7 +4,7 @@ This document is the canonical set of conventions for translating LoRA Manager U
 It applies to **human translators and AI agents** alike. Read it before editing anything in
 `locales/`.
 
-Source of truth: `locales/en.json` (10 locales, 2308 leaf keys; all locales share the exact
+Source of truth: `locales/en.json` (10 locales, 2620 leaf keys; all locales share the exact
 same key structure).
 
 Locales: `en`, `zh-CN`, `zh-TW`, `ja`, `ko`, `fr`, `de`, `es`, `ru`, `he` (RTL).
@@ -354,6 +354,43 @@ Locales: `en`, `zh-CN`, `zh-TW`, `ja`, `ko`, `fr`, `de`, `es`, `ru`, `he` (RTL).
 > source strings were fixed while translating: `loadingTitle` and `searchPlaceholder` used
 > U+2026 `…`, which violates R7, so `en.json` now uses ASCII `...` (the call-site fallbacks in
 > `AutoOrganizePreviewModal.js` moved with it). No `[TODO: Translate]` placeholder remains.
+
+> **Status (2026-11, wildcards feature):** the Wildcards page — the managed library folder,
+> per-resource activation settings (namespace prefix + key aliases), bulk activate/deactivate, the
+> disabled and no-folder empty states, and the wildcard section on the model card — added 93 keys:
+> `header.navigation.wildcards`, the 5 `settings.folderSettings.*Wildcard*` entries and the whole
+> `wildcards.*` namespace. They shipped as `[TODO: Translate]`; all 93 are now translated in all 9
+> locales (renderings in §2, "Wildcards feature"), so no placeholder remains. A follow-up pass
+> removed the 25 strings the card-grid redesign had orphaned (§2, "Wildcards feature"), leaving 68
+> of them in `en.json`. Two source fixes came with the translation pass:
+> `wildcards.actions.activateWithOptions` used U+2026 `…` in `en.json` and in the
+> `WildcardContextMenu.js` fallback (R7) — both are ASCII `...` now. Also note that the
+> `[TODO: Translate]` copy of `settings.folderSettings.enableWildcardsHelp` was **stale** (it still
+> described the toggle as "manage Civitai and local wildcard resources and choose which resources
+> are active" while `en.json` now says the folder is not scanned and the page stays disabled), so
+> the translations follow the current source: `sync_translation_keys.py` only inserts missing keys,
+> it never refreshes the English text of a placeholder that already exists.
+
+> **Status (2026-11, duplicate keeper controls):** the duplicates manager gained a per-card
+> keeper button, a single undoable batch for the selection, a toolbar exit action and a guard
+> that asks for explicit acknowledgement when the selection would empty whole groups. That added
+> 10 keys — `duplicates.deleting` / `.keepThis` / `.noGroups` / `.exitDuplicates` and the five
+> `modals.deleteDuplicates.*` strings — while `duplicates.keepLatest` moved up from
+> `recipes.duplicates` (the banner is shared) and the model- and recipe-specific duplicate delete
+> dialogs were replaced by the single `deleteDuplicates` one. All 9 locales are translated
+> (renderings in §2, "Duplicates manager (keeper controls and deletion safeguards)"), so no
+> `[TODO: Translate]` placeholder remains.
+
+> **Status (2026-11, precision override):** model precision (the quantization level a card
+> shows, e.g. FP8 / Q4_K_M) can now be set by hand and survives relinks and rescans: the footer
+> quant badge and the context menu's Edit Precision entry open one editor popover, whose Auto
+> path clears the manual value. That added 9 keys — `modelCard.footer.quantManual` /
+> `.quantResetAuto`, `loras.contextMenu.editPrecision`, `modals.model.actions.editPrecision`,
+> `modals.model.metadata.precision` / `.precisionAuto` / `.precisionManualHint`, and
+> `toast.models.precisionUpdated` / `.precisionUpdateFailed`. All 9 locales are translated
+> (renderings in §2, "Precision override feature"), so no `[TODO: Translate]` placeholder
+> remains; the older setting `settings.layoutSettings.showQuantizationOnCard` keeps its
+> Quantization wording in the source.
 
 ---
 
@@ -1176,6 +1213,83 @@ word (`Verwaltung` / `gestion` / `gestión` / `управление` / `ניהו
   `recipes.filter.title` ("Filter Recipes") and `recipes.bulk.noSelection`, following the §4
   Recipe noun per locale (配方 / 配方 / レシピ / 레시피 / Recipe / Rezept / receta / рецепт / מתכון).
 
+### Wildcards feature (library folder, activation, resource cards)
+
+Prompts reference a named value list through `__key__` syntax; those lists are *wildcards*, and
+`wildcard` is the domain noun across the page, the nav entry, the settings toggle and the toasts.
+It is not a model type or a brand, so R3 does not force Latin — but each locale fixes one
+rendering and keeps it everywhere (R5):
+
+| Term | Rendering |
+|---|---|
+| Wildcard(s) (noun, page title / nav) | zh-CN / zh-TW 通配符 · ja ワイルドカード · ko 와일드카드 · de Wildcard(s) · fr wildcard(s) · es comodín / comodines · ru вайлдкард(ы) · he ויילדקארד(ים) |
+| Wildcard resource(s) | zh-CN 通配符资源 · zh-TW 通配符資源 · ja ワイルドカードリソース · ko 와일드카드 리소스 · de Wildcard-Ressource(n) · fr ressource(s) wildcard · es recurso(s) de comodines · ru ресурс(ы) вайлдкардов · he משאב(י) ויילדקארד |
+| Wildcard key(s) / value(s) | zh-CN 通配符键 / 值 · zh-TW 通配符鍵 / 值 · ja ワイルドカードキー / 値 · ko 와일드카드 키 / 값 · de Wildcard-Schlüssel / Werte · fr clé(s) de wildcard / valeurs · es clave(s) de comodín / valores · ru ключ(и) вайлдкардов / значения · he מפתח(ות) ויילדקארד / ערכים |
+| Activate / Deactivate | zh-CN 启用 / 停用 · zh-TW 啟用 / 停用 · ja 有効化 / 無効化 · ko 활성화 / 비활성화 · de aktivieren / deaktivieren · fr activer / désactiver · es activar / desactivar · ru активировать / деактивировать · he הפעל / השבת |
+| Active / Inactive (filter chips) | zh-CN 已启用 / 未启用 · zh-TW 已啟用 / 未啟用 · ja 有効 / 無効 · ko 활성 / 비활성 · de Aktiv / Inaktiv · fr Actives / Inactives · es Activos / Inactivos · ru Активные / Неактивные · he פעילים / לא פעילים |
+| Wildcard library folder (settings) | zh-CN 通配符库文件夹 · zh-TW 通配符庫資料夾 · ja ワイルドカードライブラリフォルダー · ko 와일드카드 라이브러리 폴더 · de Wildcard-Bibliotheksordner · fr Dossier de bibliothèque des wildcards · es Carpeta de biblioteca de comodines · ru Папка библиотеки вайлдкардов · he תיקיית ספריית ויילדקארד |
+
+- Rendering rationale: Chinese translates it (通配符 is the established term), Japanese and Korean
+  keep the loanword in kana/hangul (ワイルドカード / 와일드카드), German and French keep the loanword
+  — German hyphen-compounds it like the existing `Wildcard-Muster` in
+  `settings.autoOrganizeExclusions.help` (`Wildcard-Ressourcenverwaltung`,
+  `Wildcard-Bibliotheksordner`, `Wildcard-Schlüssel`), French writes it lowercase (`wildcard`,
+  plural `wildcards`, used as a modifier in compounds: *ressources wildcard*, *clés des
+  wildcards*) — Spanish uses the native *comodín*, and Russian/Hebrew transliterate (вайлдкард /
+  ויילדקארד) because the noun has to decline and pluralize in running prose (ru compounds take the
+  genitive plural: *библиотека вайлдкардов*, *ключи вайлдкардов*).
+- Activation is a state of a *resource*: "Activate" turns that resource's keys on for ComfyUI,
+  "Deactivate" turns them off. The pair is its own verb set and does not reuse the generic
+  enable/disable copy where that would read as a settings switch (zh-CN 启用/停用 for the resource
+  rather than 启用/禁用; ja 有効化/無効化; ko 활성화/비활성화).
+- "key" is a named wildcard entry (`characters/fantasy`), never a keyboard key or a password;
+  "value(s)" is the list it resolves to. "prefix" renders as 键前缀 / 鍵前綴 / プレフィックス /
+  접두사 / Schlüsselpräfix / préfixe de clé / prefijo de clave / префикс ключа / קידומת מפתח.
+- Literal syntax stays verbatim: `__key__` (including the sentence in
+  `wildcards.messages.unreferenceableKeys`) is byte-identical in every locale, and
+  `wildcards.activation.namespacePlaceholder` keeps `characters/fantasy` — only the "e.g." part is
+  localized (例如 / 例如 / 例： / 예: / z. B. / ex. / p. ej. / напр. / לדוגמה).
+  `settings.folderSettings.wildcardFolderPlaceholder` is a path example and is byte-identical to
+  `en.json` (§6).
+- `wildcards.noPaths.description` points at **Settings → Library** and quotes that path the way
+  the locale already quotes it in `other.disabled.hint`: “设置 > 库”, 「設定 > 模型庫」,
+  「設定 > ライブラリ」, 설정 > 라이브러리, `Einstellungen > Bibliothek`,
+  `Paramètres > Bibliothèque`, `Configuración > Biblioteca`, «Настройки > Библиотека»,
+  הגדרות > ספרייה (plain, where the locale adds no quotes).
+- Mode sentences: "Standalone mode" reuses the existing renderings (`Standalone-Modus`,
+  `mode autonome`, `modo independiente`, `автономный режим`, `מצב עצמאי`, 独立模式 / 獨立模式,
+  スタンドアロンモード, 독립 실행 모드); "ComfyUI plugin mode" follows the plugin wording of
+  `settings.sidecarStorage.*` (Plugin-Modus / mode plugin / modo plugin / режим плагина /
+  מצב תוסף / 插件模式 / 插件模式 / プラグインモード / 플러그인 모드).
+- Failure strings carry `{message}` verbatim and follow the colon rule: full-width `：` in
+  zh-CN / zh-TW / ja, ASCII `: ` in ko, de, es, ru, he and ` : ` in fr.
+- Count fragments mirror the sibling modals: `wildcards.modals.bulkDelete.countMessage` is the
+  continuation after a number the template renders itself, exactly like
+  `modals.bulkDelete.countMessage` (通配符将被永久删除。 / 개의 와일드카드가 … /
+  "wildcards will be permanently deleted."). Bulk toasts pluralize on `{count}`
+  (`{count} Wildcard-Ressourcen aktiviert.`, `{count} ressources wildcard activées.`) and the
+  CJK/ru/he count words follow the existing toast practice (`와일드카드 리소스 {count}개`,
+  `Обновлено ресурсов: {count}`, `הופעלו {count} משאבי ויילדקארד`).
+- "manual wildcards" (files dropped into the manual wildcards folder, outside the managed library)
+  keeps each locale's word for manual (手动 / 手動 / 手動 / 수동 / manuell / manuel(s) /
+  manual(es) / ручной / ידני), as in `wildcards.disabled.hint` and
+  `settings.folderSettings.enableWildcardsHelp`.
+- The card-grid redesign that replaced the standalone resource-library panel left 25 strings
+  without a call site: the whole `wildcards.library.*` and `wildcards.add.*` objects, nine
+  `wildcards.messages.*` toasts for the retired download/import/delete flows, plus
+  `wildcards.card.values` and `wildcards.actions.delete` (the context menu uses
+  `common.actions.delete`). They were removed from `en.json` and every locale
+  (`sync_translation_keys.py` deletes obsolete keys). If that panel returns, its strings rendered
+  "Resource Library" as 资源库 / 資源庫 / リソースライブラリ / 리소스 라이브러리 /
+  Ressourcenbibliothek / Bibliothèque de ressources / Biblioteca de recursos / Библиотека
+  ресурсов / ספריית משאבים.
+- Two keys look unreferenced but are not: `wildcards.modals.bulkDelete.title` / `.message` /
+  `.countMessage` are built at run time in `BulkManager.js` from `${keyPrefix}.*`. And
+  `wildcards.standaloneNotice` really is unused — it is kept because it documents the
+  standalone-mode limitation and reads like a missing render rather than dead copy.
+- `wildcards.actions.activateWithOptions` ends with ASCII `...` (the "opens a menu" marker), not
+  U+2026.
+
 ### Auto-organize preview feature (dry-run dialog)
 
 The bulk auto-organize flow can preview a run before anything moves: a scope line
@@ -1217,6 +1331,70 @@ auto-organize from `settings.sections.autoOrganize` / `loras.bulkOperations.auto
   fr Organiser · de Organisieren · es Organizar · ru Организовать · he ארגן); the disabled
   `noMoves` label negates the same verb. `copyReport` and `retry` stay byte-identical to their
   sibling keys in `modals.rematchSummary` / `initialization.error`.
+
+### Duplicates manager (keeper controls and deletion safeguards)
+
+The duplicates view (models and recipes share `DuplicatesViewManager`) selects cards for
+deletion, deletes the selection as one undoable batch, and asks for explicit acknowledgement
+when the selection would empty whole groups. The copy reuses the existing duplicate nouns
+(`duplicates.found`, `recipes.duplicates.*`) and the folder sidebar's **copy** row (§2,
+"Multi-root folder operations"); only the keeper button and the toolbar label are new surface.
+
+| Term | Rendering |
+|---|---|
+| keep this (per-card button) | zh-CN 保留此项 · zh-TW 保留此項 · ja これを保持 · ko 이 항목 유지 · fr Garder cet élément · de Dieses behalten · es Mantener este elemento · ru Оставить этот элемент · he שמור פריט זה |
+| keep latest versions (banner button) | zh-CN 保留最新版本 · zh-TW 保留最新版本 · ja 最新バージョンを保持 · ko 최신 버전 유지 · fr Garder les dernières versions · de Neueste Versionen behalten · es Mantener versiones más recientes · ru Оставить последние версии · he שמור גרסאות אחרונות |
+| delete selected duplicates (dialog title) | zh-CN 删除已选重复项 · zh-TW 刪除所選重複項 · ja 選択した重複を削除 · ko 선택한 중복 삭제 · fr Supprimer les doublons sélectionnés · de Ausgewählte Duplikate löschen · es Eliminar los duplicados seleccionados · ru Удалить выбранные дубликаты · he מחק כפילויות נבחרות |
+| exit duplicates (toolbar button) | zh-CN 退出重复项 · zh-TW 離開重複項 · ja 重複を終了 · ko 중복 종료 · fr Quitter les doublons · de Duplikate beenden · es Salir de duplicados · ru Выйти из дубликатов · he צא מכפילויות |
+| item (a selected card) | reuse the undo copy: zh-CN 项目 · zh-TW 項目 · ja 項目 · ko 항목 · fr élément · de Element · es elemento · ru элемент · he פריט |
+
+- `modals.deleteDuplicates.countMessage` is the continuation after the count span the template
+  renders (same shape as `modals.bulkDelete.countMessage`), so it starts with the plural noun
+  that follows the number. It quotes the Undo action with each locale's UI-label quoting style
+  and reuses `toast.undo.action` (zh-CN “撤销”, zh-TW/ja 「復原」/「元に戻す」, ko '실행 취소',
+  fr « Annuler », de „Rückgängig“, es «Deshacer», ru «Отменить», he «בטל»).
+- `emptyGroupsWarning` carries `{count}` — the number of duplicate **groups** the selection
+  would empty, not the number of selected items — and keeps the group noun of
+  `duplicates.found`. `emptyGroupsConfirm` is the acknowledgement checkbox that enables the
+  delete button; it is a full sentence with a period in every locale.
+- `duplicates.deleting` is the loading line; it follows the count-with-verb shape of
+  `toast.models.bulkUnfavoriteUpdating` (de "Lösche {count} …", fr "Suppression de {count} …",
+  es "Eliminando {count} …", ru "Удаление {count} …", zh "正在删除 {count} …").
+- `duplicates.exitDuplicates` replaces the "Find Duplicates" toolbar label while duplicate mode
+  is on; the banner's `duplicates.exitMode` button is a separate, unchanged string. Keep it
+  short — it is a toolbar label.
+- `duplicates.noGroups` is the models page's empty state once the last group is resolved; the
+  recipes page keeps `recipes.duplicates.noGroups`, which describes the matching basis instead.
+
+### Precision override feature (weight precision / quantization level)
+
+Precision is stored as `quantization` (`FP8`, `NVFP4`, `INT8`, `Q4_K_M`, …) with a
+`quantization_source` of `auto` or `manual`. The card footer's quant badge and the context
+menu's **Edit Precision** entry open one editor popover (`QuantizationEditor.js`); a manual
+value is relink- and rescan-proof, and the badge's hover text says so (`quantManual`, identical
+to `precisionManualHint`). The editor's strings live under `modals.model.*` because that is
+where the popover was designed to hang, even though the visible entry points are the card and
+the context menu. The source keeps two nouns on purpose: the editor surface says **Precision**,
+while the older layout setting `settings.layoutSettings.showQuantizationOnCard` stays
+**Quantization** because it names the badge itself — do not merge them in `en.json`.
+
+| Term | zh-CN | zh-TW | ja | ko | fr | de | es | ru | he |
+|---|---|---|---|---|---|---|---|---|---|
+| Precision | 精度 | 精度 | 精度 | 정밀도 | Précision | Präzision | Precisión | Точность | דיוק |
+| Auto (automatic detection) | 自动 | 自動 | 自動 | 자동 | Auto | Auto | Auto | Авто | אוטומטי |
+| Reset to Auto (editor button) | 重置为自动 | 重設為自動 | 自動に戻す | 자동으로 재설정 | Réinitialiser sur Auto | Auf Auto zurücksetzen | Restablecer a Auto | Сбросить на «Авто» | החזר לאוטומטי |
+
+- `precisionAuto` is the input **placeholder** (the field holds the current value, and the hint
+  below it marks a manual one), so it reuses each locale's `header.theme.auto` rendering.
+- The manual hint reuses the locale's existing **relink** and **scan** verbs instead of
+  inventing per-feature ones: fr relier à nouveau / analyser, de erneutes Verknüpfen / Scannen,
+  es volver a vincular / escanear, ru пересвязывание / сканирование, he קישור מחדש / סריקה
+  חוזרת, ja 再リンク / 再スキャン, ko 다시 연결 / 다시 스캔, zh 重新关联 / 重新扫描 (zh-TW
+  重新連結 / 重新掃描).
+- Both `editPrecision` labels read the same in every locale: CJK has no capitalisation to carry
+  the source's Title/sentence-case split, and the Latin and Hebrew locales sentence-case this
+  action anyway.
+- The toasts follow the sibling `baseModelUpdated` / `baseModelUpdateFailed` shapes.
 
 ---
 

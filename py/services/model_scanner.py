@@ -9,12 +9,18 @@ from contextlib import asynccontextmanager, suppress
 from dataclasses import dataclass, field
 from typing import Any, Awaitable, Callable, Dict, List, Mapping, Optional, Sequence, Set, Tuple, Type, Union, cast
 
-from ..utils.models import BaseModelMetadata, autov3_from_civitai_files, quantization_from_civitai_files
+from ..utils.models import (
+    BaseModelMetadata,
+    autov3_from_civitai_files,
+    infer_quantization_source,
+    quantization_from_civitai_files,
+    resolve_quantization,
+    QUANTIZATION_SOURCE_CIVITAI,
+)
 from ..config import config
 from ..utils.constants import is_empty_placeholder_hash
 from ..utils.file_utils import find_preview_file, get_preview_extension, calculate_sha256, calculate_autov3
 from ..utils.gc_utils import schedule_refreeze, schedule_refreeze_after_rebuild
-from ..utils.gguf_utils import detect_quantization
 from ..utils.metadata_manager import MetadataManager
 from ..utils.sidecar_paths import (
     get_metadata_path,
@@ -22,6 +28,7 @@ from ..utils.sidecar_paths import (
     get_preview_path,
     get_sidecar_base_name,
     get_sidecar_dir,
+    get_sidecar_root,
     is_centralized,
     resolve_centralized_dir_for_dir,
 )
@@ -104,6 +111,7 @@ PAGE_TYPE_MAP = {
     'embedding': 'embeddings',
     'other': 'other',
     'workflow': 'workflows',
+    'wildcard': 'wildcards',
 }
 
 # Case-insensitive cache matching is a Windows-only safety net (NTFS treats
@@ -908,6 +916,8 @@ class ModelScanner:
         self._deferred_persist_pending = False
         self._autov3_backfill_scheduled = False  # One-time AutoV3 backfill trigger per process
         self._quantization_backfill_scheduled = False  # One-time quantization backfill trigger per process
+        self._published_at_backfill_done = False
+        self._published_at_backfill_lock = asyncio.Lock()
         # Summary of the last incremental reconcile (see last_reconcile_summary)
         self._last_reconcile_summary: Optional[Dict[str, Any]] = None
         # Guard against concurrent all-folders backfill walks (cold fallback
@@ -990,6 +1000,7 @@ class ModelScanner:
         self._excluded_models = []
         self._is_initializing = False
         self._init_error = None
+        self._published_at_backfill_done = False
         self._name_display_mode = self._resolve_name_display_mode()
         self.bump_cache_version()
 
@@ -1043,7 +1054,7 @@ class ModelScanner:
             return None
 
         slim: Dict[str, Any] = {}
-        for key in ('id', 'modelId', 'name'):
+        for key in ('id', 'modelId', 'name', 'publishedAt'):
             value = civitai.get(key)
             if value not in (None, '', []):
                 slim[key] = value
@@ -1148,6 +1159,12 @@ class ModelScanner:
         else:
             entry_quantization = get_value('quantization', None)
 
+        # Plain optional provenance tag ("content"/"civitai"/"manual"); no
+        # three-state contract. Absent on entries predating source tracking.
+        entry_quantization_source = get_value('quantization_source', None)
+        if not isinstance(entry_quantization_source, str) or not entry_quantization_source:
+            entry_quantization_source = None
+
         entry: Dict[str, Any] = {
             'file_path': normalized_path,
             # file_name is always stored WITHOUT extension (e.g. "OWSMianne_ANIMA_V1",
@@ -1163,6 +1180,7 @@ class ModelScanner:
             'sha256': (get_value('sha256', '') or '').lower(),
             'autov3': entry_autov3,
             'quantization': entry_quantization,
+            'quantization_source': entry_quantization_source,
             'base_model': get_value('base_model', '') or '',
             'preview_url': preview_url,
             'preview_nsfw_level': int(get_value('preview_nsfw_level', 0) or 0),
@@ -1237,6 +1255,23 @@ class ModelScanner:
             'node_classes',
             'model_refs',
             'civitai_refs',
+        ):
+            value = get_value(key, None)
+            if value is not None:
+                entry[key] = value
+
+        # Wildcard parsed-index fields (wildcards only): copied through whenever
+        # the source carries them so the cache and API expose the key/value
+        # index after a scan, import, or restart; other model types never
+        # define these keys.
+        for key in (
+            'wildcard_format',
+            'files',
+            'entries',
+            'errors',
+            'unsupported_files',
+            'entry_count',
+            'value_count',
         ):
             value = get_value(key, None)
             if value is not None:
@@ -1665,6 +1700,81 @@ class ModelScanner:
             if path not in bucket:
                 bucket.append(path)
         return snapshot
+
+    @staticmethod
+    def _read_published_at_values(file_paths: Sequence[str]) -> Dict[str, str]:
+        values: Dict[str, str] = {}
+        for file_path in file_paths:
+            try:
+                metadata_path = get_metadata_path(file_path)
+                with open(metadata_path, "r", encoding="utf-8") as handle:
+                    payload = json.load(handle)
+                civitai = payload.get("civitai") if isinstance(payload, dict) else None
+                published_at = civitai.get("publishedAt") if isinstance(civitai, dict) else None
+                if isinstance(published_at, str) and published_at.strip():
+                    values[file_path] = published_at
+            except (OSError, json.JSONDecodeError, TypeError):
+                continue
+        return values
+
+    async def ensure_published_at_backfill(self) -> int:
+        """Backfill publication dates from local sidecars on first published sort."""
+        if self._published_at_backfill_done:
+            return 0
+
+        async with self._published_at_backfill_lock:
+            if self._published_at_backfill_done:
+                return 0
+
+            cache = await self.get_cached_data()
+            pending_paths = []
+            for item in cache.raw_data:
+                civitai = item.get("civitai")
+                published_at = civitai.get("publishedAt") if isinstance(civitai, dict) else None
+                if isinstance(published_at, str) and published_at.strip():
+                    continue
+                file_path = item.get("file_path")
+                if file_path:
+                    pending_paths.append(file_path)
+
+            loop = asyncio.get_running_loop()
+            published_values = await loop.run_in_executor(
+                None,
+                self._read_published_at_values,
+                pending_paths,
+            )
+
+            updated = 0
+            if published_values:
+                for item in cache.raw_data:
+                    file_path = item.get("file_path")
+                    published_at = published_values.get(file_path)
+                    if not published_at:
+                        continue
+                    civitai = item.get("civitai")
+                    if not isinstance(civitai, dict):
+                        civitai = {}
+                        item["civitai"] = civitai
+                    existing = civitai.get("publishedAt")
+                    if isinstance(existing, str) and existing.strip():
+                        continue
+                    civitai["publishedAt"] = published_at
+                    updated += 1
+
+                if updated:
+                    await cache.resort()
+                    await self._persist_current_cache()
+                    self.bump_cache_version()
+
+            self._published_at_backfill_done = True
+            if pending_paths:
+                logger.info(
+                    "Published-at backfill: updated %d/%d models for %s",
+                    updated,
+                    len(pending_paths),
+                    self.model_type,
+                )
+            return updated
 
     async def _persist_current_cache(self, *, force: bool = False) -> None:
         if self._cache is None or not getattr(self, '_persistent_cache', None):
@@ -2304,6 +2414,72 @@ class ModelScanner:
                     # This is a new file to process
                     new_files.append(file_path)
 
+            # Determine missing files before processing additions so a new path
+            # can be matched back to the cache entry of an externally moved model.
+            # Scoped scans only remove inside their scope. A full-library refresh
+            # also drops rows left under roots removed from the configuration,
+            # while configured-but-unreadable roots remain protected below.
+            missing_files: Set[str] = set()
+            full_library_reconcile = scope is None or (
+                scope.roots is None and scope.folder is None
+            )
+            for path in cached_paths - found_paths:
+                in_scope = any(
+                    _path_matches_prefix(path, prefix)
+                    for _root, prefix in scope_prefixes
+                )
+                if not in_scope:
+                    protected_by_configured_root = any(
+                        _path_matches_prefix(path, _scope_prefix(root, None))
+                        for root in configured_only
+                    )
+                    if full_library_reconcile and not protected_by_configured_root:
+                        missing_files.add(path)
+                    continue
+                unreachable_prefix = unreachable.match(path)
+                if unreachable_prefix is not None:
+                    unreachable.record_kept(unreachable_prefix)
+                    continue
+                missing_files.add(path)
+
+            missing_by_size: Dict[int, List[Dict[str, Any]]] = {}
+            for path in missing_files:
+                entry = path_to_item[path]
+                sha_value = (entry.get("sha256") or "").lower()
+                if (
+                    not sha_value
+                    or is_empty_placeholder_hash(sha_value)
+                    or entry.get("hash_status", "completed") != "completed"
+                ):
+                    continue
+                try:
+                    size = int(entry.get("size") or 0)
+                except (TypeError, ValueError):
+                    continue
+                if size > 0:
+                    missing_by_size.setdefault(size, []).append(entry)
+            matched_missing_paths: Set[str] = set()
+            sidecar_cleanup_dirs: Set[str] = set()
+            if new_files and missing_files and is_centralized():
+                directory_move_pairs = self._match_directory_move_pairs(
+                    new_files,
+                    missing_files,
+                    path_to_item,
+                )
+                for entry, new_path in directory_move_pairs:
+                    old_path = str(entry.get("file_path") or "")
+                    if await self._relocate_cached_sidecar(
+                        entry,
+                        new_path,
+                        cleanup_dirs=sidecar_cleanup_dirs,
+                    ):
+                        matched_missing_paths.add(old_path)
+                        logger.info(
+                            "Reconciled externally moved model %s -> %s",
+                            old_path,
+                            new_path,
+                        )
+
             # Process new files in batches
             total_added = 0
             if new_files:
@@ -2331,7 +2507,22 @@ class ModelScanner:
                                     break
                             
                             if root_path:
-                                model_data = await self._process_model_file(path, root_path)
+                                precomputed_sha256 = await self._recover_moved_model_sidecar(
+                                    path,
+                                    candidates_by_size=missing_by_size,
+                                    matched_paths=matched_missing_paths,
+                                    cleanup_dirs=sidecar_cleanup_dirs,
+                                )
+                                process_kwargs = (
+                                    {"precomputed_sha256": precomputed_sha256}
+                                    if precomputed_sha256
+                                    else {}
+                                )
+                                model_data = await self._process_model_file(
+                                    path,
+                                    root_path,
+                                    **process_kwargs,
+                                )
                                 if model_data:
                                     model_data = self.adjust_cached_entry(dict(model_data))
                                     if not model_data:
@@ -2392,6 +2583,8 @@ class ModelScanner:
                                 elapsed_seconds=time.time() - start_time,
                             )
                             return
+
+            self._prune_relocated_sidecar_dirs(sidecar_cleanup_dirs)
 
             # Repair rows whose file_name drifted from the file on disk. Only
             # mismatching entries are re-read here, so a clean library never
@@ -2461,32 +2654,6 @@ class ModelScanner:
                     total_folder_repaired,
                 )
 
-            # Find missing files (in cache but not in filesystem). Scoped scans
-            # only remove inside their scope. A full-library refresh also drops
-            # rows left under roots that were removed from the configuration,
-            # while configured-but-unreadable roots remain protected below.
-            missing_files: Set[str] = set()
-            full_library_reconcile = scope is None or (
-                scope.roots is None and scope.folder is None
-            )
-            for path in cached_paths - found_paths:
-                in_scope = any(
-                    _path_matches_prefix(path, prefix)
-                    for _root, prefix in scope_prefixes
-                )
-                if not in_scope:
-                    protected_by_configured_root = any(
-                        _path_matches_prefix(path, _scope_prefix(root, None))
-                        for root in configured_only
-                    )
-                    if full_library_reconcile and not protected_by_configured_root:
-                        missing_files.add(path)
-                    continue
-                unreachable_prefix = unreachable.match(path)
-                if unreachable_prefix is not None:
-                    unreachable.record_kept(unreachable_prefix)
-                    continue
-                missing_files.add(path)
             total_removed = 0
             
             if missing_files:
@@ -3441,9 +3608,18 @@ class ModelScanner:
 
         return sorted(discovered, key=lambda x: x.lower())
     
-    async def _create_default_metadata(self, file_path: str) -> Optional[BaseModelMetadata]:
+    async def _create_default_metadata(
+        self,
+        file_path: str,
+        *,
+        precomputed_sha256: Optional[str] = None,
+    ) -> Optional[BaseModelMetadata]:
         """Get model file info and metadata (extensible for different model types)"""
-        return await MetadataManager.create_default_metadata(file_path, self.model_class)
+        return await MetadataManager.create_default_metadata(
+            file_path,
+            self.model_class,
+            precomputed_sha256=precomputed_sha256,
+        )
     
     def _calculate_folder(self, file_path: str, roots: Optional[List[str]] = None) -> str:
         """Return the library-relative folder holding *file_path*.
@@ -3570,13 +3746,290 @@ class ModelScanner:
 
         return None
 
+    @staticmethod
+    def _find_cached_sidecar_path(entry: Mapping[str, Any]) -> Optional[str]:
+        old_path = str(entry.get("file_path") or "")
+        if not old_path:
+            return None
+
+        metadata_path = get_metadata_path(old_path)
+        candidates = [metadata_path]
+        preview_url = str(entry.get("preview_url") or "")
+        if preview_url:
+            candidates.append(
+                os.path.join(
+                    os.path.dirname(preview_url),
+                    os.path.basename(metadata_path),
+                )
+            )
+        for candidate in candidates:
+            if os.path.isfile(candidate):
+                return candidate
+        return None
+
+    async def _relocate_cached_sidecar(
+        self,
+        entry: Mapping[str, Any],
+        new_path: str,
+        *,
+        cleanup_dirs: Optional[Set[str]] = None,
+    ) -> bool:
+        old_path = str(entry.get("file_path") or "")
+        source_metadata = self._find_cached_sidecar_path(entry)
+        if not old_path or not source_metadata:
+            return False
+
+        target_metadata = get_metadata_path(new_path)
+        if os.path.exists(target_metadata):
+            return False
+
+        source_base = get_sidecar_base_name(old_path)
+        target_base = get_sidecar_base_name(new_path)
+        source_dir = os.path.dirname(source_metadata)
+        assets: List[Tuple[str, str]] = [(source_metadata, target_metadata)]
+        try:
+            for filename in os.listdir(source_dir):
+                if (
+                    filename == os.path.basename(source_metadata)
+                    or not filename.startswith(source_base + ".")
+                    or filename.endswith(".civitai.info")
+                    or filename.endswith(".tmp")
+                ):
+                    continue
+                source_asset = os.path.join(source_dir, filename)
+                if not os.path.isfile(source_asset):
+                    continue
+                suffix = filename[len(source_base):]
+                assets.append((source_asset, os.path.join(
+                    os.path.dirname(target_metadata),
+                    target_base + suffix,
+                )))
+        except OSError as exc:
+            logger.warning("Cannot enumerate moved model sidecars for %s: %s", old_path, exc)
+            return False
+
+        copied: List[Tuple[str, str]] = []
+        temporary_paths: List[str] = []
+        try:
+            os.makedirs(os.path.dirname(target_metadata), exist_ok=True)
+            for source_asset, target_asset in assets:
+                if os.path.exists(target_asset):
+                    continue
+                temporary = target_asset + ".tmp"
+                temporary_paths.append(temporary)
+                shutil.copy2(os.path.abspath(source_asset), os.path.abspath(temporary))
+                os.replace(os.path.abspath(temporary), os.path.abspath(target_asset))
+                temporary_paths.remove(temporary)
+                copied.append((source_asset, target_asset))
+
+            metadata = await self._update_metadata_paths(target_metadata, new_path)
+            if metadata is None:
+                raise ValueError("could not update relocated metadata")
+        except Exception as exc:
+            logger.warning(
+                "Cannot relocate sidecar metadata %s -> %s: %s",
+                source_metadata,
+                target_metadata,
+                exc,
+            )
+            for temporary in temporary_paths:
+                with suppress(OSError):
+                    os.remove(os.path.abspath(temporary))
+            for _source_asset, target_asset in copied:
+                with suppress(OSError):
+                    os.remove(os.path.abspath(target_asset))
+            return False
+
+        for source_asset, _target_asset in copied:
+            try:
+                os.remove(os.path.abspath(source_asset))
+            except OSError as exc:
+                logger.warning("Cannot remove old sidecar asset %s: %s", source_asset, exc)
+        if cleanup_dirs is not None:
+            cleanup_dirs.add(source_dir)
+        return True
+
+    @staticmethod
+    def _prune_relocated_sidecar_dirs(source_dirs: Set[str]) -> None:
+        sidecar_root = get_sidecar_root()
+        if not sidecar_root or not source_dirs:
+            return
+
+        root = os.path.abspath(sidecar_root)
+        root_key = os.path.normcase(root)
+        candidates: Set[str] = set()
+        for source_dir in source_dirs:
+            current = os.path.abspath(source_dir)
+            while os.path.normcase(current) != root_key:
+                try:
+                    contained = os.path.normcase(
+                        os.path.commonpath([root, current])
+                    ) == root_key
+                except ValueError:
+                    contained = False
+                if not contained:
+                    break
+                candidates.add(current)
+                parent = os.path.dirname(current)
+                if parent == current:
+                    break
+                current = parent
+
+        for directory in sorted(candidates, key=len, reverse=True):
+            try:
+                os.rmdir(directory)
+            except OSError:
+                pass
+
+    @staticmethod
+    def _directory_move_parts(path: str) -> Tuple[str, str]:
+        directory, _separator, filename = path.replace("\\", "/").rpartition("/")
+        return os.path.normcase(directory), os.path.normcase(filename)
+
+    def _match_directory_move_pairs(
+        self,
+        new_files: Sequence[str],
+        missing_files: Set[str],
+        path_to_item: Mapping[str, Dict[str, Any]],
+    ) -> List[Tuple[Dict[str, Any], str]]:
+        """Match moved directories by identical filename/size sets, without hashing."""
+        old_signatures: Dict[str, Dict[str, int]] = {}
+        old_entries: Dict[str, Dict[str, Dict[str, Any]]] = {}
+        old_names: Set[str] = set()
+        for path in sorted(missing_files):
+            directory, filename = self._directory_move_parts(path)
+            try:
+                size = int(path_to_item[path].get("size") or 0)
+            except (TypeError, ValueError):
+                size = 0
+            old_signatures.setdefault(directory, {})[filename] = size if size > 0 else -1
+            old_entries.setdefault(directory, {})[filename] = path_to_item[path]
+            old_names.add(filename)
+
+        new_signatures: Dict[str, Dict[str, int]] = {}
+        new_paths: Dict[str, Dict[str, str]] = {}
+        for path in new_files:
+            directory, filename = self._directory_move_parts(path)
+            new_paths.setdefault(directory, {})[filename] = path
+            if filename not in old_names:
+                size = -1
+            else:
+                try:
+                    size = os.path.getsize(os.path.realpath(path))
+                except OSError:
+                    size = -1
+            new_signatures.setdefault(directory, {})[filename] = size
+
+        candidates: Dict[str, List[str]] = {}
+        for new_directory, signature in new_signatures.items():
+            if any(size <= 0 for size in signature.values()):
+                continue
+            matches = [
+                old_directory
+                for old_directory, old_signature in old_signatures.items()
+                if old_directory != new_directory and old_signature == signature
+            ]
+            if matches:
+                candidates[new_directory] = matches
+
+        singular_matches = {
+            new_directory: matches[0]
+            for new_directory, matches in candidates.items()
+            if len(matches) == 1
+        }
+        old_directory_counts: Dict[str, int] = {}
+        for old_directory in singular_matches.values():
+            old_directory_counts[old_directory] = old_directory_counts.get(old_directory, 0) + 1
+
+        pairs: List[Tuple[Dict[str, Any], str]] = []
+        for new_directory, old_directory in singular_matches.items():
+            if old_directory_counts[old_directory] != 1:
+                continue
+            for filename, new_path in new_paths[new_directory].items():
+                pairs.append((old_entries[old_directory][filename], new_path))
+        return pairs
+
+    async def _recover_moved_model_sidecar(
+        self,
+        file_path: str,
+        *,
+        candidates_by_size: Mapping[int, List[Dict[str, Any]]],
+        matched_paths: Set[str],
+        cleanup_dirs: Optional[Set[str]] = None,
+    ) -> Optional[str]:
+        """Relocate a uniquely matching cached sidecar and return the file hash."""
+        if not candidates_by_size or not is_centralized():
+            return None
+        if os.path.exists(get_metadata_path(file_path)):
+            return None
+
+        try:
+            real_path = os.path.realpath(file_path)
+            size = os.path.getsize(real_path)
+        except OSError:
+            return None
+        candidates = [
+            entry
+            for entry in candidates_by_size.get(size, [])
+            if entry.get("file_path") not in matched_paths
+        ]
+        if not candidates:
+            return None
+
+        sha256 = await calculate_sha256(real_path)
+        if not sha256 or is_empty_placeholder_hash(sha256):
+            return None
+        normalized_sha = sha256.lower()
+        matches = [
+            entry
+            for entry in candidates
+            if (entry.get("sha256") or "").lower() == normalized_sha
+        ]
+        if len(matches) != 1:
+            return normalized_sha
+
+        old_path = str(matches[0].get("file_path") or "")
+        if await self._relocate_cached_sidecar(
+            matches[0],
+            file_path,
+            cleanup_dirs=cleanup_dirs,
+        ):
+            matched_paths.add(old_path)
+            logger.info(
+                "Reconciled externally moved model %s -> %s",
+                old_path,
+                file_path,
+            )
+        return normalized_sha
+
+    @staticmethod
+    def _recover_preview_url(file_path: str) -> str:
+        """Return the on-disk preview path for *file_path*, or "" when absent.
+
+        The lookup mirrors the one the creation paths use, so a sidecar that
+        lost its ``preview_url`` is repaired to exactly the value a fresh scan
+        would have recorded.
+        """
+
+        try:
+            if not os.path.exists(file_path):
+                return ""
+            found = find_preview_file(
+                get_sidecar_base_name(file_path), get_preview_dir(file_path)
+            )
+        except Exception as exc:  # pragma: no cover - defensive
+            logger.debug("Preview recovery failed for %s: %s", file_path, exc)
+            return ""
+        return (found or "").replace(os.sep, "/")
+
     async def _process_model_file(
         self,
         file_path: str,
         root_path: str,
         *,
         hash_index: Optional[ModelHashIndex] = None,
-        excluded_models: Optional[List[str]] = None
+        excluded_models: Optional[List[str]] = None,
+        precomputed_sha256: Optional[str] = None,
     ) -> Optional[Dict[str, Any]]:
         """Process a single model file and return its metadata"""
         hash_index = hash_index or self._hash_index
@@ -3663,7 +4116,13 @@ class ModelScanner:
                         logger.error(f"Error restoring civitai data from .civitai.info for {file_path}: {e}")
             
         if metadata is None:
-            metadata = await self._create_default_metadata(file_path)
+            if precomputed_sha256:
+                metadata = await self._create_default_metadata(
+                    file_path,
+                    precomputed_sha256=precomputed_sha256,
+                )
+            else:
+                metadata = await self._create_default_metadata(file_path)
 
         if metadata is None:
             # create_default_metadata returns None for empty/vanished files and
@@ -3701,10 +4160,31 @@ class ModelScanner:
 
         model_data = self._build_cache_entry(metadata, folder=normalized_folder)
 
+        # Preview self-heal: a sidecar can be written before its preview lands
+        # beside it (or be regenerated by a path that has no preview lookup),
+        # and the entry then keeps preview_url="" for good — Refresh and
+        # Rebuild Cache only re-read the same sidecar, so the card stays on its
+        # placeholder even though the image is on disk. The file is the ground
+        # truth, so re-derive the value once and persist the repair.
+        if not model_data.get('preview_url'):
+            recovered_preview = self._recover_preview_url(file_path)
+            if recovered_preview:
+                model_data['preview_url'] = recovered_preview
+                if isinstance(metadata, BaseModelMetadata):
+                    metadata.preview_url = recovered_preview
+                    await MetadataManager.save_metadata(file_path, metadata)
+                elif isinstance(metadata, dict):
+                    metadata['preview_url'] = recovered_preview
+                    await MetadataManager.save_metadata(file_path, metadata)
+
         # Most libraries trust a stored hash to avoid reading large weight files.
         # Workflow artifacts opt into verification on every full scan because
         # their older shared sidecars could assign one artifact's hash to another.
-        # Respect hash_status='pending' for scanners that defer large-file hashing.
+        # Respect hash_status='pending' for scanners that defer large-file
+        # hashing. The contract is one-directional: a scan must never re-read a
+        # pending file, and the lazy path (calculate_hash_for_model on the
+        # checkpoint/other scanners) is what persists "calculating"/"completed"
+        # once it has actually read the file.
         hash_status = model_data.get('hash_status', '')
         stored_sha = (model_data.get('sha256') or '').strip()
         # The empty-string placeholder is not an identity: models poisoned by a
@@ -3768,36 +4248,62 @@ class ModelScanner:
 
         # Quantization resolution: content detection (GGUF file_type /
         # safetensors dtypes) is authoritative and only runs for models never
-        # checked before (quantization is None). The Civitai fp8 flag is only
-        # a fallback — it may upgrade a checked-unavailable state ('') to
-        # "FP8", but never overrides a content-detected value, and the header
-        # is never re-read for an already-checked model. Non-weight libraries
-        # (workflows) skip this entirely: the field stays unset instead of
-        # being marked "checked, none".
+        # checked before (quantization is None). The CivitAI fp flag is a
+        # fallback — it may upgrade a checked-unavailable state ('') to a
+        # value, and a value tagged as CivitAI-sourced is recomputed from the
+        # current sidecar data so a relink to another precision corrects a
+        # stale badge. Content-detected and user-set ("manual") values are
+        # authoritative and never recomputed. Non-weight libraries (workflows)
+        # skip this entirely: the field stays unset instead of being marked
+        # "checked, none".
         current_quantization = model_data.get('quantization')
-        if self.supports_quantization and current_quantization in (None, ''):
+        current_quantization_source = infer_quantization_source(
+            current_quantization, model_data.get('quantization_source')
+        )
+        recompute_quantization = self.supports_quantization and (
+            current_quantization in (None, '')
+            or current_quantization_source == QUANTIZATION_SOURCE_CIVITAI
+        )
+        if recompute_quantization:
             try:
-                quantization = None
-                if current_quantization is None:
-                    quantization = detect_quantization(os.path.realpath(file_path))
-                if not quantization:
-                    civitai_data = None
-                    if isinstance(metadata, BaseModelMetadata):
-                        civitai_data = metadata.civitai
-                    elif isinstance(metadata, dict):
-                        civitai_data = metadata.get("civitai")
+                civitai_data = None
+                if isinstance(metadata, BaseModelMetadata):
+                    civitai_data = metadata.civitai
+                elif isinstance(metadata, dict):
+                    civitai_data = metadata.get("civitai")
+                sha256_value = model_data.get("sha256") or ""
+                if current_quantization == '':
+                    # Checked-unavailable: only the CivitAI fp fallback may
+                    # upgrade it — the header is never re-read.
                     quantization = quantization_from_civitai_files(
-                        civitai_data, model_data.get("sha256") or ""
+                        civitai_data, sha256_value
+                    )
+                    quantization_source = (
+                        QUANTIZATION_SOURCE_CIVITAI if quantization else None
+                    )
+                else:
+                    # Unchecked (None) or CivitAI-sourced: full resolve.
+                    # Content detection re-confirms a genuine fp8 file and
+                    # upgrades its source to "content".
+                    quantization, quantization_source = resolve_quantization(
+                        os.path.realpath(file_path), civitai_data, sha256_value
                     )
                 quantization = quantization or ""
-                if quantization != current_quantization:
+                previous_source = model_data.get('quantization_source') or None
+                if (quantization, quantization_source) != (current_quantization, previous_source):
                     model_data['quantization'] = quantization
+                    model_data['quantization_source'] = quantization_source
                     if isinstance(metadata, BaseModelMetadata):
                         metadata.quantization = quantization
+                        metadata.quantization_source = quantization_source
                         await MetadataManager.save_metadata(file_path, metadata)
                     elif isinstance(metadata, dict):
                         # Dict payload: JSON null encodes the checked-unavailable state.
                         metadata['quantization'] = quantization or None
+                        if quantization_source:
+                            metadata['quantization_source'] = quantization_source
+                        else:
+                            metadata.pop('quantization_source', None)
                         await MetadataManager.save_metadata(file_path, metadata)
             except Exception as e:
                 logger.error(f"Failed to resolve quantization for {file_path}: {e}")
@@ -4785,7 +5291,13 @@ class ModelScanner:
             logger.warning("Failed to update AutoV3 for %s: %s", file_path, exc)
             return False
 
-    async def update_quantization_for_model(self, model_type: str, file_path: str, quantization: str) -> bool:
+    async def update_quantization_for_model(
+        self,
+        model_type: str,
+        file_path: str,
+        quantization: str,
+        source: Optional[str] = None,
+    ) -> bool:
         """Persist a quantization value for a single model (single write path used by the backfill service).
 
         Locates the in-memory cache entry by ``file_path`` and updates only its
@@ -4795,6 +5307,9 @@ class ModelScanner:
         left untouched, so the persistent delta only ever differs in
         quantization. Unlike autov3, quantization is not part of the hash
         index, so no index update is needed.
+
+        ``source`` records the provenance of the value ("content" / "civitai"
+        / "manual"); ``None`` clears the tag (e.g. when the value is empty).
 
         Returns:
             ``True`` when the entry was found and updated, ``False`` otherwise.
@@ -4821,6 +5336,7 @@ class ModelScanner:
             old_item = dict(entry)
 
             entry['quantization'] = quantization
+            entry['quantization_source'] = source
 
             persistent = getattr(self, '_persistent_cache', None)
             if persistent is not None:
@@ -4841,6 +5357,10 @@ class ModelScanner:
                 if not isinstance(payload, dict):
                     payload = {}
                 payload['quantization'] = entry['quantization'] or None
+                if source:
+                    payload['quantization_source'] = source
+                else:
+                    payload.pop('quantization_source', None)
                 await MetadataManager.save_metadata(metadata_path, payload)
 
             self.bump_cache_version()
@@ -5143,6 +5663,9 @@ class ModelScanner:
             
             # Get cache data
             cache = await self.get_cached_data()
+            models_by_path = {
+                model['file_path']: model for model in (cache.raw_data if cache else [])
+            }
             
             # Track deleted models to update cache once
             deleted_models = []
@@ -5166,12 +5689,7 @@ class ModelScanner:
 
                     # Snapshot the cache entry BEFORE the cache mutation that
                     # runs after the loop - the manifest needs it for undo.
-                    cached_entry = None
-                    if cache is not None:
-                        cached_entry = next(
-                            (item for item in cache.raw_data if item.get('file_path') == file_path),
-                            None,
-                        )
+                    cached_entry = models_by_path.get(file_path)
 
                     batch_id = await pending_delete_service.stage_model_delete(
                         scanner=self,
@@ -5305,8 +5823,13 @@ class ModelScanner:
             )
             
         try:
+            paths_to_remove = set(file_paths)
+
             # Get all models that need to be removed from cache
-            models_to_remove = [item for item in self._cache.raw_data if item['file_path'] in file_paths]
+            models_to_remove = [
+                item for item in self._cache.raw_data
+                if item['file_path'] in paths_to_remove
+            ]
             
             if not models_to_remove:
                 # The rows are already gone, but path-keyed index entries can
@@ -5349,12 +5872,16 @@ class ModelScanner:
 
             # Paths that were never in the cache can still leak into the
             # path-keyed indexes; clean those too.
-            stale_paths = [path for path in file_paths if path not in {m['file_path'] for m in models_to_remove}]
+            removed_paths = {model['file_path'] for model in models_to_remove}
+            stale_paths = [path for path in paths_to_remove if path not in removed_paths]
             if stale_paths:
                 self._purge_paths_from_hash_index(stale_paths)
             
             # Update cache data
-            self._cache.raw_data = [item for item in self._cache.raw_data if item['file_path'] not in file_paths]
+            self._cache.raw_data = [
+                item for item in self._cache.raw_data
+                if item['file_path'] not in paths_to_remove
+            ]
 
             # Resort cache
             self._cache.rebuild_version_index()

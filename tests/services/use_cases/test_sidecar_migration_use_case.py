@@ -13,6 +13,8 @@ import pytest
 from py.config import config
 from py.services.settings_manager import get_settings_manager
 from py.services.use_cases.sidecar_migration_use_case import SidecarMigrationUseCase
+from py.services.wildcard_model_service import WildcardModelService
+from py.utils.models import WildcardMetadata
 from py.utils.sidecar_paths import (
     get_metadata_path,
     reset_root_map_cache,
@@ -45,6 +47,7 @@ def library_root(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
         ("checkpoints_roots", []),
         ("embeddings_roots", []),
         ("other_roots", []),
+        ("wildcards_roots", []),
         ("extra_loras_roots", []),
         ("extra_checkpoints_roots", []),
         ("extra_unet_roots", []),
@@ -242,6 +245,93 @@ async def test_migrate_to_alongside_reverses_layout(
 
 
 @pytest.mark.asyncio
+async def test_wildcards_are_registered_and_migrate_bidirectionally(
+    library_root: Path,
+    sidecar_root: Path,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+):
+    settings = get_settings_manager()
+    settings.set("enable_wildcards", True)
+    wildcard_root = tmp_path / "wildcards"
+    wildcard_root.mkdir()
+    monkeypatch.setattr(
+        config, "wildcards_roots", [str(wildcard_root)], raising=False
+    )
+
+    default_use_case = SidecarMigrationUseCase(settings_service=settings)
+    assert "wildcard" in {
+        model_type for model_type, _factory in default_use_case._scanner_factories
+    }
+
+    model = wildcard_root / "pack.zip"
+    model.write_bytes(b"zip")
+    preview = wildcard_root / "pack.webp"
+    preview.write_bytes(b"preview")
+    metadata = WildcardMetadata(
+        file_name="pack",
+        model_name="Pack",
+        file_path=_normalize(model),
+        size=model.stat().st_size,
+        modified=model.stat().st_mtime,
+        sha256="abc",
+        base_model="Other",
+        preview_url=_normalize(preview),
+        civitai={"id": 20, "modelId": 10, "name": "v1"},
+    )
+    sidecar = wildcard_root / "pack.metadata.json"
+    sidecar.write_text(json.dumps(metadata.to_dict()), encoding="utf-8")
+    scanner = _FakeScanner([metadata.to_dict()])
+
+    async def sync_cache_from_metadata(_file_path, _metadata):
+        return None
+
+    scanner.sync_cache_from_metadata = sync_cache_from_metadata
+
+    async def scanner_factory():
+        return scanner
+
+    use_case = SidecarMigrationUseCase(
+        scanner_factories=(("wildcard", scanner_factory),),
+        settings_service=settings,
+    )
+    _set_mode("centralized")
+    summary = await use_case.migrate_to_centralized(force=True)
+
+    assert summary["success"] is True
+    assert summary["models_total"] == 1
+    assert summary["moved"] == 2
+    mirror = _mirror_dir(wildcard_root, sidecar_root)
+    centralized_sidecar = mirror / "pack.metadata.json"
+    centralized_preview = mirror / "pack.webp"
+    assert centralized_sidecar.exists()
+    assert centralized_preview.exists()
+    assert not sidecar.exists()
+    assert not preview.exists()
+
+    service = WildcardModelService(scanner)
+    complete, partial, offline = await service.get_model_metadata_with_fallback(
+        str(model)
+    )
+    assert complete["id"] == 20
+    assert partial is False
+    assert offline is False
+
+    _set_mode("alongside")
+    summary = await use_case.migrate_to_alongside(force=True)
+
+    assert summary["success"] is True
+    assert summary["moved"] == 2
+    assert sidecar.exists()
+    assert preview.exists()
+    assert not centralized_sidecar.exists()
+    assert not centralized_preview.exists()
+    assert json.loads(sidecar.read_text(encoding="utf-8"))["preview_url"] == _normalize(
+        preview
+    )
+
+
+@pytest.mark.asyncio
 async def test_migrate_conflict_keeps_newer_file(
     library_root: Path, sidecar_root: Path
 ):
@@ -281,6 +371,159 @@ async def test_migrate_conflict_keeps_newer_file(
     metadata_b = json.loads(dst_b.read_text(encoding="utf-8"))
     assert metadata_b.get("stale") is None
     assert metadata_b["file_name"] == "model_b"
+
+
+@pytest.mark.asyncio
+async def test_migrate_conflict_prefers_richer_metadata_over_newer_skeleton(
+    library_root: Path, sidecar_root: Path
+):
+    """A regenerated skeleton is always newer; that alone must not win."""
+
+    _set_mode("centralized")
+    mirror = _mirror_dir(library_root, sidecar_root)
+
+    model = _write_model(library_root, "model_rich")
+    rich = _write_sidecar(mirror, "model_rich", model, preview_ext=".preview.webp")
+    rich_payload = json.loads(rich.read_text(encoding="utf-8"))
+    rich_payload.update(
+        {
+            "civitai": {"id": 42, "modelId": 7},
+            "sha256": "a" * 64,
+            "tags": ["portrait"],
+            "notes": "keep me",
+        }
+    )
+    rich.write_text(json.dumps(rich_payload), encoding="utf-8")
+    os.utime(rich, (1000, 1000))
+
+    skeleton = _write_sidecar(library_root, "model_rich", model, preview_ext=None)
+    os.utime(skeleton, (9000, 9000))
+
+    use_case = _make_use_case([str(model)])
+    summary = await use_case.migrate_to_centralized(force=True)
+
+    assert summary["conflicts"] == 1
+    assert summary["moved"] == 0
+    assert not skeleton.exists(), "the stub is the file that must go away"
+
+    kept = json.loads(rich.read_text(encoding="utf-8"))
+    assert kept["civitai"] == {"id": 42, "modelId": 7}
+    assert kept["sha256"] == "a" * 64
+    assert kept["notes"] == "keep me"
+
+
+@pytest.mark.asyncio
+async def test_migrate_conflict_richer_source_replaces_newer_skeleton(
+    library_root: Path, sidecar_root: Path
+):
+    """The richer side wins in both directions, not just when it is the target."""
+
+    _set_mode("centralized")
+    mirror = _mirror_dir(library_root, sidecar_root)
+
+    model = _write_model(library_root, "model_rich")
+    rich = _write_sidecar(library_root, "model_rich", model, preview_ext=".preview.webp")
+    rich_payload = json.loads(rich.read_text(encoding="utf-8"))
+    rich_payload.update({"civitai": {"id": 43}, "sha256": "b" * 64})
+    rich.write_text(json.dumps(rich_payload), encoding="utf-8")
+    os.utime(rich, (1000, 1000))
+
+    skeleton = _write_sidecar(mirror, "model_rich", model, preview_ext=None)
+    os.utime(skeleton, (9000, 9000))
+
+    use_case = _make_use_case([str(model)])
+    summary = await use_case.migrate_to_centralized(force=True)
+
+    assert summary["conflicts"] == 1
+    assert summary["moved"] == 1
+
+    stored = json.loads(skeleton.read_text(encoding="utf-8"))
+    assert stored["civitai"] == {"id": 43}
+    assert stored["sha256"] == "b" * 64
+
+
+@pytest.mark.asyncio
+async def test_migrate_conflict_merges_complementary_metadata(
+    library_root: Path, sidecar_root: Path
+):
+    """A scalar richness score must not discard the other side's local data."""
+
+    _set_mode("centralized")
+    mirror = _mirror_dir(library_root, sidecar_root)
+
+    model = _write_model(library_root, "model_mixed")
+    source = _write_sidecar(library_root, "model_mixed", model, preview_ext=None)
+    source_payload = json.loads(source.read_text(encoding="utf-8"))
+    source_payload.update(
+        {
+            "civitai": {"id": 44, "model": {"name": "Remote"}},
+            "favorite": True,
+            "notes": "old notes",
+            "tags": ["source"],
+        }
+    )
+    source.write_text(json.dumps(source_payload), encoding="utf-8")
+    os.utime(source, (1000, 1000))
+
+    destination = _write_sidecar(
+        mirror, "model_mixed", model, preview_ext=".preview.webp"
+    )
+    destination_payload = json.loads(destination.read_text(encoding="utf-8"))
+    destination_payload.update(
+        {
+            "sha256": "c" * 64,
+            "notes": "new notes",
+            "tags": ["destination"],
+        }
+    )
+    destination.write_text(json.dumps(destination_payload), encoding="utf-8")
+    os.utime(destination, (9000, 9000))
+
+    use_case = _make_use_case([str(model)])
+    summary = await use_case.migrate_to_centralized(force=True)
+
+    assert summary["conflicts"] == 1
+    assert summary["moved"] == 0
+    assert not source.exists()
+    stored = json.loads(destination.read_text(encoding="utf-8"))
+    assert stored["civitai"] == {"id": 44, "model": {"name": "Remote"}}
+    assert stored["sha256"] == "c" * 64
+    assert stored["preview_url"].endswith("model_mixed.preview.webp")
+    assert stored["favorite"] is True
+    assert stored["notes"] == "new notes"
+    assert stored["tags"] == ["destination", "source"]
+
+
+@pytest.mark.asyncio
+async def test_migrate_conflict_merges_into_a_newer_source(
+    library_root: Path, sidecar_root: Path
+):
+    """Complementary destination data survives when the source is moved."""
+
+    _set_mode("centralized")
+    mirror = _mirror_dir(library_root, sidecar_root)
+    model = _write_model(library_root, "model_source_wins")
+
+    source = _write_sidecar(library_root, "model_source_wins", model, preview_ext=None)
+    source_payload = json.loads(source.read_text(encoding="utf-8"))
+    source_payload.update({"civitai": {"id": 45}, "notes": "new notes"})
+    source.write_text(json.dumps(source_payload), encoding="utf-8")
+    os.utime(source, (9000, 9000))
+
+    destination = _write_sidecar(mirror, "model_source_wins", model, preview_ext=None)
+    destination_payload = json.loads(destination.read_text(encoding="utf-8"))
+    destination_payload.update({"sha256": "d" * 64, "notes": "old notes"})
+    destination.write_text(json.dumps(destination_payload), encoding="utf-8")
+    os.utime(destination, (1000, 1000))
+
+    use_case = _make_use_case([str(model)])
+    summary = await use_case.migrate_to_centralized(force=True)
+
+    assert summary["moved"] == 1
+    stored = json.loads(destination.read_text(encoding="utf-8"))
+    assert stored["civitai"] == {"id": 45}
+    assert stored["sha256"] == "d" * 64
+    assert stored["notes"] == "new notes"
 
 
 @pytest.mark.asyncio

@@ -1,4 +1,74 @@
 /* Shared styling for the LoRA Manager frontend widgets */
+
+/* Slim, theme-aware scrollbars on every LM surface (node widgets and popovers).
+   The thumb stays hidden until the scrollable element is hovered. WebKit gets a
+   10px hit area whose transparent border shrinks the visible bar to ~4px;
+   Firefox/standard engines use scrollbar-width/color instead. */
+.lm-widget-root,
+.lm-widget-root *,
+.lm-popover,
+.lm-popover * {
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+}
+
+.lm-widget-root:hover,
+.lm-widget-root *:hover,
+.lm-popover:hover,
+.lm-popover *:hover {
+  scrollbar-color: var(--lm-border) transparent;
+}
+
+.lm-widget-root::-webkit-scrollbar,
+.lm-widget-root *::-webkit-scrollbar,
+.lm-popover::-webkit-scrollbar,
+.lm-popover *::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+.lm-widget-root::-webkit-scrollbar-track,
+.lm-widget-root *::-webkit-scrollbar-track,
+.lm-popover::-webkit-scrollbar-track,
+.lm-popover *::-webkit-scrollbar-track,
+.lm-widget-root::-webkit-scrollbar-corner,
+.lm-widget-root *::-webkit-scrollbar-corner,
+.lm-popover::-webkit-scrollbar-corner,
+.lm-popover *::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+.lm-widget-root::-webkit-scrollbar-button,
+.lm-widget-root *::-webkit-scrollbar-button,
+.lm-popover::-webkit-scrollbar-button,
+.lm-popover *::-webkit-scrollbar-button {
+  display: none;
+}
+
+.lm-widget-root::-webkit-scrollbar-thumb,
+.lm-widget-root *::-webkit-scrollbar-thumb,
+.lm-popover::-webkit-scrollbar-thumb,
+.lm-popover *::-webkit-scrollbar-thumb {
+  background-color: transparent;
+  background-clip: padding-box;
+  border: 3px solid transparent;
+  border-radius: 5px;
+}
+
+.lm-widget-root:hover::-webkit-scrollbar-thumb,
+.lm-widget-root *:hover::-webkit-scrollbar-thumb,
+.lm-popover:hover::-webkit-scrollbar-thumb,
+.lm-popover *:hover::-webkit-scrollbar-thumb {
+  background-color: var(--lm-border);
+}
+
+.lm-widget-root::-webkit-scrollbar-thumb:hover,
+.lm-widget-root *::-webkit-scrollbar-thumb:hover,
+.lm-popover::-webkit-scrollbar-thumb:hover,
+.lm-popover *::-webkit-scrollbar-thumb:hover {
+  background-color: var(--lm-fg-subtle);
+}
+
 .lm-tooltip {
   position: fixed;
   z-index: 10001;
@@ -769,10 +839,14 @@ body.lm-lora-reordering * {
   color: inherit;
 }
 
+/* Group with partially active children. The foreground must stay inherited: an
+   active chip is accent-filled and carries --lm-on-accent, which is dark ink on
+   a bright accent, while --lm-fg is light in dark theme — overriding the colour
+   turned the count into light-on-light. The ring therefore follows currentColor
+   too, and the fill stays the base translucent tint so only the ring marks the
+   partial state. */
 .lm-trigger-count-badge--edited {
-  color: var(--lm-fg);
-  background-color: color-mix(in srgb, var(--lm-fg) 8%, transparent);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--lm-fg) 28%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 40%, transparent);
 }
 
 .lm-trigger-group-edit-button {
@@ -815,8 +889,11 @@ body.lm-lora-reordering * {
 }
 
 .lm-autocomplete-count {
+  flex-shrink: 0;
   font-size: 11px;
+  font-variant-numeric: tabular-nums;
   color: var(--lm-fg-subtle);
+  white-space: nowrap;
 }
 
 /* Category badges: one hue per category, mixed against the popover surface
@@ -924,28 +1001,6 @@ body.lm-lora-reordering * {
   -webkit-backdrop-filter: blur(8px);
 }
 
-.comfy-autocomplete-dropdown::-webkit-scrollbar,
-.comfy-autocomplete-scroll-container::-webkit-scrollbar {
-  width: 8px;
-}
-
-.comfy-autocomplete-dropdown::-webkit-scrollbar-track,
-.comfy-autocomplete-scroll-container::-webkit-scrollbar-track {
-  background: var(--lm-surface-raised);
-  border-radius: 4px;
-}
-
-.comfy-autocomplete-dropdown::-webkit-scrollbar-thumb,
-.comfy-autocomplete-scroll-container::-webkit-scrollbar-thumb {
-  background: var(--lm-border);
-  border-radius: 4px;
-}
-
-.comfy-autocomplete-dropdown::-webkit-scrollbar-thumb:hover,
-.comfy-autocomplete-scroll-container::-webkit-scrollbar-thumb:hover {
-  background: var(--lm-fg-subtle);
-}
-
 .comfy-autocomplete-item {
   color: var(--lm-fg-muted);
   border-bottom: 1px solid var(--lm-border-soft);
@@ -1011,9 +1066,47 @@ body.lm-lora-reordering * {
   color: var(--lm-fg-muted);
 }
 
-/* Wildcards info item: path block + usage examples + action buttons */
-.lm-autocomplete-info-path {
+/* Wildcards info item: actions + compact usage + manual-file disclosure */
+.lm-autocomplete-info-usage {
   margin-top: 10px;
+  color: var(--lm-fg-muted);
+  font-size: 11px;
+  line-height: 1.55;
+}
+
+.lm-autocomplete-info-usage code {
+  color: var(--lm-accent-text);
+}
+
+.lm-autocomplete-manual-toggle {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 8px;
+  padding: 2px 0;
+  border: none;
+  background: transparent;
+  color: var(--lm-fg-subtle);
+  cursor: pointer;
+  font-size: 11px;
+}
+
+.lm-autocomplete-manual-toggle::after {
+  content: "›";
+  display: inline-block;
+  transition: transform 120ms ease;
+}
+
+.lm-autocomplete-manual-toggle.is-expanded::after {
+  transform: rotate(90deg);
+}
+
+.lm-autocomplete-manual-toggle:hover {
+  color: var(--lm-fg);
+}
+
+.lm-autocomplete-info-path {
+  margin-top: 6px;
   padding: 8px 10px;
   border-radius: 6px;
   background: var(--lm-surface-raised);
@@ -1029,27 +1122,18 @@ body.lm-lora-reordering * {
 }
 
 .lm-autocomplete-info-path code {
+  display: block;
+  overflow: hidden;
   color: var(--lm-accent-text);
-  word-break: break-all;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .lm-autocomplete-info-note {
   margin-top: 6px;
   color: var(--lm-fg-subtle);
-}
-
-.lm-autocomplete-info-examples {
-  margin-top: 10px;
   font-size: 11px;
-  line-height: 1.55;
-  color: var(--lm-fg-muted);
-}
-
-.lm-autocomplete-info-examples strong {
-  display: block;
-  color: var(--lm-fg);
-  font-weight: 600;
-  margin-bottom: 4px;
+  line-height: 1.45;
 }
 
 .lm-autocomplete-info-actions {
@@ -2259,36 +2343,40 @@ body.lm-lora-reordering * {
 .lm-quick-actions-menu {
   position: fixed;
   z-index: 10000;
-  min-width: 230px;
-  padding: 6px;
-  background: var(--lm-surface);
-  border: 1px solid var(--lm-border-soft);
+  display: flex;
+  flex-direction: column;
+  min-width: 208px;
+  max-height: calc(100vh - 16px);
+  max-width: calc(100vw - 16px);
+  padding: 4px;
+  background: var(--background, var(--lm-surface));
+  border: 1px solid var(--border, var(--lm-border-soft));
   border-radius: 8px;
   box-shadow: var(--lm-shadow-lg);
-  color: var(--lm-fg);
+  color: var(--foreground, var(--lm-fg));
 }
 
 .lm-quick-actions-menu__item {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 24px;
+  gap: 16px;
   width: 100%;
-  min-height: 34px;
-  padding: 6px 10px;
+  min-height: 32px;
+  padding: 4px 8px;
   background: transparent;
   border: 0;
-  border-radius: 5px;
+  border-radius: 4px;
   color: inherit;
   font: inherit;
-  font-size: 14px;
+  font-size: 12px;
   text-align: left;
   cursor: pointer;
 }
 
 .lm-quick-actions-menu__item:hover,
 .lm-quick-actions-menu__item:focus-visible {
-  background: var(--lm-surface-hover);
+  background: var(--accent, var(--lm-surface-hover));
   outline: none;
 }
 
@@ -2298,19 +2386,556 @@ body.lm-lora-reordering * {
   justify-content: center;
   min-width: 20px;
   min-height: 18px;
-  padding: 0 6px;
-  background: var(--interface-menu-keybind-surface-default, var(--lm-surface-raised));
+  padding: 2px 6px;
+  background: var(--secondary, var(--interface-menu-keybind-surface-default, var(--lm-surface-raised)));
   border: 0;
   border-radius: 4px;
-  color: var(--lm-fg);
+  color: var(--muted-foreground, var(--lm-fg));
   font: inherit;
-  font-size: 12px;
+  font-size: 11px;
   line-height: 1;
   white-space: nowrap;
 }
 
 .lm-quick-actions-menu__divider {
   height: 1px;
-  margin: 5px 4px;
-  background: var(--lm-border-soft);
+  margin: 4px 0;
+  background: var(--border, var(--lm-border-soft));
+}
+
+/* ---- Wildcard quick panel ---- */
+/* The left column lists entries in sections; the right column owns the
+   overview, key list, and all actions. */
+.lm-quick__section {
+  padding: 8px 6px 2px;
+}
+
+.lm-quick__section + .lm-quick__section {
+  border-top: 1px solid var(--lm-border-soft);
+  margin-top: 4px;
+}
+
+.lm-quick__section-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 22px;
+  padding: 0 6px 5px;
+  color: var(--lm-fg-muted);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.lm-quick__section-count {
+  color: var(--lm-fg-subtle);
+  font-weight: 500;
+  letter-spacing: normal;
+}
+
+.lm-quick__section-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  color: var(--lm-fg-muted);
+  background: transparent;
+  border: 0;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 10px;
+  transition: transform 120ms ease;
+}
+
+.lm-quick__section-toggle:hover {
+  color: var(--lm-fg);
+  background: var(--lm-surface-hover);
+}
+
+.lm-quick__section.is-collapsed .lm-quick__section-toggle {
+  transform: rotate(-90deg);
+}
+
+.lm-quick__section.is-collapsed .lm-quick__section-body {
+  display: none;
+}
+
+.lm-quick__row--manual .lm-quick__row-name {
+  font-family: "Consolas", "Monaco", monospace;
+  font-size: 11px;
+}
+
+.lm-wildcard-state {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 7px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.lm-wildcard-state.is-active {
+  color: color-mix(in oklab, var(--lm-ok) 65%, var(--lm-fg));
+  background: color-mix(in oklab, var(--lm-ok) 18%, var(--lm-surface));
+  border-color: color-mix(in oklab, var(--lm-ok) 38%, transparent);
+}
+
+.lm-wildcard-state.is-inactive {
+  color: var(--lm-fg-muted);
+  background: transparent;
+  border-color: var(--lm-border-soft);
+}
+
+.lm-wildcard-state.is-manual {
+  color: var(--lm-fg-muted);
+  background: var(--lm-surface-raised);
+  border-color: var(--lm-border-soft);
+}
+
+.lm-wildcard-status {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0 2px;
+}
+
+.lm-wildcard-status-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--lm-fg-muted);
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lm-wildcard-settings-trigger {
+  display: inline-flex;
+  flex: 0 0 26px;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  margin-left: auto;
+  padding: 0;
+  color: var(--lm-fg-muted);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.lm-wildcard-settings-trigger svg {
+  display: block;
+}
+
+.lm-wildcard-settings-trigger:hover,
+.lm-wildcard-settings-trigger:focus-visible {
+  color: var(--lm-accent-text);
+  background: var(--lm-accent-soft);
+  border-color: var(--lm-accent);
+  outline: none;
+}
+
+.lm-wildcard-settings-trigger:disabled {
+  opacity: 0.5;
+  cursor: wait;
+}
+
+.lm-wildcard-counts {
+  margin: 6px 0 12px;
+  color: var(--lm-fg-muted);
+  font-size: 11px;
+}
+
+.lm-wildcard-keys-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 12px 0 6px;
+  color: var(--lm-fg-muted);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.lm-wildcard-keys-head input {
+  width: 130px;
+  box-sizing: border-box;
+  padding: 4px 7px;
+  color: var(--lm-fg);
+  background: var(--lm-surface);
+  border: 1px solid var(--lm-border);
+  border-radius: 5px;
+  font: inherit;
+  font-size: 10px;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+.lm-wildcard-keys {
+  max-height: 208px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  border: 1px solid var(--lm-border-soft);
+  border-radius: 6px;
+  background: var(--lm-surface);
+}
+
+.lm-wildcard-key {
+  display: flex;
+  width: 100%;
+  box-sizing: border-box;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  color: var(--lm-fg);
+  text-align: left;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  font: inherit;
+}
+
+.lm-wildcard-key + .lm-wildcard-key {
+  border-top: 1px solid var(--lm-border-soft);
+}
+
+.lm-wildcard-key:hover {
+  background: var(--lm-surface-hover);
+}
+
+.lm-wildcard-key.is-copied {
+  background: var(--lm-accent-soft);
+}
+
+.lm-wildcard-key.is-unreferenceable {
+  color: var(--lm-warning);
+  cursor: not-allowed;
+}
+
+.lm-wildcard-key.is-unreferenceable:hover {
+  background: transparent;
+}
+
+.lm-wildcard-key-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-family: "Consolas", "Monaco", monospace;
+  font-size: 10px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lm-wildcard-key-count {
+  flex: none;
+  color: var(--lm-fg-muted);
+  font-size: 10px;
+}
+
+.lm-wildcard-key-copy {
+  display: inline-flex;
+  flex: none;
+  color: var(--lm-fg-muted);
+  line-height: 1;
+  opacity: 0.55;
+}
+
+.lm-wildcard-key:hover .lm-wildcard-key-copy,
+.lm-wildcard-key.is-copied .lm-wildcard-key-copy {
+  color: var(--lm-accent-text);
+  opacity: 1;
+}
+
+.lm-wildcard-values .lm-wildcard-key {
+  cursor: default;
+}
+
+.lm-wildcard-values .lm-wildcard-key-name {
+  font-family: inherit;
+  font-size: 11px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.lm-wildcard-note {
+  margin: 10px 0 0;
+  color: var(--lm-fg-muted);
+  font-size: 10px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.lm-wildcard-note--error {
+  color: var(--lm-danger-text);
+}
+
+.lm-wildcard-empty {
+  padding: 12px 8px;
+  color: var(--lm-fg-muted);
+  font-size: 11px;
+}
+
+.lm-quick__empty--inline {
+  padding: 8px 12px 2px;
+  font-size: 11px;
+}
+
+.lm-quick__empty .lm-quick__secondary,
+.lm-wildcard-error .lm-quick__secondary {
+  margin-top: 8px;
+}
+
+.lm-wildcard-error {
+  margin-top: 12px;
+  padding: 9px 10px;
+  color: var(--lm-danger-text);
+  background: var(--lm-danger-soft);
+  border: 1px solid var(--lm-danger-border);
+  border-radius: 6px;
+  font-size: 10px;
+  line-height: 1.45;
+}
+
+.lm-wildcard-error p {
+  margin: 4px 0;
+  overflow-wrap: anywhere;
+}
+
+.lm-wildcard-error__conflict {
+  color: var(--lm-fg);
+  font-family: "Consolas", "Monaco", monospace;
+  overflow-wrap: anywhere;
+}
+
+
+/* Keep the wildcard activation actions reachable while the overview scrolls:
+   CivitAI names and the key list can push the buttons below the fold. */
+.lm-wildcard-quick-panel .lm-quick__detail .lm-quick__actions {
+  position: sticky;
+  z-index: 1;
+  bottom: 0;
+  margin-top: 14px;
+  padding: 8px 0 4px;
+  background: var(--lm-surface);
+  border-top: 1px solid var(--lm-border-soft);
+}
+
+/* Wildcard detail needs more room for the key list than a LoRA trigger-chip
+   block: keep the preview compact and let the keys take the remaining space. */
+.lm-wildcard-quick-panel .lm-quick__detail {
+  display: flex;
+  flex-direction: column;
+}
+
+.lm-wildcard-quick-panel .lm-quick__preview {
+  flex: none;
+  max-height: 110px;
+}
+
+.lm-wildcard-quick-panel .lm-quick__name {
+  flex: none;
+  font-size: 14px;
+}
+
+.lm-wildcard-quick-panel .lm-wildcard-keys {
+  flex: 1 1 auto;
+  min-height: 96px;
+  max-height: none;
+}
+
+/* Detail actions share one row and leave more height for the key list. */
+.lm-wildcard-quick-panel .lm-quick__actions {
+  flex-direction: row;
+}
+
+.lm-wildcard-quick-panel .lm-quick__actions > button {
+  flex: 1 1 0;
+  min-width: 0;
+  white-space: nowrap;
+}
+
+/* Manual value samples are a fixed preview list, not a flexible pane. */
+.lm-wildcard-quick-panel .lm-wildcard-values {
+  flex: 0 0 auto;
+  min-height: 0;
+  max-height: 208px;
+}
+
+.lm-quick__empty--inline .lm-quick__secondary {
+  margin-top: 0;
+  margin-left: 8px;
+}
+
+.lm-wildcard-settings {
+  box-sizing: border-box;
+  width: min(420px, calc(100vw - 32px));
+  max-height: calc(100vh - 32px);
+  padding: 16px;
+  overflow-y: auto;
+  color: var(--lm-fg);
+  background: var(--lm-surface);
+  border: 1px solid var(--lm-border);
+  border-radius: 8px;
+  box-shadow: var(--lm-shadow-lg);
+  font: inherit;
+}
+
+.lm-wildcard-settings::backdrop {
+  background: var(--lm-scrim);
+  backdrop-filter: blur(2px);
+}
+
+.lm-wildcard-settings__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.lm-wildcard-settings__header h2 {
+  margin: 0;
+  font-size: 16px;
+}
+
+.lm-wildcard-settings__close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  color: var(--lm-fg-muted);
+  background: transparent;
+  border: 0;
+  border-radius: 5px;
+  cursor: pointer;
+  font-size: 18px;
+}
+
+.lm-wildcard-settings__close:hover,
+.lm-wildcard-settings__close:focus-visible {
+  color: var(--lm-accent-text);
+  background: var(--lm-accent-soft);
+  outline: none;
+}
+
+.lm-wildcard-settings__description,
+.lm-wildcard-settings__help {
+  color: var(--lm-fg-muted);
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+.lm-wildcard-settings__description {
+  margin: 0 0 16px;
+}
+
+.lm-wildcard-settings__field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 12px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.lm-wildcard-settings__field[hidden],
+.lm-wildcard-settings__help[hidden],
+.lm-wildcard-settings__error[hidden] {
+  display: none;
+}
+
+.lm-wildcard-settings__field input {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 7px 9px;
+  color: var(--lm-fg);
+  background: var(--lm-surface);
+  border: 1px solid var(--lm-border);
+  border-radius: 5px;
+  font: inherit;
+  font-size: 12px;
+}
+
+.lm-wildcard-settings__field input:focus {
+  border-color: var(--lm-accent);
+  outline: 2px solid var(--lm-accent-soft);
+  outline-offset: 1px;
+}
+
+.lm-wildcard-settings__help {
+  margin: 5px 0 0;
+}
+
+.lm-wildcard-settings__example {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 16px;
+  padding: 10px;
+  background: var(--lm-surface-raised);
+  border: 1px solid var(--lm-border-soft);
+  border-radius: 6px;
+}
+
+.lm-wildcard-settings__example span {
+  color: var(--lm-fg-muted);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.lm-wildcard-settings__example code {
+  color: var(--lm-accent-text);
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+
+.lm-wildcard-settings__error {
+  margin-top: 12px;
+}
+
+.lm-wildcard-settings__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.lm-wildcard-settings__actions button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+/* The generic quick-panel breakpoint hides the detail column; the wildcard
+   panel cannot, because its activation actions live there. Stack the panes
+   instead so the actions stay reachable on narrow screens. */
+@media (max-width: 760px) {
+  .lm-wildcard-quick-panel .lm-quick__content {
+    grid-template-columns: 1fr;
+    grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .lm-wildcard-quick-panel .lm-quick__detail {
+    display: flex;
+    border-top: 1px solid var(--lm-border-soft);
+  }
+
+  .lm-wildcard-quick-panel .lm-quick__results {
+    border-right: 0;
+  }
 }

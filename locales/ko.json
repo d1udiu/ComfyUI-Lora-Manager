@@ -190,7 +190,9 @@
         },
         "footer": {
             "versionCount": "{count}개 버전",
-            "viewAllVersions": "모든 로컬 버전 보기"
+            "viewAllVersions": "모든 로컬 버전 보기",
+            "quantManual": "수동 설정 — 다시 연결하거나 다시 스캔해도 변경되지 않습니다",
+            "quantResetAuto": "자동으로 재설정"
         }
     },
     "globalContextMenu": {
@@ -247,6 +249,7 @@
             "embeddings": "Embedding",
             "other": "기타",
             "workflows": "워크플로",
+            "wildcards": "와일드카드",
             "statistics": "통계"
         },
         "search": {
@@ -674,6 +677,11 @@
             "enableOtherModelsHelp": "끄면 VAE / Upscaler / Text Encoder / CLIP Vision / ControlNet 폴더를 스캔하지 않으며, 기타 모델 페이지가 비활성화된 상태로 유지되고 이러한 모델 유형은 다운로드할 수 없습니다.",
             "enableWorkflows": "워크플로 관리",
             "enableWorkflowsHelp": "끄면 워크플로 라이브러리 폴더를 스캔하지 않으며, 워크플로 페이지가 비활성화된 상태로 유지되고 CivitAI의 Workflow 리소스를 연결하거나 다운로드할 수 없습니다.",
+            "enableWildcards": "와일드카드 리소스 관리",
+            "enableWildcardsHelp": "끄면 와일드카드 라이브러리 폴더를 스캔하지 않으며 와일드카드 페이지가 비활성화된 상태로 유지됩니다. 기존 수동 와일드카드와 활성화된 리소스는 계속 작동합니다.",
+            "wildcardFolder": "와일드카드 라이브러리 폴더",
+            "wildcardFolderHelp": "Civitai 및 로컬 와일드카드 리소스를 스캔하는 유일한 폴더입니다. 플러그인 모드와 독립 실행 모드 모두에서 LoRA Manager만 관리합니다.",
+            "wildcardFolderPlaceholder": "/path/to/wildcards-library",
             "workflowFolder": "워크플로 라이브러리 폴더",
             "workflowFolderHelp": "ComfyUI 워크플로 JSON 파일을 스캔하는 단일 폴더입니다. LoRA Manager에서만 관리하며(ComfyUI와 공유되지 않음), 변경 사항은 즉시 적용됩니다.",
             "workflowFolderPlaceholder": "/path/to/workflows",
@@ -1020,6 +1028,9 @@
                 "date": "추가 날짜",
                 "dateDesc": "최신순",
                 "dateAsc": "오래된순",
+                "published": "게시 날짜",
+                "publishedDesc": "최신순",
+                "publishedAsc": "오래된순",
                 "size": "파일 크기",
                 "sizeDesc": "큰 순서",
                 "sizeAsc": "작은 순서",
@@ -1136,6 +1147,7 @@
         "contextMenu": {
             "refreshMetadata": "CivitAI 데이터 새로고침",
             "checkUpdates": "업데이트 확인",
+            "editPrecision": "정밀도 편집",
             "linkModel": "모델 연결",
             "linkCivitai": "CivitAI에 연결",
             "linkModelSource": "모델 소스에 연결",
@@ -1275,6 +1287,8 @@
             },
             "download": "다운로드",
             "downloadLoraTooltip": "이 LoRA 다운로드",
+            "sendLoraTooltip": "이 LoRA를 ComfyUI로 보내기",
+            "copyLoraSyntaxTooltip": "이 LoRA 문법 복사",
             "preparingDownload": "다운로드 준비 중...",
             "reconnect": "다시 연결",
             "reconnectTooltip": "로컬 LoRA와 다시 연결",
@@ -1394,8 +1408,6 @@
             "finding": "중복 레시피를 스캔하는 중...",
             "found": "{count}개의 중복 그룹 발견",
             "noGroups": "현재 일치 기준으로 중복 그룹을 찾을 수 없습니다",
-            "keepLatest": "최신 버전 유지",
-            "deleteSelected": "선택된 항목 삭제",
             "includePromptLabel": "일치 항목에 프롬프트 포함",
             "basis": {
                 "loraCombo": "일치 기준: LoRA 조합",
@@ -1530,6 +1542,94 @@
             "openSettings": "설정 열기",
             "openModelPaths": "모델 폴더 구성",
             "openSettingsFolder": "설정 폴더 열기"
+        }
+    },
+    "wildcards": {
+        "title": "와일드카드",
+        "loading": "와일드카드 리소스를 불러오는 중...",
+        "filter": {
+            "title": "와일드카드 필터"
+        },
+        "search": {
+            "resourceName": "리소스 이름",
+            "wildcardKeys": "와일드카드 키"
+        },
+        "bulk": {
+            "noSelection": "선택된 와일드카드가 없습니다",
+            "activationSection": "활성화",
+            "activateAll": "선택 항목 활성화",
+            "deactivateAll": "선택 항목 비활성화",
+            "updating": "와일드카드 리소스 {count}개를 업데이트하는 중...",
+            "activated": "와일드카드 리소스 {count}개를 활성화했습니다.",
+            "deactivated": "와일드카드 리소스 {count}개를 비활성화했습니다.",
+            "partial": "리소스 {succeeded}개를 업데이트했습니다. {failed}개 실패. {message}",
+            "failed": "와일드카드 활성화 상태 업데이트 실패: {message}"
+        },
+        "modals": {
+            "bulkDelete": {
+                "title": "와일드카드 삭제",
+                "message": "선택한 와일드카드 {count}개를 삭제하시겠습니까?",
+                "countMessage": "개의 와일드카드가 영구적으로 삭제됩니다."
+            }
+        },
+        "standaloneNotice": "독립 실행 모드에서는 라이브러리와 활성화 상태를 관리할 수 있습니다. 와일드카드 자동 완성과 런타임 확장은 ComfyUI 플러그인 모드에서만 사용할 수 있습니다.",
+        "disabled": {
+            "title": "와일드카드 리소스 관리가 비활성화되어 있습니다",
+            "description": "Civitai 와일드카드 팩을 다운로드하고, 로컬 파일을 가져오고, 내용을 확인한 뒤 ComfyUI에서 사용할 와일드카드 키를 정확히 선택할 수 있습니다.",
+            "enableButton": "와일드카드 관리 활성화",
+            "hint": "리소스 관리가 비활성화되어 있어도 수동 와일드카드 폴더에 이미 있는 파일은 계속 작동합니다.",
+            "enableFailed": "와일드카드 관리를 활성화하지 못했습니다: {message}"
+        },
+        "noPaths": {
+            "title": "와일드카드 라이브러리 폴더가 설정되지 않았습니다",
+            "description": "설정 > 라이브러리에서 다운로드 및 가져온 와일드카드 리소스용 폴더를 선택하세요.",
+            "openSettings": "설정 열기"
+        },
+        "card": {
+            "keys": "키 {count}개"
+        },
+        "actions": {
+            "details": "세부 정보",
+            "activate": "활성화",
+            "activateWithOptions": "활성화...",
+            "deactivate": "비활성화"
+        },
+        "details": {
+            "keys": "와일드카드 키",
+            "filterKeys": "키 필터",
+            "expand": "펼치기",
+            "collapse": "접기",
+            "values": "값",
+            "valueCount": "값 {count}개",
+            "selectKey": "키를 선택하면 값을 미리 볼 수 있습니다.",
+            "loading": "값을 불러오는 중...",
+            "noValues": "이 키에는 값이 없습니다.",
+            "loadFailed": "값을 불러오지 못했습니다.",
+            "noMatches": "이 필터와 일치하는 와일드카드 키가 없습니다.",
+            "empty": "이 리소스에 파싱된 와일드카드 키가 없습니다.",
+            "renderLimit": "전체 {total}개 중 {shown}개 키를 표시 중입니다. 필터를 좁혀 결과를 줄이세요.",
+            "copyKey": "와일드카드 참조 복사",
+            "copied": "와일드카드 참조를 복사했습니다",
+            "unreferenceableKey": "참조할 수 없습니다: {reason}"
+        },
+        "activation": {
+            "settingsTitle": "활성화 설정",
+            "settingsDescription": "ComfyUI에서 사용할 키를 구성합니다. 원본 파일은 수정되지 않습니다.",
+            "keyPrefix": "키 접두사 (선택 사항)",
+            "namespacePlaceholder": "예: characters/fantasy",
+            "keyPrefixHelp": "활성화 시 모든 와일드카드 키 앞에 추가됩니다. 비워 두면 원래 키를 유지합니다.",
+            "keyLabel": "와일드카드 키",
+            "aliasHelp": "다운로드한 파일을 수정하지 않고 ComfyUI에서 사용하는 키를 변경합니다.",
+            "referencePreview": "참조 미리보기",
+            "save": "설정 저장",
+            "saveActivate": "저장 및 활성화",
+            "failed": "활성화 설정을 업데이트하지 못했습니다."
+        },
+        "messages": {
+            "activated": "리소스가 활성화되었습니다.",
+            "settingsSaved": "활성화 설정이 저장되었습니다.",
+            "deactivated": "리소스가 비활성화되었습니다.",
+            "unreferenceableKeys": "일부 키({count}개)는 __key__ 구문으로 참조할 수 없습니다."
         }
     },
     "workflows": {
@@ -1990,15 +2090,12 @@
             "title": "모델 제외",
             "message": "이 모델을 제외하시겠습니까? 제외된 모델은 검색이나 모델 목록에 나타나지 않습니다."
         },
-        "deleteDuplicateRecipes": {
-            "title": "중복 레시피 삭제",
-            "message": "선택된 중복 레시피를 삭제하시겠습니까?",
-            "countMessage": "개의 레시피가 영구적으로 삭제됩니다."
-        },
-        "deleteDuplicateModels": {
-            "title": "중복 모델 삭제",
-            "message": "선택된 중복 모델을 삭제하시겠습니까?",
-            "countMessage": "개의 모델이 영구적으로 삭제됩니다."
+        "deleteDuplicates": {
+            "title": "선택한 중복 삭제",
+            "message": "선택한 중복 항목을 삭제하시겠습니까?",
+            "countMessage": "개의 항목이 삭제됩니다. 복구가 가능한 경우 '실행 취소' 작업이 제공됩니다.",
+            "emptyGroupsWarning": "{count}개의 중복 그룹에 있는 모든 항목이 삭제되며, 해당 그룹에는 복사본이 남지 않습니다.",
+            "emptyGroupsConfirm": "해당 그룹에 복사본이 남지 않는다는 것을 이해합니다."
         },
         "clearCache": {
             "title": "캐시 파일 지우기",
@@ -2185,6 +2282,7 @@
                 "editFileName": "파일명 편집",
                 "editBaseModel": "베이스 모델 편집",
                 "editVersionName": "버전명 편집",
+                "editPrecision": "정밀도 편집",
                 "viewOnCivitai": "CivitAI에서 보기",
                 "viewOnCivitaiText": "CivitAI에서 보기",
                 "viewOnHuggingFace": "Hugging Face에서 보기",
@@ -2222,6 +2320,9 @@
                 "location": "위치",
                 "baseModel": "베이스 모델",
                 "size": "크기",
+                "precision": "정밀도",
+                "precisionAuto": "자동",
+                "precisionManualHint": "수동 설정 — 다시 연결하거나 다시 스캔해도 변경되지 않습니다",
                 "hashes": "해시",
                 "hashPending": "아직 계산되지 않음",
                 "hashCalculating": "계산 중...",
@@ -2625,9 +2726,14 @@
     },
     "duplicates": {
         "found": "{count}개의 중복 그룹 발견",
+        "deleting": "선택한 {count}개 항목을 삭제 중...",
+        "keepLatest": "최신 버전 유지",
+        "keepThis": "이 항목 유지",
+        "noGroups": "남은 중복 그룹이 없습니다",
         "showNotification": "중복 알림 표시",
         "deleteSelected": "선택된 항목 삭제",
         "exitMode": "모드 종료",
+        "exitDuplicates": "중복 종료",
         "help": {
             "identicalHashes": "동일한 해시는 이름이나 미리보기가 다르더라도 동일한 모델 파일을 의미합니다.",
             "keepOne": "하나의 버전만 유지하고 (더 나은 메타데이터/미리보기가 있는 것이 바람직) 나머지는 안전하게 삭제하세요."
@@ -2935,6 +3041,8 @@
             "noRecipeId": "사용 가능한 레시피 ID가 없습니다",
             "sendToWorkflowFailed": "워크플로에 레시피 보내기 실패: {message}",
             "copyFailed": "레시피 문법 복사 오류: {message}",
+            "copyLoraFailed": "LoRA 문법 복사 오류: {message}",
+            "sendLoraFailed": "워크플로에 LoRA 보내기 실패: {message}",
             "createError": "레시피 생성 중 오류 발생：{message}",
             "createFailed": "레시피 생성 실패：{error}",
             "createMissingData": "레시피 생성에 필요한 데이터가 없습니다",
@@ -3021,6 +3129,8 @@
             "nameUpdateFailed": "모델 이름 업데이트에 실패했습니다",
             "baseModelUpdated": "베이스 모델이 성공적으로 업데이트되었습니다",
             "baseModelUpdateFailed": "베이스 모델 업데이트에 실패했습니다",
+            "precisionUpdated": "정밀도가 성공적으로 업데이트되었습니다",
+            "precisionUpdateFailed": "정밀도 업데이트에 실패했습니다",
             "baseModelNotSelected": "베이스 모델을 선택해주세요",
             "bulkBaseModelUpdating": "{count}개의 모델에 베이스 모델을 업데이트 중...",
             "bulkBaseModelUpdateSuccess": "{count}개의 모델에 베이스 모델이 성공적으로 업데이트되었습니다",

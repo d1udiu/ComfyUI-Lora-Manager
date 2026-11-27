@@ -190,7 +190,9 @@
         },
         "footer": {
             "versionCount": "{count} versions",
-            "viewAllVersions": "Voir toutes les versions locales"
+            "viewAllVersions": "Voir toutes les versions locales",
+            "quantManual": "Défini manuellement — relier à nouveau ou analyser à nouveau ne le modifiera pas",
+            "quantResetAuto": "Réinitialiser sur Auto"
         }
     },
     "globalContextMenu": {
@@ -247,6 +249,7 @@
             "embeddings": "Embeddings",
             "other": "Autres",
             "workflows": "Workflows",
+            "wildcards": "Wildcards",
             "statistics": "Statistiques"
         },
         "search": {
@@ -674,6 +677,11 @@
             "enableOtherModelsHelp": "Lorsque cette option est désactivée, les dossiers VAE / Upscaler / Text Encoder / CLIP Vision / ControlNet ne sont pas analysés, la page Autres modèles reste désactivée et ces types de modèles ne peuvent pas être téléchargés.",
             "enableWorkflows": "Gestion des workflows",
             "enableWorkflowsHelp": "Lorsque cette option est désactivée, le dossier de la bibliothèque des workflows n'est pas analysé, la page Workflows reste désactivée et les ressources Workflow de CivitAI ne peuvent pas être liées ni téléchargées.",
+            "enableWildcards": "Gestion des ressources wildcard",
+            "enableWildcardsHelp": "Lorsque cette option est désactivée, le dossier de bibliothèque des wildcards n'est pas analysé et la page Wildcards reste désactivée. Les wildcards manuels existants et les ressources activées continuent de fonctionner.",
+            "wildcardFolder": "Dossier de bibliothèque des wildcards",
+            "wildcardFolderHelp": "Le seul dossier analysé pour les ressources wildcard de Civitai et locales. Géré uniquement par LoRA Manager, en mode plugin comme en mode autonome.",
+            "wildcardFolderPlaceholder": "/path/to/wildcards-library",
             "workflowFolder": "Dossier de la bibliothèque des workflows",
             "workflowFolderHelp": "Dossier unique analysé pour les fichiers JSON de workflow ComfyUI. Géré uniquement par LoRA Manager (non partagé avec ComfyUI) ; les modifications s'appliquent immédiatement.",
             "workflowFolderPlaceholder": "/path/to/workflows",
@@ -1020,6 +1028,9 @@
                 "date": "Date d'ajout",
                 "dateDesc": "Plus récent",
                 "dateAsc": "Plus ancien",
+                "published": "Date de publication",
+                "publishedDesc": "Plus récent",
+                "publishedAsc": "Plus ancien",
                 "size": "Taille du fichier",
                 "sizeDesc": "Plus grand",
                 "sizeAsc": "Plus petit",
@@ -1136,6 +1147,7 @@
         "contextMenu": {
             "refreshMetadata": "Actualiser les données CivitAI",
             "checkUpdates": "Vérifier les mises à jour",
+            "editPrecision": "Modifier la précision",
             "linkModel": "Lier le modèle",
             "linkCivitai": "Relier à nouveau à CivitAI",
             "linkModelSource": "Lier à une source de modèle",
@@ -1275,6 +1287,8 @@
             },
             "download": "Télécharger",
             "downloadLoraTooltip": "Télécharger ce LoRA",
+            "sendLoraTooltip": "Envoyer ce LoRA vers ComfyUI",
+            "copyLoraSyntaxTooltip": "Copier la syntaxe de ce LoRA",
             "preparingDownload": "Préparation du téléchargement...",
             "reconnect": "Reconnecter",
             "reconnectTooltip": "Reconnecter avec un LoRA local",
@@ -1394,8 +1408,6 @@
             "finding": "Recherche de Recipes en doublon...",
             "found": "Trouvé {count} groupes de doublons",
             "noGroups": "Aucun groupe de doublons trouvé avec le critère de correspondance actuel",
-            "keepLatest": "Garder les dernières versions",
-            "deleteSelected": "Supprimer la sélection",
             "includePromptLabel": "Inclure le prompt dans la correspondance",
             "basis": {
                 "loraCombo": "Correspondance : combinaison de LoRA",
@@ -1530,6 +1542,94 @@
             "openSettings": "Ouvrir les paramètres",
             "openModelPaths": "Configurer les dossiers de modèles",
             "openSettingsFolder": "Ouvrir le dossier des paramètres"
+        }
+    },
+    "wildcards": {
+        "title": "Wildcards",
+        "loading": "Chargement des ressources wildcard...",
+        "filter": {
+            "title": "Filtrer les wildcards"
+        },
+        "search": {
+            "resourceName": "Nom de la ressource",
+            "wildcardKeys": "Clés des wildcards"
+        },
+        "bulk": {
+            "noSelection": "Aucun wildcard sélectionné",
+            "activationSection": "Activation",
+            "activateAll": "Activer la sélection",
+            "deactivateAll": "Désactiver la sélection",
+            "updating": "Mise à jour de {count} ressources wildcard...",
+            "activated": "{count} ressources wildcard activées.",
+            "deactivated": "{count} ressources wildcard désactivées.",
+            "partial": "{succeeded} ressources mises à jour ; {failed} en échec. {message}",
+            "failed": "Échec de la mise à jour de l'activation des wildcards : {message}"
+        },
+        "modals": {
+            "bulkDelete": {
+                "title": "Supprimer les wildcards",
+                "message": "Voulez-vous vraiment supprimer les {count} wildcards sélectionnés ?",
+                "countMessage": "wildcards seront définitivement supprimés."
+            }
+        },
+        "standaloneNotice": "Le mode autonome permet de gérer la bibliothèque et l'état d'activation. L'autocomplétion des wildcards et l'expansion à l'exécution sont disponibles uniquement en mode plugin ComfyUI.",
+        "disabled": {
+            "title": "La gestion des ressources wildcard est désactivée",
+            "description": "Téléchargez des packs de wildcards Civitai, importez des fichiers locaux, inspectez leur contenu et choisissez précisément les clés de wildcard disponibles pour ComfyUI.",
+            "enableButton": "Activer la gestion des wildcards",
+            "hint": "Les fichiers déjà placés dans le dossier manuel des wildcards continuent de fonctionner même lorsque la gestion des ressources est désactivée.",
+            "enableFailed": "Échec de l'activation de la gestion des wildcards : {message}"
+        },
+        "noPaths": {
+            "title": "Aucun dossier de bibliothèque des wildcards configuré",
+            "description": "Choisissez un dossier pour les ressources wildcard téléchargées et importées dans Paramètres > Bibliothèque.",
+            "openSettings": "Ouvrir les paramètres"
+        },
+        "card": {
+            "keys": "{count} clés"
+        },
+        "actions": {
+            "details": "Détails",
+            "activate": "Activer",
+            "activateWithOptions": "Activer...",
+            "deactivate": "Désactiver"
+        },
+        "details": {
+            "keys": "Clés des wildcards",
+            "filterKeys": "Filtrer les clés",
+            "expand": "Développer",
+            "collapse": "Réduire",
+            "values": "Valeurs",
+            "valueCount": "{count} valeurs",
+            "selectKey": "Sélectionnez une clé pour prévisualiser ses valeurs.",
+            "loading": "Chargement des valeurs...",
+            "noValues": "Cette clé n'a aucune valeur.",
+            "loadFailed": "Échec du chargement des valeurs.",
+            "noMatches": "Aucune clé de wildcard ne correspond à ce filtre.",
+            "empty": "Aucune clé de wildcard analysée dans cette ressource.",
+            "renderLimit": "Affichage de {shown} clés sur {total}. Affinez le filtre pour réduire les résultats.",
+            "copyKey": "Copier la référence du wildcard",
+            "copied": "Référence du wildcard copiée",
+            "unreferenceableKey": "Référence impossible : {reason}"
+        },
+        "activation": {
+            "settingsTitle": "Paramètres d'activation",
+            "settingsDescription": "Configurez les clés utilisées par ComfyUI. Les fichiers source ne sont pas modifiés.",
+            "keyPrefix": "Préfixe de clé (facultatif)",
+            "namespacePlaceholder": "ex. characters/fantasy",
+            "keyPrefixHelp": "Ajouté devant chaque clé de wildcard lorsque celle-ci est active. Laissez vide pour conserver les clés d'origine.",
+            "keyLabel": "Clé du wildcard",
+            "aliasHelp": "Modifie la clé utilisée par ComfyUI sans toucher au fichier téléchargé.",
+            "referencePreview": "Aperçu de la référence",
+            "save": "Enregistrer les paramètres",
+            "saveActivate": "Enregistrer et activer",
+            "failed": "Échec de la mise à jour des paramètres d'activation."
+        },
+        "messages": {
+            "activated": "Ressource activée.",
+            "settingsSaved": "Paramètres d'activation enregistrés.",
+            "deactivated": "Ressource désactivée.",
+            "unreferenceableKeys": "Certaines clés ({count}) ne peuvent pas être référencées avec la syntaxe __key__."
         }
     },
     "workflows": {
@@ -1990,15 +2090,12 @@
             "title": "Exclure le modèle",
             "message": "Êtes-vous sûr de vouloir exclure ce modèle ? Les modèles exclus n'apparaîtront pas dans les recherches ou listes de modèles."
         },
-        "deleteDuplicateRecipes": {
-            "title": "Supprimer les Recipes en double",
-            "message": "Êtes-vous sûr de vouloir supprimer les Recipes en double sélectionnées ?",
-            "countMessage": "recipes seront définitivement supprimées."
-        },
-        "deleteDuplicateModels": {
-            "title": "Supprimer les modèles en double",
-            "message": "Êtes-vous sûr de vouloir supprimer les modèles en double sélectionnés ?",
-            "countMessage": "modèles seront définitivement supprimés."
+        "deleteDuplicates": {
+            "title": "Supprimer les doublons sélectionnés",
+            "message": "Êtes-vous sûr de vouloir supprimer les doublons sélectionnés ?",
+            "countMessage": "éléments seront supprimés. Une action « Annuler » sera proposée lorsque la récupération est possible.",
+            "emptyGroupsWarning": "Cela supprimera chaque élément de {count} groupe(s) de doublons. Aucune copie ne sera conservée dans ces groupes.",
+            "emptyGroupsConfirm": "Je comprends qu’aucune copie ne sera conservée dans ces groupes."
         },
         "clearCache": {
             "title": "Vider les fichiers de cache",
@@ -2185,6 +2282,7 @@
                 "editFileName": "Modifier le nom de fichier",
                 "editBaseModel": "Modifier le modèle de base",
                 "editVersionName": "Modifier le nom de la version",
+                "editPrecision": "Modifier la précision",
                 "viewOnCivitai": "Voir sur CivitAI",
                 "viewOnCivitaiText": "Voir sur CivitAI",
                 "viewOnHuggingFace": "Voir sur Hugging Face",
@@ -2222,6 +2320,9 @@
                 "location": "Emplacement",
                 "baseModel": "Modèle de base",
                 "size": "Taille",
+                "precision": "Précision",
+                "precisionAuto": "Auto",
+                "precisionManualHint": "Défini manuellement — relier à nouveau ou analyser à nouveau ne le modifiera pas",
                 "hashes": "Hashes",
                 "hashPending": "Pas encore calculé",
                 "hashCalculating": "Calcul en cours...",
@@ -2625,9 +2726,14 @@
     },
     "duplicates": {
         "found": "Trouvé {count} groupes de doublons",
+        "deleting": "Suppression de {count} élément(s) sélectionné(s)...",
+        "keepLatest": "Garder les dernières versions",
+        "keepThis": "Garder cet élément",
+        "noGroups": "Plus aucun groupe de doublons",
         "showNotification": "Afficher la notification de doublons",
         "deleteSelected": "Supprimer la sélection",
         "exitMode": "Quitter le mode",
+        "exitDuplicates": "Quitter les doublons",
         "help": {
             "identicalHashes": "Des hash identiques signifient des fichiers de modèle identiques, même s'ils ont des noms ou aperçus différents.",
             "keepOne": "Gardez seulement une version (de préférence avec de meilleures métadonnées/aperçus) et supprimez les autres en toute sécurité."
@@ -2935,6 +3041,8 @@
             "noRecipeId": "Aucun ID de recipe disponible",
             "sendToWorkflowFailed": "Échec de l'envoi de la Recipe vers le workflow : {message}",
             "copyFailed": "Erreur lors de la copie de la syntaxe de la recipe : {message}",
+            "copyLoraFailed": "Erreur lors de la copie de la syntaxe du LoRA : {message}",
+            "sendLoraFailed": "Échec de l'envoi du LoRA vers le workflow : {message}",
             "createError": "Erreur lors de la création du Recipe  : {message}",
             "createFailed": "Échec de la création du Recipe  : {error}",
             "createMissingData": "Données requises manquantes pour créer le Recipe",
@@ -3021,6 +3129,8 @@
             "nameUpdateFailed": "Échec de la mise à jour du nom du modèle",
             "baseModelUpdated": "Modèle de base mis à jour avec succès",
             "baseModelUpdateFailed": "Échec de la mise à jour du modèle de base",
+            "precisionUpdated": "Précision mise à jour avec succès",
+            "precisionUpdateFailed": "Échec de la mise à jour de la précision",
             "baseModelNotSelected": "Veuillez sélectionner un modèle de base",
             "bulkBaseModelUpdating": "Mise à jour du modèle de base pour {count} modèle(s)...",
             "bulkBaseModelUpdateSuccess": "Modèle de base mis à jour avec succès pour {count} modèle(s)",

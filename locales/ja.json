@@ -190,7 +190,9 @@
         },
         "footer": {
             "versionCount": "{count} バージョン",
-            "viewAllVersions": "ローカルの全バージョンを表示"
+            "viewAllVersions": "ローカルの全バージョンを表示",
+            "quantManual": "手動設定 — 再リンクや再スキャンでは変更されません",
+            "quantResetAuto": "自動に戻す"
         }
     },
     "globalContextMenu": {
@@ -247,6 +249,7 @@
             "embeddings": "Embedding",
             "other": "その他",
             "workflows": "ワークフロー",
+            "wildcards": "ワイルドカード",
             "statistics": "統計"
         },
         "search": {
@@ -674,6 +677,11 @@
             "enableOtherModelsHelp": "オフにすると、VAE / Upscaler / Text Encoder / CLIP Vision / ControlNet フォルダーはスキャンされず、その他のモデルページは無効のままになり、これらのモデルタイプはダウンロードできません。",
             "enableWorkflows": "ワークフロー管理",
             "enableWorkflowsHelp": "オフにすると、ワークフローライブラリフォルダーはスキャンされず、ワークフローページは無効のままになり、CivitAIのWorkflowリソースをリンクしたりダウンロードしたりできなくなります。",
+            "enableWildcards": "ワイルドカードリソース管理",
+            "enableWildcardsHelp": "オフにすると、ワイルドカードライブラリフォルダーはスキャンされず、ワイルドカードページは無効のままになります。既存の手動ワイルドカードと有効化済みのリソースは引き続き動作します。",
+            "wildcardFolder": "ワイルドカードライブラリフォルダー",
+            "wildcardFolderHelp": "Civitai とローカルのワイルドカードリソースをスキャンする唯一のフォルダーです。プラグインモードとスタンドアロンモードのどちらでも LoRA Manager だけが管理します。",
+            "wildcardFolderPlaceholder": "/path/to/wildcards-library",
             "workflowFolder": "ワークフローライブラリフォルダー",
             "workflowFolderHelp": "ComfyUIのワークフローJSONファイルをスキャンする単一のフォルダーです。LoRA Managerのみが管理し（ComfyUIとは共有されません）、変更はすぐに反映されます。",
             "workflowFolderPlaceholder": "/path/to/workflows",
@@ -1020,6 +1028,9 @@
                 "date": "追加日",
                 "dateDesc": "新しい順",
                 "dateAsc": "古い順",
+                "published": "公開日",
+                "publishedDesc": "新しい順",
+                "publishedAsc": "古い順",
                 "size": "ファイルサイズ",
                 "sizeDesc": "大きい順",
                 "sizeAsc": "小さい順",
@@ -1136,6 +1147,7 @@
         "contextMenu": {
             "refreshMetadata": "CivitAIデータを更新",
             "checkUpdates": "更新確認",
+            "editPrecision": "精度を編集",
             "linkModel": "モデルをリンク",
             "linkCivitai": "CivitAI にリンク",
             "linkModelSource": "モデルソースにリンク",
@@ -1275,6 +1287,8 @@
             },
             "download": "ダウンロード",
             "downloadLoraTooltip": "この LoRA をダウンロード",
+            "sendLoraTooltip": "この LoRA を ComfyUI へ送信",
+            "copyLoraSyntaxTooltip": "この LoRA の構文をコピー",
             "preparingDownload": "ダウンロードを準備中...",
             "reconnect": "再接続",
             "reconnectTooltip": "ローカルの LoRA と再接続",
@@ -1394,8 +1408,6 @@
             "finding": "重複レシピをスキャンしています...",
             "found": "{count} 個の重複グループが見つかりました",
             "noGroups": "現在の一致基準では重複グループが見つかりませんでした",
-            "keepLatest": "最新バージョンを保持",
-            "deleteSelected": "選択したものを削除",
             "includePromptLabel": "一致判定にプロンプトを含める",
             "basis": {
                 "loraCombo": "一致基準: LoRA の組み合わせ",
@@ -1530,6 +1542,94 @@
             "openSettings": "設定を開く",
             "openModelPaths": "モデルフォルダーを設定",
             "openSettingsFolder": "設定フォルダーを開く"
+        }
+    },
+    "wildcards": {
+        "title": "ワイルドカード",
+        "loading": "ワイルドカードリソースを読み込み中...",
+        "filter": {
+            "title": "ワイルドカードをフィルタ"
+        },
+        "search": {
+            "resourceName": "リソース名",
+            "wildcardKeys": "ワイルドカードキー"
+        },
+        "bulk": {
+            "noSelection": "ワイルドカードが選択されていません",
+            "activationSection": "有効化",
+            "activateAll": "選択項目を有効化",
+            "deactivateAll": "選択項目を無効化",
+            "updating": "{count} 件のワイルドカードリソースを更新中...",
+            "activated": "{count} 件のワイルドカードリソースを有効化しました。",
+            "deactivated": "{count} 件のワイルドカードリソースを無効化しました。",
+            "partial": "{succeeded} 件のリソースを更新しました。{failed} 件が失敗しました。{message}",
+            "failed": "ワイルドカードの有効化状態の更新に失敗しました：{message}"
+        },
+        "modals": {
+            "bulkDelete": {
+                "title": "ワイルドカードを削除",
+                "message": "選択した {count} 件のワイルドカードを削除してもよろしいですか？",
+                "countMessage": "ワイルドカードが完全に削除されます。"
+            }
+        },
+        "standaloneNotice": "スタンドアロンモードではライブラリと有効化状態を管理できます。ワイルドカードの自動補完と実行時の展開は ComfyUI プラグインモードでのみ利用できます。",
+        "disabled": {
+            "title": "ワイルドカードリソース管理は無効です",
+            "description": "Civitai のワイルドカードパックをダウンロードし、ローカルファイルをインポートし、その内容を確認して、ComfyUI で利用するワイルドカードキーを正確に選択できます。",
+            "enableButton": "ワイルドカード管理を有効化",
+            "hint": "リソース管理が無効な間も、手動ワイルドカードフォルダーに配置済みのファイルは引き続き動作します。",
+            "enableFailed": "ワイルドカード管理を有効化できませんでした：{message}"
+        },
+        "noPaths": {
+            "title": "ワイルドカードライブラリフォルダーが設定されていません",
+            "description": "「設定 > ライブラリ」で、ダウンロードおよびインポートしたワイルドカードリソース用のフォルダーを選択してください。",
+            "openSettings": "設定を開く"
+        },
+        "card": {
+            "keys": "{count} 件のキー"
+        },
+        "actions": {
+            "details": "詳細",
+            "activate": "有効化",
+            "activateWithOptions": "有効化...",
+            "deactivate": "無効化"
+        },
+        "details": {
+            "keys": "ワイルドカードキー",
+            "filterKeys": "キーをフィルタ",
+            "expand": "展開",
+            "collapse": "折りたたむ",
+            "values": "値",
+            "valueCount": "{count} 件の値",
+            "selectKey": "キーを選択すると値がプレビューされます。",
+            "loading": "値を読み込み中...",
+            "noValues": "このキーには値がありません。",
+            "loadFailed": "値の読み込みに失敗しました。",
+            "noMatches": "このフィルタに一致するワイルドカードキーはありません。",
+            "empty": "このリソースには解析済みのワイルドカードキーがありません。",
+            "renderLimit": "{total} 件中 {shown} 件のキーを表示しています。フィルタを絞り込んでください。",
+            "copyKey": "ワイルドカード参照をコピー",
+            "copied": "ワイルドカード参照をコピーしました",
+            "unreferenceableKey": "参照できません：{reason}"
+        },
+        "activation": {
+            "settingsTitle": "有効化設定",
+            "settingsDescription": "ComfyUI で使用するキーを設定します。ソースファイルは変更されません。",
+            "keyPrefix": "キーのプレフィックス（任意）",
+            "namespacePlaceholder": "例：characters/fantasy",
+            "keyPrefixHelp": "有効時にすべてのワイルドカードキーの先頭に追加されます。空欄のままにすると元のキーを保持します。",
+            "keyLabel": "ワイルドカードキー",
+            "aliasHelp": "ダウンロードしたファイルを変更せずに、ComfyUI で使用するキーを変更します。",
+            "referencePreview": "参照プレビュー",
+            "save": "設定を保存",
+            "saveActivate": "保存して有効化",
+            "failed": "有効化設定の更新に失敗しました。"
+        },
+        "messages": {
+            "activated": "リソースを有効化しました。",
+            "settingsSaved": "有効化設定を保存しました。",
+            "deactivated": "リソースを無効化しました。",
+            "unreferenceableKeys": "一部のキー（{count} 件）は __key__ 構文で参照できません。"
         }
     },
     "workflows": {
@@ -1990,15 +2090,12 @@
             "title": "モデルを除外",
             "message": "このモデルを除外してもよろしいですか？除外されたモデルは検索やモデルリストに表示されません。"
         },
-        "deleteDuplicateRecipes": {
-            "title": "重複レシピを削除",
-            "message": "選択した重複レシピを削除してもよろしいですか？",
-            "countMessage": "レシピが完全に削除されます。"
-        },
-        "deleteDuplicateModels": {
-            "title": "重複モデルを削除",
-            "message": "選択した重複モデルを削除してもよろしいですか？",
-            "countMessage": "モデルが完全に削除されます。"
+        "deleteDuplicates": {
+            "title": "選択した重複を削除",
+            "message": "選択した重複を削除してもよろしいですか？",
+            "countMessage": "件の項目が削除されます。復元可能な場合は「元に戻す」操作が表示されます。",
+            "emptyGroupsWarning": "{count} 個の重複グループ内のすべての項目が削除されます。これらのグループにはコピーが残りません。",
+            "emptyGroupsConfirm": "これらのグループにはコピーが残らないことを理解しました。"
         },
         "clearCache": {
             "title": "キャッシュファイルをクリア",
@@ -2185,6 +2282,7 @@
                 "editFileName": "ファイル名を編集",
                 "editBaseModel": "ベースモデルを編集",
                 "editVersionName": "バージョン名を編集",
+                "editPrecision": "精度を編集",
                 "viewOnCivitai": "CivitAIで表示",
                 "viewOnCivitaiText": "CivitAIで表示",
                 "viewOnHuggingFace": "Hugging Face で見る",
@@ -2222,6 +2320,9 @@
                 "location": "場所",
                 "baseModel": "ベースモデル",
                 "size": "サイズ",
+                "precision": "精度",
+                "precisionAuto": "自動",
+                "precisionManualHint": "手動設定 — 再リンクや再スキャンでは変更されません",
                 "hashes": "ハッシュ",
                 "hashPending": "未計算",
                 "hashCalculating": "計算中...",
@@ -2625,9 +2726,14 @@
     },
     "duplicates": {
         "found": "{count} 個の重複グループが見つかりました",
+        "deleting": "選択した {count} 件の項目を削除中...",
+        "keepLatest": "最新バージョンを保持",
+        "keepThis": "これを保持",
+        "noGroups": "重複グループは残っていません",
         "showNotification": "重複通知を表示",
         "deleteSelected": "選択したものを削除",
         "exitMode": "モードを終了",
+        "exitDuplicates": "重複を終了",
         "help": {
             "identicalHashes": "同一のハッシュは、名前やプレビューが異なっていても、同一のモデルファイルを意味します。",
             "keepOne": "1つのバージョンのみを保持し（より良いメタデータ/プレビューを持つものが望ましい）、他は安全に削除してください。"
@@ -2935,6 +3041,8 @@
             "noRecipeId": "レシピIDが利用できません",
             "sendToWorkflowFailed": "ワークフローへのレシピ送信に失敗しました：{message}",
             "copyFailed": "レシピ構文のコピーエラー：{message}",
+            "copyLoraFailed": "LoRA構文のコピーエラー：{message}",
+            "sendLoraFailed": "ワークフローへのLoRA送信に失敗しました：{message}",
             "createError": "レシピ作成中にエラーが発生しました：{message}",
             "createFailed": "レシピの作成に失敗しました：{error}",
             "createMissingData": "レシピ作成に必要なデータが不足しています",
@@ -3021,6 +3129,8 @@
             "nameUpdateFailed": "モデル名の更新に失敗しました",
             "baseModelUpdated": "ベースモデルが正常に更新されました",
             "baseModelUpdateFailed": "ベースモデルの更新に失敗しました",
+            "precisionUpdated": "精度が正常に更新されました",
+            "precisionUpdateFailed": "精度の更新に失敗しました",
             "baseModelNotSelected": "ベースモデルを選択してください",
             "bulkBaseModelUpdating": "{count} モデルのベースモデルを更新中...",
             "bulkBaseModelUpdateSuccess": "{count} モデルのベースモデルが正常に更新されました",

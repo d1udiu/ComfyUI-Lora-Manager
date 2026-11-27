@@ -190,7 +190,9 @@
     },
     "footer": {
       "versionCount": "{count} versions",
-      "viewAllVersions": "View all local versions"
+      "viewAllVersions": "View all local versions",
+      "quantManual": "Manually set — relinks and rescans will not change it",
+      "quantResetAuto": "Reset to Auto"
     }
   },
   "globalContextMenu": {
@@ -247,6 +249,7 @@
       "embeddings": "Embeddings",
       "other": "Other",
       "workflows": "Workflows",
+      "wildcards": "Wildcards",
       "statistics": "Stats"
     },
     "search": {
@@ -674,6 +677,11 @@
       "enableOtherModelsHelp": "When off, VAE / upscaler / text encoder / CLIP vision / ControlNet folders are not scanned, the Other Models page stays disabled, and these model types cannot be downloaded.",
       "enableWorkflows": "Workflow Management",
       "enableWorkflowsHelp": "When off, the workflow library folder is not scanned, the Workflows page stays disabled, and CivitAI Workflow resources cannot be linked or downloaded.",
+      "enableWildcards": "Wildcard Resource Management",
+      "enableWildcardsHelp": "When off, the wildcard library folder is not scanned and the Wildcards page stays disabled. Existing manual wildcards and activated resources keep working.",
+      "wildcardFolder": "Wildcard Library Folder",
+      "wildcardFolderHelp": "The single folder scanned for Civitai and local wildcard resources. Managed by LoRA Manager only in both plugin and standalone mode.",
+      "wildcardFolderPlaceholder": "/path/to/wildcards-library",
       "workflowFolder": "Workflow Library Folder",
       "workflowFolderHelp": "The single folder scanned for ComfyUI workflow JSON files. Managed by LoRA Manager only (not shared with ComfyUI); changes apply immediately.",
       "workflowFolderPlaceholder": "/path/to/workflows",
@@ -1020,6 +1028,9 @@
         "date": "Date Added",
         "dateDesc": "Newest",
         "dateAsc": "Oldest",
+        "published": "Date Published",
+        "publishedDesc": "Newest",
+        "publishedAsc": "Oldest",
         "size": "File Size",
         "sizeDesc": "Largest",
         "sizeAsc": "Smallest",
@@ -1136,6 +1147,7 @@
     "contextMenu": {
       "refreshMetadata": "Refresh CivitAI Data",
       "checkUpdates": "Check Updates",
+      "editPrecision": "Edit Precision",
       "linkModel": "Link Model",
       "linkCivitai": "Link to CivitAI",
       "linkModelSource": "Link to Model Source",
@@ -1275,6 +1287,8 @@
       },
       "download": "Download",
       "downloadLoraTooltip": "Download this LoRA",
+      "sendLoraTooltip": "Send this LoRA to ComfyUI",
+      "copyLoraSyntaxTooltip": "Copy this LoRA syntax",
       "preparingDownload": "Preparing download...",
       "reconnect": "Reconnect",
       "reconnectTooltip": "Reconnect with a local LoRA",
@@ -1394,8 +1408,6 @@
       "finding": "Scanning for duplicate recipes...",
       "found": "Found {count} duplicate groups",
       "noGroups": "No duplicate groups found with the current matching basis",
-      "keepLatest": "Keep Latest Versions",
-      "deleteSelected": "Delete Selected",
       "includePromptLabel": "Include prompt in matching",
       "basis": {
         "loraCombo": "Matched by: LoRA combination",
@@ -1530,6 +1542,94 @@
       "openSettings": "Open Settings",
       "openModelPaths": "Configure Model Folders",
       "openSettingsFolder": "Open Settings Folder"
+    }
+  },
+  "wildcards": {
+    "title": "Wildcards",
+    "loading": "Loading wildcard resources...",
+    "filter": {
+      "title": "Filter Wildcards"
+    },
+    "search": {
+      "resourceName": "Resource Name",
+      "wildcardKeys": "Wildcard Keys"
+    },
+    "bulk": {
+      "noSelection": "No wildcards selected",
+      "activationSection": "Activation",
+      "activateAll": "Activate selected",
+      "deactivateAll": "Deactivate selected",
+      "updating": "Updating {count} wildcard resources...",
+      "activated": "Activated {count} wildcard resources.",
+      "deactivated": "Deactivated {count} wildcard resources.",
+      "partial": "Updated {succeeded} resources; {failed} failed. {message}",
+      "failed": "Wildcard activation update failed: {message}"
+    },
+    "modals": {
+      "bulkDelete": {
+        "title": "Delete Wildcards",
+        "message": "Are you sure you want to delete {count} selected wildcards?",
+        "countMessage": "wildcards will be permanently deleted."
+      }
+    },
+    "standaloneNotice": "Standalone mode can manage the library and activation state. Wildcard autocomplete and runtime expansion are available in ComfyUI plugin mode.",
+    "disabled": {
+      "title": "Wildcard resource management is disabled",
+      "description": "Download Civitai wildcard packs, import local files, inspect their contents, and choose exactly which wildcard keys are available to ComfyUI.",
+      "enableButton": "Enable Wildcard Management",
+      "hint": "Files already placed in the manual wildcards folder keep working even while resource management is disabled.",
+      "enableFailed": "Failed to enable wildcard management: {message}"
+    },
+    "noPaths": {
+      "title": "No wildcard library folder configured",
+      "description": "Choose a folder for downloaded and imported wildcard resources in Settings > Library.",
+      "openSettings": "Open Settings"
+    },
+    "card": {
+      "keys": "{count} keys"
+    },
+    "actions": {
+      "details": "Details",
+      "activate": "Activate",
+      "activateWithOptions": "Activate...",
+      "deactivate": "Deactivate"
+    },
+    "details": {
+      "keys": "Wildcard keys",
+      "filterKeys": "Filter keys",
+      "expand": "Expand",
+      "collapse": "Collapse",
+      "values": "Values",
+      "valueCount": "{count} values",
+      "selectKey": "Select a key to preview its values.",
+      "loading": "Loading values...",
+      "noValues": "This key has no values.",
+      "loadFailed": "Failed to load values.",
+      "noMatches": "No wildcard keys match this filter.",
+      "empty": "No parsed wildcard keys in this resource.",
+      "renderLimit": "Showing {shown} of {total} keys. Refine the filter to narrow the results.",
+      "copyKey": "Copy wildcard reference",
+      "copied": "Wildcard reference copied",
+      "unreferenceableKey": "Cannot be referenced: {reason}"
+    },
+    "activation": {
+      "settingsTitle": "Activation settings",
+      "settingsDescription": "Configure the keys used by ComfyUI. Source files are not modified.",
+      "keyPrefix": "Key prefix (optional)",
+      "namespacePlaceholder": "e.g. characters/fantasy",
+      "keyPrefixHelp": "Added to every wildcard key when active. Leave empty to keep the original keys.",
+      "keyLabel": "Wildcard key",
+      "aliasHelp": "This changes the key used by ComfyUI without modifying the downloaded file.",
+      "referencePreview": "Reference preview",
+      "save": "Save settings",
+      "saveActivate": "Save & Activate",
+      "failed": "Failed to update activation settings."
+    },
+    "messages": {
+      "activated": "Resource activated.",
+      "settingsSaved": "Activation settings saved.",
+      "deactivated": "Resource deactivated.",
+      "unreferenceableKeys": "Some keys ({count}) cannot be referenced with __key__ syntax."
     }
   },
   "workflows": {
@@ -1990,15 +2090,12 @@
       "title": "Exclude Model",
       "message": "Are you sure you want to exclude this model? Excluded models won't appear in searches or model lists."
     },
-    "deleteDuplicateRecipes": {
-      "title": "Delete Duplicate Recipes",
-      "message": "Are you sure you want to delete the selected duplicate recipes?",
-      "countMessage": "recipes will be permanently deleted."
-    },
-    "deleteDuplicateModels": {
-      "title": "Delete Duplicate Models",
-      "message": "Are you sure you want to delete the selected duplicate models?",
-      "countMessage": "models will be permanently deleted."
+    "deleteDuplicates": {
+      "title": "Delete Selected Duplicates",
+      "message": "Are you sure you want to delete the selected duplicates?",
+      "countMessage": "items will be deleted. An Undo action will be offered when recovery is available.",
+      "emptyGroupsWarning": "This will delete every item in {count} duplicate group(s). No copy will be kept in those groups.",
+      "emptyGroupsConfirm": "I understand that no copy will be kept in these groups."
     },
     "clearCache": {
       "title": "Clear Cache Files",
@@ -2185,6 +2282,7 @@
         "editFileName": "Edit file name",
         "editBaseModel": "Edit base model",
         "editVersionName": "Edit version name",
+        "editPrecision": "Edit precision",
         "viewOnCivitai": "View on CivitAI",
         "viewOnCivitaiText": "View on CivitAI",
         "viewOnHuggingFace": "View on Hugging Face",
@@ -2222,6 +2320,9 @@
         "location": "Location",
         "baseModel": "Base Model",
         "size": "Size",
+        "precision": "Precision",
+        "precisionAuto": "Auto",
+        "precisionManualHint": "Manually set — relinks and rescans will not change it",
         "hashes": "Hashes",
         "hashPending": "Not calculated yet",
         "hashCalculating": "Calculating...",
@@ -2625,9 +2726,14 @@
   },
   "duplicates": {
     "found": "Found {count} duplicate groups",
+    "deleting": "Deleting {count} selected items...",
+    "keepLatest": "Keep Latest Versions",
+    "keepThis": "Keep this",
+    "noGroups": "No duplicate groups remain",
     "showNotification": "Show Duplicates Notification",
     "deleteSelected": "Delete Selected",
     "exitMode": "Exit Mode",
+    "exitDuplicates": "Exit Duplicates",
     "help": {
       "identicalHashes": "Identical hashes mean identical model files, even if they have different names or previews.",
       "keepOne": "Keep only one version (preferably with better metadata/previews) and safely delete the others."
@@ -2935,6 +3041,8 @@
       "noRecipeId": "No recipe ID available",
       "sendToWorkflowFailed": "Failed to send recipe to workflow: {message}",
       "copyFailed": "Error copying recipe syntax: {message}",
+      "copyLoraFailed": "Error copying LoRA syntax: {message}",
+      "sendLoraFailed": "Error sending LoRA to workflow: {message}",
       "createError": "Error creating recipe: {message}",
       "createFailed": "Failed to create recipe: {error}",
       "createMissingData": "Missing required data to create recipe",
@@ -3021,6 +3129,8 @@
       "nameUpdateFailed": "Failed to update model name",
       "baseModelUpdated": "Base model updated successfully",
       "baseModelUpdateFailed": "Failed to update base model",
+      "precisionUpdated": "Precision updated successfully",
+      "precisionUpdateFailed": "Failed to update precision",
       "baseModelNotSelected": "Please select a base model",
       "bulkBaseModelUpdating": "Updating base model for {count} model(s)...",
       "bulkBaseModelUpdateSuccess": "Successfully updated base model for {count} model(s)",

@@ -190,7 +190,9 @@
         },
         "footer": {
             "versionCount": "{count} 个版本",
-            "viewAllVersions": "查看所有本地版本"
+            "viewAllVersions": "查看所有本地版本",
+            "quantManual": "手动设置 — 重新关联和重新扫描不会更改此值",
+            "quantResetAuto": "重置为自动"
         }
     },
     "globalContextMenu": {
@@ -247,6 +249,7 @@
             "embeddings": "Embedding",
             "other": "其他",
             "workflows": "工作流",
+            "wildcards": "通配符",
             "statistics": "统计"
         },
         "search": {
@@ -674,6 +677,11 @@
             "enableOtherModelsHelp": "关闭后，不会扫描 VAE / Upscaler / Text Encoder / CLIP Vision / ControlNet 文件夹，其他模型页面保持禁用，且无法下载这些模型类型。",
             "enableWorkflows": "工作流管理",
             "enableWorkflowsHelp": "关闭后，不会扫描工作流库文件夹，工作流页面保持禁用，且无法关联或下载 CivitAI 的 Workflow 资源。",
+            "enableWildcards": "通配符资源管理",
+            "enableWildcardsHelp": "关闭后，不会扫描通配符库文件夹，通配符页面会保持禁用。已有的手动通配符和已启用的资源仍可正常使用。",
+            "wildcardFolder": "通配符库文件夹",
+            "wildcardFolderHelp": "扫描 Civitai 和本地通配符资源所用的唯一文件夹。无论在插件模式还是独立模式下，都仅由 LoRA Manager 管理。",
+            "wildcardFolderPlaceholder": "/path/to/wildcards-library",
             "workflowFolder": "工作流库文件夹",
             "workflowFolderHelp": "用于扫描 ComfyUI 工作流 JSON 文件的单个文件夹。仅由 LoRA Manager 管理（不与 ComfyUI 共享）；更改立即生效。",
             "workflowFolderPlaceholder": "/path/to/workflows",
@@ -1020,6 +1028,9 @@
                 "date": "添加日期",
                 "dateDesc": "最新",
                 "dateAsc": "最旧",
+                "published": "发布日期",
+                "publishedDesc": "最新",
+                "publishedAsc": "最旧",
                 "size": "文件大小",
                 "sizeDesc": "最大",
                 "sizeAsc": "最小",
@@ -1136,6 +1147,7 @@
         "contextMenu": {
             "refreshMetadata": "刷新 CivitAI 数据",
             "checkUpdates": "检查更新",
+            "editPrecision": "编辑精度",
             "linkModel": "链接模型",
             "linkCivitai": "链接到 CivitAI",
             "linkModelSource": "链接到模型来源",
@@ -1275,6 +1287,8 @@
             },
             "download": "下载",
             "downloadLoraTooltip": "下载此 LoRA",
+            "sendLoraTooltip": "将此 LoRA 发送到 ComfyUI",
+            "copyLoraSyntaxTooltip": "复制此 LoRA 语法",
             "preparingDownload": "正在准备下载...",
             "reconnect": "重新关联",
             "reconnectTooltip": "与本地 LoRA 重新关联",
@@ -1394,8 +1408,6 @@
             "finding": "正在扫描重复配方...",
             "found": "发现 {count} 个重复组",
             "noGroups": "按当前判重依据未找到重复组",
-            "keepLatest": "保留最新版本",
-            "deleteSelected": "删除已选",
             "includePromptLabel": "将提示词纳入判重",
             "basis": {
                 "loraCombo": "判重依据：LoRA 组合",
@@ -1530,6 +1542,94 @@
             "openSettings": "打开设置",
             "openModelPaths": "配置模型文件夹",
             "openSettingsFolder": "打开设置文件夹"
+        }
+    },
+    "wildcards": {
+        "title": "通配符",
+        "loading": "正在加载通配符资源...",
+        "filter": {
+            "title": "筛选通配符"
+        },
+        "search": {
+            "resourceName": "资源名称",
+            "wildcardKeys": "通配符键"
+        },
+        "bulk": {
+            "noSelection": "未选择通配符",
+            "activationSection": "启用",
+            "activateAll": "启用所选项",
+            "deactivateAll": "停用所选项",
+            "updating": "正在更新 {count} 个通配符资源...",
+            "activated": "已启用 {count} 个通配符资源。",
+            "deactivated": "已停用 {count} 个通配符资源。",
+            "partial": "已更新 {succeeded} 个资源；{failed} 个失败。{message}",
+            "failed": "通配符启用状态更新失败：{message}"
+        },
+        "modals": {
+            "bulkDelete": {
+                "title": "删除通配符",
+                "message": "确定要删除所选的 {count} 个通配符吗？",
+                "countMessage": "通配符将被永久删除。"
+            }
+        },
+        "standaloneNotice": "独立模式可以管理通配符库和启用状态。通配符自动补全和运行时展开仅在 ComfyUI 插件模式下可用。",
+        "disabled": {
+            "title": "通配符资源管理已禁用",
+            "description": "从 Civitai 下载通配符包、导入本地文件、查看其内容，并精确选择哪些通配符键可供 ComfyUI 使用。",
+            "enableButton": "启用通配符管理",
+            "hint": "即使资源管理处于禁用状态，已放入手动通配符文件夹中的文件仍可正常使用。",
+            "enableFailed": "启用通配符管理失败：{message}"
+        },
+        "noPaths": {
+            "title": "未配置通配符库文件夹",
+            "description": "请在“设置 > 库”中为下载和导入的通配符资源选择一个文件夹。",
+            "openSettings": "打开设置"
+        },
+        "card": {
+            "keys": "{count} 个键"
+        },
+        "actions": {
+            "details": "详情",
+            "activate": "启用",
+            "activateWithOptions": "启用...",
+            "deactivate": "停用"
+        },
+        "details": {
+            "keys": "通配符键",
+            "filterKeys": "筛选键",
+            "expand": "展开",
+            "collapse": "折叠",
+            "values": "值",
+            "valueCount": "{count} 个值",
+            "selectKey": "选择一个键以预览其值。",
+            "loading": "正在加载值...",
+            "noValues": "该键没有值。",
+            "loadFailed": "加载值失败。",
+            "noMatches": "没有通配符键符合此筛选条件。",
+            "empty": "该资源中没有解析出的通配符键。",
+            "renderLimit": "正在显示 {shown}/{total} 个键。请细化筛选条件以缩小结果范围。",
+            "copyKey": "复制通配符引用",
+            "copied": "已复制通配符引用",
+            "unreferenceableKey": "无法引用：{reason}"
+        },
+        "activation": {
+            "settingsTitle": "启用设置",
+            "settingsDescription": "配置 ComfyUI 使用的键。源文件不会被修改。",
+            "keyPrefix": "键前缀（可选）",
+            "namespacePlaceholder": "例如 characters/fantasy",
+            "keyPrefixHelp": "启用时会添加到每个通配符键前。留空则保留原始键。",
+            "keyLabel": "通配符键",
+            "aliasHelp": "这会更改 ComfyUI 使用的键，但不会修改已下载的文件。",
+            "referencePreview": "引用预览",
+            "save": "保存设置",
+            "saveActivate": "保存并启用",
+            "failed": "启用设置更新失败。"
+        },
+        "messages": {
+            "activated": "资源已启用。",
+            "settingsSaved": "启用设置已保存。",
+            "deactivated": "资源已停用。",
+            "unreferenceableKeys": "部分键（{count} 个）无法使用 __key__ 语法引用。"
         }
     },
     "workflows": {
@@ -1990,15 +2090,12 @@
             "title": "排除模型",
             "message": "你确定要排除此模型吗？被排除的模型不会出现在搜索或模型列表中。"
         },
-        "deleteDuplicateRecipes": {
-            "title": "删除重复配方",
-            "message": "你确定要删除选中的重复配方吗？",
-            "countMessage": "配方将被永久删除。"
-        },
-        "deleteDuplicateModels": {
-            "title": "删除重复模型",
-            "message": "你确定要删除选中的重复模型吗？",
-            "countMessage": "模型将被永久删除。"
+        "deleteDuplicates": {
+            "title": "删除已选重复项",
+            "message": "你确定要删除选中的重复项吗？",
+            "countMessage": "个项目将被删除。如果可以恢复，将提供“撤销”操作。",
+            "emptyGroupsWarning": "这将删除 {count} 个重复组中的全部项目，这些组将不会保留任何副本。",
+            "emptyGroupsConfirm": "我明白这些组将不会保留任何副本。"
         },
         "clearCache": {
             "title": "清除缓存文件",
@@ -2185,6 +2282,7 @@
                 "editFileName": "编辑文件名",
                 "editBaseModel": "编辑基础模型",
                 "editVersionName": "编辑版本名称",
+                "editPrecision": "编辑精度",
                 "viewOnCivitai": "在 CivitAI 查看",
                 "viewOnCivitaiText": "在 CivitAI 查看",
                 "viewOnHuggingFace": "在 Hugging Face 查看",
@@ -2222,6 +2320,9 @@
                 "location": "位置",
                 "baseModel": "基础模型",
                 "size": "大小",
+                "precision": "精度",
+                "precisionAuto": "自动",
+                "precisionManualHint": "手动设置 — 重新关联和重新扫描不会更改此值",
                 "hashes": "哈希值",
                 "hashPending": "尚未计算",
                 "hashCalculating": "正在计算...",
@@ -2625,9 +2726,14 @@
     },
     "duplicates": {
         "found": "发现 {count} 个重复组",
+        "deleting": "正在删除 {count} 个已选项目...",
+        "keepLatest": "保留最新版本",
+        "keepThis": "保留此项",
+        "noGroups": "没有剩余的重复组",
         "showNotification": "显示重复项通知",
         "deleteSelected": "删除已选",
         "exitMode": "退出模式",
+        "exitDuplicates": "退出重复项",
         "help": {
             "identicalHashes": "哈希相同表示模型文件完全一致，即使文件名或预览不同。",
             "keepOne": "只保留一个版本（建议保留元数据/预览更好的），安全删除其他版本。"
@@ -2935,6 +3041,8 @@
             "noRecipeId": "无配方 ID",
             "sendToWorkflowFailed": "发送配方到工作流失败：{message}",
             "copyFailed": "复制配方语法出错：{message}",
+            "copyLoraFailed": "复制 LoRA 语法出错：{message}",
+            "sendLoraFailed": "发送 LoRA 到工作流失败：{message}",
             "createError": "创建配方时出错：{message}",
             "createFailed": "创建配方失败：{error}",
             "createMissingData": "缺少创建配方所需的数据",
@@ -3021,6 +3129,8 @@
             "nameUpdateFailed": "模型名称更新失败",
             "baseModelUpdated": "基础模型更新成功",
             "baseModelUpdateFailed": "基础模型更新失败",
+            "precisionUpdated": "精度更新成功",
+            "precisionUpdateFailed": "精度更新失败",
             "baseModelNotSelected": "请选择基础模型",
             "bulkBaseModelUpdating": "正在为 {count} 个模型更新基础模型...",
             "bulkBaseModelUpdateSuccess": "成功为 {count} 个模型更新基础模型",

@@ -190,7 +190,9 @@
         },
         "footer": {
             "versionCount": "{count} versiones",
-            "viewAllVersions": "Ver todas las versiones locales"
+            "viewAllVersions": "Ver todas las versiones locales",
+            "quantManual": "Definido manualmente — volver a vincular o escanear de nuevo no lo cambiará",
+            "quantResetAuto": "Restablecer a Auto"
         }
     },
     "globalContextMenu": {
@@ -247,6 +249,7 @@
             "embeddings": "Embeddings",
             "other": "Otros",
             "workflows": "Workflows",
+            "wildcards": "Comodines",
             "statistics": "Estadísticas"
         },
         "search": {
@@ -674,6 +677,11 @@
             "enableOtherModelsHelp": "Cuando está desactivado, las carpetas VAE / Upscaler / Text Encoder / CLIP Vision / ControlNet no se escanean, la página Otros modelos permanece desactivada y estos tipos de modelos no se pueden descargar.",
             "enableWorkflows": "Gestión de workflows",
             "enableWorkflowsHelp": "Cuando está desactivado, la carpeta de la biblioteca de workflows no se escanea, la página Workflows permanece desactivada y los recursos Workflow de CivitAI no se pueden vincular ni descargar.",
+            "enableWildcards": "Gestión de recursos de comodines",
+            "enableWildcardsHelp": "Cuando está desactivado, no se escanea la carpeta de la biblioteca de comodines y la página Comodines permanece desactivada. Los comodines manuales existentes y los recursos activados siguen funcionando.",
+            "wildcardFolder": "Carpeta de biblioteca de comodines",
+            "wildcardFolderHelp": "La única carpeta que se escanea en busca de recursos comodín de Civitai y locales. La gestiona únicamente LoRA Manager, tanto en modo plugin como en modo independiente.",
+            "wildcardFolderPlaceholder": "/path/to/wildcards-library",
             "workflowFolder": "Carpeta de la biblioteca de workflows",
             "workflowFolderHelp": "La única carpeta que se escanea en busca de archivos JSON de workflow de ComfyUI. Gestionada solo por LoRA Manager (no se comparte con ComfyUI); los cambios se aplican de inmediato.",
             "workflowFolderPlaceholder": "/path/to/workflows",
@@ -1020,6 +1028,9 @@
                 "date": "Fecha de adición",
                 "dateDesc": "Más reciente",
                 "dateAsc": "Más antiguo",
+                "published": "Fecha de publicación",
+                "publishedDesc": "Más reciente",
+                "publishedAsc": "Más antiguo",
                 "size": "Tamaño de archivo",
                 "sizeDesc": "Mayor",
                 "sizeAsc": "Menor",
@@ -1136,6 +1147,7 @@
         "contextMenu": {
             "refreshMetadata": "Actualizar datos de CivitAI",
             "checkUpdates": "Comprobar actualizaciones",
+            "editPrecision": "Editar precisión",
             "linkModel": "Vincular modelo",
             "linkCivitai": "Re-vincular a CivitAI",
             "linkModelSource": "Vincular a una fuente de modelo",
@@ -1275,6 +1287,8 @@
             },
             "download": "Descargar",
             "downloadLoraTooltip": "Descargar este LoRA",
+            "sendLoraTooltip": "Enviar este LoRA a ComfyUI",
+            "copyLoraSyntaxTooltip": "Copiar sintaxis de este LoRA",
             "preparingDownload": "Preparando descarga...",
             "reconnect": "Reconectar",
             "reconnectTooltip": "Reconectar con un LoRA local",
@@ -1394,8 +1408,6 @@
             "finding": "Buscando recetas duplicadas...",
             "found": "Se encontraron {count} grupos de duplicados",
             "noGroups": "No se encontraron grupos de duplicados con el criterio de coincidencia actual",
-            "keepLatest": "Mantener versiones más recientes",
-            "deleteSelected": "Eliminar seleccionados",
             "includePromptLabel": "Incluir prompt en la coincidencia",
             "basis": {
                 "loraCombo": "Coincidencia por: combinación de LoRA",
@@ -1530,6 +1542,94 @@
             "openSettings": "Abrir configuración",
             "openModelPaths": "Configurar carpetas de modelos",
             "openSettingsFolder": "Abrir carpeta de ajustes"
+        }
+    },
+    "wildcards": {
+        "title": "Comodines",
+        "loading": "Cargando recursos de comodines...",
+        "filter": {
+            "title": "Filtrar comodines"
+        },
+        "search": {
+            "resourceName": "Nombre del recurso",
+            "wildcardKeys": "Claves de comodines"
+        },
+        "bulk": {
+            "noSelection": "No hay comodines seleccionados",
+            "activationSection": "Activación",
+            "activateAll": "Activar seleccionados",
+            "deactivateAll": "Desactivar seleccionados",
+            "updating": "Actualizando {count} recursos de comodines...",
+            "activated": "Se activaron {count} recursos de comodines.",
+            "deactivated": "Se desactivaron {count} recursos de comodines.",
+            "partial": "Se actualizaron {succeeded} recursos; {failed} fallaron. {message}",
+            "failed": "Error al actualizar la activación de comodines: {message}"
+        },
+        "modals": {
+            "bulkDelete": {
+                "title": "Eliminar comodines",
+                "message": "¿Seguro que quieres eliminar los {count} comodines seleccionados?",
+                "countMessage": "comodines se eliminarán permanentemente."
+            }
+        },
+        "standaloneNotice": "El modo independiente permite gestionar la biblioteca y el estado de activación. El autocompletado de comodines y la expansión en tiempo de ejecución solo están disponibles en el modo plugin de ComfyUI.",
+        "disabled": {
+            "title": "La gestión de recursos de comodines está desactivada",
+            "description": "Descarga paquetes de comodines de Civitai, importa archivos locales, revisa su contenido y elige exactamente qué claves de comodín están disponibles para ComfyUI.",
+            "enableButton": "Activar gestión de comodines",
+            "hint": "Los archivos que ya están en la carpeta manual de comodines siguen funcionando aunque la gestión de recursos esté desactivada.",
+            "enableFailed": "No se pudo activar la gestión de comodines: {message}"
+        },
+        "noPaths": {
+            "title": "No hay carpeta de biblioteca de comodines configurada",
+            "description": "Elige una carpeta para los recursos de comodines descargados e importados en Configuración > Biblioteca.",
+            "openSettings": "Abrir configuración"
+        },
+        "card": {
+            "keys": "{count} claves"
+        },
+        "actions": {
+            "details": "Detalles",
+            "activate": "Activar",
+            "activateWithOptions": "Activar...",
+            "deactivate": "Desactivar"
+        },
+        "details": {
+            "keys": "Claves de comodines",
+            "filterKeys": "Filtrar claves",
+            "expand": "Expandir",
+            "collapse": "Contraer",
+            "values": "Valores",
+            "valueCount": "{count} valores",
+            "selectKey": "Selecciona una clave para previsualizar sus valores.",
+            "loading": "Cargando valores...",
+            "noValues": "Esta clave no tiene valores.",
+            "loadFailed": "No se pudieron cargar los valores.",
+            "noMatches": "Ninguna clave de comodín coincide con este filtro.",
+            "empty": "No hay claves de comodín analizadas en este recurso.",
+            "renderLimit": "Mostrando {shown} de {total} claves. Ajusta el filtro para acotar los resultados.",
+            "copyKey": "Copiar referencia de comodín",
+            "copied": "Referencia de comodín copiada",
+            "unreferenceableKey": "No se puede referenciar: {reason}"
+        },
+        "activation": {
+            "settingsTitle": "Ajustes de activación",
+            "settingsDescription": "Configura las claves que usa ComfyUI. Los archivos de origen no se modifican.",
+            "keyPrefix": "Prefijo de clave (opcional)",
+            "namespacePlaceholder": "p. ej. characters/fantasy",
+            "keyPrefixHelp": "Se añade a cada clave de comodín cuando está activa. Déjalo vacío para conservar las claves originales.",
+            "keyLabel": "Clave de comodín",
+            "aliasHelp": "Cambia la clave que usa ComfyUI sin modificar el archivo descargado.",
+            "referencePreview": "Vista previa de la referencia",
+            "save": "Guardar ajustes",
+            "saveActivate": "Guardar y activar",
+            "failed": "No se pudieron actualizar los ajustes de activación."
+        },
+        "messages": {
+            "activated": "Recurso activado.",
+            "settingsSaved": "Ajustes de activación guardados.",
+            "deactivated": "Recurso desactivado.",
+            "unreferenceableKeys": "Algunas claves ({count}) no se pueden referenciar con la sintaxis __key__."
         }
     },
     "workflows": {
@@ -1990,15 +2090,12 @@
             "title": "Excluir modelo",
             "message": "¿Estás seguro de que quieres excluir este modelo? Los modelos excluidos no aparecerán en búsquedas o listas de modelos."
         },
-        "deleteDuplicateRecipes": {
-            "title": "Eliminar recetas duplicadas",
-            "message": "¿Estás seguro de que quieres eliminar las recetas duplicadas seleccionadas?",
-            "countMessage": "recetas serán eliminadas permanentemente."
-        },
-        "deleteDuplicateModels": {
-            "title": "Eliminar modelos duplicados",
-            "message": "¿Estás seguro de que quieres eliminar los modelos duplicados seleccionados?",
-            "countMessage": "modelos serán eliminados permanentemente."
+        "deleteDuplicates": {
+            "title": "Eliminar los duplicados seleccionados",
+            "message": "¿Estás seguro de que quieres eliminar los duplicados seleccionados?",
+            "countMessage": "elementos se eliminarán. Se ofrecerá una acción «Deshacer» cuando la recuperación esté disponible.",
+            "emptyGroupsWarning": "Esto eliminará todos los elementos de {count} grupo(s) de duplicados. No se conservará ninguna copia en esos grupos.",
+            "emptyGroupsConfirm": "Entiendo que no se conservará ninguna copia en estos grupos."
         },
         "clearCache": {
             "title": "Limpiar archivos de caché",
@@ -2185,6 +2282,7 @@
                 "editFileName": "Editar nombre de archivo",
                 "editBaseModel": "Editar modelo base",
                 "editVersionName": "Editar nombre de versión",
+                "editPrecision": "Editar precisión",
                 "viewOnCivitai": "Ver en CivitAI",
                 "viewOnCivitaiText": "Ver en CivitAI",
                 "viewOnHuggingFace": "Ver en Hugging Face",
@@ -2222,6 +2320,9 @@
                 "location": "Ubicación",
                 "baseModel": "Modelo base",
                 "size": "Tamaño",
+                "precision": "Precisión",
+                "precisionAuto": "Auto",
+                "precisionManualHint": "Definido manualmente — volver a vincular o escanear de nuevo no lo cambiará",
                 "hashes": "Hashes",
                 "hashPending": "Aún no calculado",
                 "hashCalculating": "Calculando...",
@@ -2625,9 +2726,14 @@
     },
     "duplicates": {
         "found": "Se encontraron {count} grupos de duplicados",
+        "deleting": "Eliminando {count} elemento(s) seleccionado(s)...",
+        "keepLatest": "Mantener versiones más recientes",
+        "keepThis": "Mantener este elemento",
+        "noGroups": "No quedan grupos de duplicados",
         "showNotification": "Mostrar notificación de duplicados",
         "deleteSelected": "Eliminar seleccionados",
         "exitMode": "Salir del modo",
+        "exitDuplicates": "Salir de duplicados",
         "help": {
             "identicalHashes": "Hashes idénticos significan archivos de modelo idénticos, incluso si tienen nombres o vistas previas diferentes.",
             "keepOne": "Mantén solo una versión (preferiblemente con mejores metadatos/vistas previas) y elimina de forma segura las otras."
@@ -2935,6 +3041,8 @@
             "noRecipeId": "No hay ID de receta disponible",
             "sendToWorkflowFailed": "Error al enviar la receta al workflow: {message}",
             "copyFailed": "Error copiando sintaxis de receta: {message}",
+            "copyLoraFailed": "Error copiando sintaxis de LoRA: {message}",
+            "sendLoraFailed": "Error al enviar el LoRA al workflow: {message}",
             "createError": "Error al crear la receta: {message}",
             "createFailed": "Error al crear la receta: {error}",
             "createMissingData": "Faltan datos necesarios para crear la receta",
@@ -3021,6 +3129,8 @@
             "nameUpdateFailed": "Error al actualizar nombre del modelo",
             "baseModelUpdated": "Modelo base actualizado exitosamente",
             "baseModelUpdateFailed": "Error al actualizar modelo base",
+            "precisionUpdated": "Precisión actualizada exitosamente",
+            "precisionUpdateFailed": "Error al actualizar la precisión",
             "baseModelNotSelected": "Por favor selecciona un modelo base",
             "bulkBaseModelUpdating": "Actualizando modelo base para {count} modelo(s)...",
             "bulkBaseModelUpdateSuccess": "Modelo base actualizado exitosamente para {count} modelo(s)",

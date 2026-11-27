@@ -467,10 +467,20 @@ export class BaseModelApiClient {
             }
 
             const result = await response.json();
-            state.virtualScroller.updateSingleItem(filePath, {
+            const updateData = {
                 ...data,
                 auto_tags: result.auto_tags,
-            });
+            };
+            // The server normalizes a quantization override (upper-case +
+            // provenance tag) and recomputes it when the override is cleared;
+            // always prefer its authoritative values over what was sent.
+            if ('quantization' in result) {
+                updateData.quantization = result.quantization;
+            }
+            if ('quantization_source' in result) {
+                updateData.quantization_source = result.quantization_source;
+            }
+            state.virtualScroller.updateSingleItem(filePath, updateData);
             return result;
         } finally {
             state.loadingManager.hide();
@@ -1810,7 +1820,9 @@ export class BaseModelApiClient {
 
         if (pageState.filters?.search) {
             params.append('search', pageState.filters.search);
-            params.append('fuzzy', 'true');
+            if (this.modelType === 'loras') {
+                params.append('fuzzy', 'true');
+            }
 
             if (pageState.searchOptions) {
                 params.append('search_filename', pageState.searchOptions.filename.toString());
@@ -1823,6 +1835,9 @@ export class BaseModelApiClient {
                 }
                 if (pageState.searchOptions.triggerWords !== undefined) {
                     params.append('search_trigger_words', pageState.searchOptions.triggerWords.toString());
+                }
+                if (pageState.searchOptions.wildcardKeys !== undefined) {
+                    params.append('search_wildcard_keys', pageState.searchOptions.wildcardKeys.toString());
                 }
             }
         }

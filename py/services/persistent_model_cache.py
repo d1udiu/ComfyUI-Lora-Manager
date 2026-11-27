@@ -86,6 +86,7 @@ class PersistentModelCache:
         "sha256",
         "autov3",
         "quantization",
+        "quantization_source",
         "base_model",
         "preview_url",
         "preview_nsfw_level",
@@ -98,6 +99,7 @@ class PersistentModelCache:
         "civitai_model_id",
         "civitai_model_type",
         "civitai_name",
+        "civitai_published_at",
         "civitai_creator_username",
         "civitai_creator_image",
         "trained_words",
@@ -118,6 +120,13 @@ class PersistentModelCache:
         "node_classes",
         "model_refs",
         "civitai_refs",
+        "wildcard_format",
+        "files",
+        "entries",
+        "errors",
+        "unsupported_files",
+        "entry_count",
+        "value_count",
     )
     _MODEL_UPDATE_COLUMNS: Tuple[str, ...] = _MODEL_COLUMNS[2:]
     _instances: Dict[str, "PersistentModelCache"] = {}
@@ -212,11 +221,12 @@ class PersistentModelCache:
 
             creator_username = row["civitai_creator_username"]
             creator_image = row["civitai_creator_image"]
+            published_at = row["civitai_published_at"]
             civitai: Optional[Dict[str, Any]] = None
             civitai_has_data = any(
                 row[col] is not None
                 for col in ("civitai_id", "civitai_model_id", "civitai_model_type", "civitai_name")
-            ) or trained_words or creator_username
+            ) or trained_words or creator_username or published_at
             if civitai_has_data:
                 civitai = {}
                 if row["civitai_id"] is not None:
@@ -225,6 +235,8 @@ class PersistentModelCache:
                     civitai["modelId"] = row["civitai_model_id"]
                 if row["civitai_name"]:
                     civitai["name"] = row["civitai_name"]
+                if published_at:
+                    civitai["publishedAt"] = published_at
                 if trained_words:
                     civitai["trainedWords"] = trained_words
                 if creator_username:
@@ -277,6 +289,16 @@ class PersistentModelCache:
                 item["node_classes"] = _json_list_from_row(row["node_classes"])
                 item["model_refs"] = _json_list_from_row(row["model_refs"])
                 item["civitai_refs"] = _json_list_from_row(row["civitai_refs"])
+            if model_type == "wildcard":
+                item["wildcard_format"] = row["wildcard_format"] or ""
+                item["files"] = _json_list_from_row(row["files"])
+                item["entries"] = _json_list_from_row(row["entries"])
+                item["errors"] = _json_list_from_row(row["errors"])
+                item["unsupported_files"] = _json_list_from_row(
+                    row["unsupported_files"]
+                )
+                item["entry_count"] = row["entry_count"] or 0
+                item["value_count"] = row["value_count"] or 0
             # Legacy rows only carry `hf_url`; derive the canonical pair so
             # every consumer sees the same shape.
             normalize_metadata_source(item)
@@ -284,6 +306,8 @@ class PersistentModelCache:
                 item["autov3"] = (row["autov3"] or "").lower()
             if row["quantization"] is not None:
                 item["quantization"] = row["quantization"] or ""
+            if row["quantization_source"] is not None:
+                item["quantization_source"] = row["quantization_source"] or None
             raw_data.append(item)
 
         hash_pairs = [(entry["sha256"].lower(), entry["file_path"]) for entry in hash_rows if entry["sha256"]]
@@ -677,6 +701,7 @@ class PersistentModelCache:
                             sha256 TEXT,
                             autov3 TEXT,
                             quantization TEXT,
+                            quantization_source TEXT,
                             base_model TEXT,
                             preview_url TEXT,
                             preview_nsfw_level INTEGER,
@@ -689,6 +714,7 @@ class PersistentModelCache:
                             civitai_model_id INTEGER,
                             civitai_model_type TEXT,
                             civitai_name TEXT,
+                            civitai_published_at TEXT,
                             civitai_creator_username TEXT,
                             civitai_creator_image TEXT,
                             trained_words TEXT,
@@ -707,6 +733,13 @@ class PersistentModelCache:
                             node_classes TEXT,
                             model_refs TEXT,
                             civitai_refs TEXT,
+                            wildcard_format TEXT DEFAULT '',
+                            files TEXT,
+                            entries TEXT,
+                            errors TEXT,
+                            unsupported_files TEXT,
+                            entry_count INTEGER DEFAULT 0,
+                            value_count INTEGER DEFAULT 0,
                             PRIMARY KEY (model_type, file_path)
                         );
 
@@ -769,6 +802,7 @@ class PersistentModelCache:
             "civitai_creator_username": "TEXT",
             "civitai_creator_image": "TEXT",
             "civitai_model_type": "TEXT",
+            "civitai_published_at": "TEXT",
             "civitai_deleted": "INTEGER DEFAULT 0",
             "skip_metadata_refresh": "INTEGER DEFAULT 0",
             # Persisting without explicit flags should assume CivitAI's documented defaults (0b111001 == 57).
@@ -781,12 +815,22 @@ class PersistentModelCache:
             "source_version_id": "TEXT DEFAULT ''",
             "autov3": "TEXT",
             "quantization": "TEXT",
+            "quantization_source": "TEXT",
             # Workflow-specific analysis fields (JSON lists for the *_refs classes).
             "workflow_format": "TEXT DEFAULT ''",
             "node_count": "INTEGER DEFAULT 0",
             "node_classes": "TEXT",
             "model_refs": "TEXT",
             "civitai_refs": "TEXT",
+            # Wildcard-specific parsed index fields (JSON lists for the key,
+            # source-file, and error collections).
+            "wildcard_format": "TEXT DEFAULT ''",
+            "files": "TEXT",
+            "entries": "TEXT",
+            "errors": "TEXT",
+            "unsupported_files": "TEXT",
+            "entry_count": "INTEGER DEFAULT 0",
+            "value_count": "INTEGER DEFAULT 0",
         }
 
         for column, definition in required_columns.items():
@@ -849,6 +893,8 @@ class PersistentModelCache:
         else:
             quantization_column = quantization_value or ""
 
+        quantization_source = item.get("quantization_source") or None
+
         return (
             model_type,
             item.get("file_path"),
@@ -860,6 +906,7 @@ class PersistentModelCache:
             (item.get("sha256") or "").lower() or None,
             autov3_column,
             quantization_column,
+            quantization_source,
             item.get("base_model") or "",
             item.get("preview_url") or "",
             int(item.get("preview_nsfw_level") or 0),
@@ -872,6 +919,7 @@ class PersistentModelCache:
             civitai.get("modelId"),
             model_type_value,
             civitai.get("name"),
+            civitai.get("publishedAt") or None,
             creator_username,
             creator_image,
             trained_words_json,
@@ -892,6 +940,13 @@ class PersistentModelCache:
             _json_list_or_none(item.get("node_classes")),
             _json_list_or_none(item.get("model_refs")),
             _json_list_or_none(item.get("civitai_refs")),
+            item.get("wildcard_format") or "",
+            _json_list_or_none(item.get("files")),
+            _json_list_or_none(item.get("entries")),
+            _json_list_or_none(item.get("errors")),
+            _json_list_or_none(item.get("unsupported_files")),
+            int(item.get("entry_count") or 0),
+            int(item.get("value_count") or 0),
         )
 
     def _insert_model_sql(self) -> str:

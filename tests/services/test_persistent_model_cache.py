@@ -1,3 +1,4 @@
+import sqlite3
 from pathlib import Path
 from typing import Any, Dict
 
@@ -41,6 +42,7 @@ def test_persistent_cache_roundtrip(tmp_path: Path, monkeypatch) -> None:
                 'id': 1,
                 'modelId': 2,
                 'name': 'verA',
+                'publishedAt': '2024-01-02T03:04:05Z',
                 'trainedWords': ['word1'],
                 'creator': {
                     'username': 'artist42',
@@ -91,6 +93,7 @@ def test_persistent_cache_roundtrip(tmp_path: Path, monkeypatch) -> None:
     first = items[file_a]
     assert first['favorite'] is True
     assert first['civitai']['id'] == 1
+    assert first['civitai']['publishedAt'] == '2024-01-02T03:04:05Z'
     assert first['civitai']['trainedWords'] == ['word1']
     assert first['tags'] == ['alpha', 'beta']
     assert first['metadata_source'] == 'civitai_api'
@@ -113,6 +116,51 @@ def test_persistent_cache_roundtrip(tmp_path: Path, monkeypatch) -> None:
     }
     assert set((sha, path) for sha, path in persisted.hash_rows) == expected_hash_pairs
     assert persisted.excluded_models == excluded
+
+
+def test_persistent_cache_roundtrips_wildcard_index(tmp_path: Path, monkeypatch) -> None:
+    monkeypatch.setenv('LORA_MANAGER_DISABLE_PERSISTENT_CACHE', '0')
+    store = PersistentModelCache(db_path=str(tmp_path / 'cache.sqlite'))
+    file_path = (tmp_path / 'colors.txt').as_posix()
+
+    entries = [
+        {
+            'key': 'colors',
+            'source_path': 'colors.txt',
+            'values_count': 2,
+        }
+    ]
+    store.save_cache(
+        'wildcard',
+        [
+            {
+                'file_path': file_path,
+                'file_name': 'colors',
+                'model_name': 'Colors',
+                'sha256': 'hash-colors',
+                'wildcard_format': 'txt',
+                'files': ['colors.txt'],
+                'entries': entries,
+                'errors': ['duplicate key ignored'],
+                'unsupported_files': ['notes.md'],
+                'entry_count': 1,
+                'value_count': 2,
+            }
+        ],
+        {'hash-colors': [file_path]},
+        [],
+    )
+
+    persisted = store.load_cache('wildcard')
+    assert persisted is not None
+    item = persisted.raw_data[0]
+    assert item['wildcard_format'] == 'txt'
+    assert item['files'] == ['colors.txt']
+    assert item['entries'] == entries
+    assert item['errors'] == ['duplicate key ignored']
+    assert item['unsupported_files'] == ['notes.md']
+    assert item['entry_count'] == 1
+    assert item['value_count'] == 2
 
 
 def test_incremental_updates_only_touch_changed_rows(tmp_path: Path, monkeypatch) -> None:
@@ -552,3 +600,20 @@ def test_roots_with_cached_entries_without_candidates(tmp_path: Path, monkeypatc
 
     assert store.roots_with_cached_entries("lora", []) == set()
     assert store.roots_with_cached_entries("lora", ["", "   "]) == set()
+
+
+def test_persistent_cache_adds_published_at_to_legacy_schema(tmp_path: Path, monkeypatch) -> None:
+    monkeypatch.setenv('LORA_MANAGER_DISABLE_PERSISTENT_CACHE', '0')
+    db_path = tmp_path / 'legacy-cache.sqlite'
+    with sqlite3.connect(db_path) as conn:
+        conn.execute(
+            'CREATE TABLE models ('
+            'model_type TEXT NOT NULL, file_path TEXT NOT NULL, '
+            'PRIMARY KEY (model_type, file_path))'
+        )
+
+    PersistentModelCache(db_path=str(db_path))
+
+    with sqlite3.connect(db_path) as conn:
+        columns = {row[1] for row in conn.execute('PRAGMA table_info(models)')}
+    assert 'civitai_published_at' in columns

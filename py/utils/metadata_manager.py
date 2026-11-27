@@ -205,25 +205,7 @@ class MetadataManager:
             # own directory in alongside mode, which always does).
             os.makedirs(os.path.dirname(metadata_path), exist_ok=True)
 
-            # Convert to dict if needed
-            if isinstance(metadata, BaseModelMetadata):
-                metadata_dict = metadata.to_dict()
-                # Preserve unknown fields if present
-                if hasattr(metadata, '_unknown_fields'):
-                    metadata_dict.update(metadata._unknown_fields)
-            else:
-                metadata_dict = metadata.copy()
-            
-            # Normalize paths
-            if 'file_path' in metadata_dict:
-                metadata_dict['file_path'] = normalize_path(metadata_dict['file_path'])
-            if 'preview_url' in metadata_dict:
-                metadata_dict['preview_url'] = normalize_path(metadata_dict['preview_url'])
-
-            # Local file facts are required schema fields; fill them when a
-            # payload rebuilt without them (e.g. self-heal) is being persisted.
-            if metadata_dict.get("file_path"):
-                MetadataManager._fill_local_file_facts(metadata_dict, metadata_dict["file_path"])
+            metadata_dict = MetadataManager._metadata_payload(metadata)
 
             # Write to temporary file first
             with open(temp_path, 'w', encoding='utf-8') as f:
@@ -244,7 +226,120 @@ class MetadataManager:
             return False
     
     @staticmethod
-    async def create_default_metadata(file_path: str, model_class: Type[BaseModelMetadata] = LoraMetadata) -> Optional[BaseModelMetadata]:
+    def _metadata_payload(metadata: Union[BaseModelMetadata, Dict[str, Any]]) -> Dict[str, Any]:
+        """Build the dict that gets written to disk for *metadata*.
+
+        Kept in one place so an exclusive create and a normal save cannot
+        disagree about path normalization or the required local file facts.
+        """
+
+        if isinstance(metadata, BaseModelMetadata):
+            metadata_dict = metadata.to_dict()
+            # Preserve unknown fields if present
+            if hasattr(metadata, '_unknown_fields'):
+                metadata_dict.update(metadata._unknown_fields)
+        else:
+            metadata_dict = metadata.copy()
+
+        # Normalize paths
+        if 'file_path' in metadata_dict:
+            metadata_dict['file_path'] = normalize_path(metadata_dict['file_path'])
+        if 'preview_url' in metadata_dict:
+            metadata_dict['preview_url'] = normalize_path(metadata_dict['preview_url'])
+
+        # Local file facts are required schema fields; fill them when a
+        # payload rebuilt without them (e.g. self-heal) is being persisted.
+        if metadata_dict.get("file_path"):
+            MetadataManager._fill_local_file_facts(metadata_dict, metadata_dict["file_path"])
+
+        return metadata_dict
+
+    @staticmethod
+    async def save_metadata_exclusive(
+        path: str, metadata: Union[BaseModelMetadata, Dict[str, Any]]
+    ) -> bool:
+        """Create a sidecar, refusing to replace one that already exists.
+
+        Creation paths decide "no sidecar exists" from a load that happened
+        earlier; by the time they write, another writer (a background scan, the
+        sidecar migration, a metadata fetch) may have put the real sidecar in
+        place. A plain :meth:`save_metadata` would then replace it with the
+        freshly generated stub, losing favourites, notes, tags and CivitAI
+        data. This helper links the temp file into place instead of renaming
+        it, so the existence check and the write are a single atomic step.
+
+        Returns ``True`` when the sidecar was created, ``False`` when one was
+        already there (or the write failed).
+        """
+
+        metadata_path = resolve_metadata_path(path)
+        directory = os.path.dirname(metadata_path) or "."
+        temp_path = f"{metadata_path}.{os.getpid()}.{os.urandom(4).hex()}.tmp"
+
+        try:
+            os.makedirs(directory, exist_ok=True)
+            metadata_dict = MetadataManager._metadata_payload(metadata)
+
+            with open(temp_path, 'x', encoding='utf-8') as f:
+                json.dump(metadata_dict, f, indent=2, ensure_ascii=False)
+
+            try:
+                os.link(temp_path, metadata_path)
+            except FileExistsError:
+                logger.warning(
+                    "Sidecar already exists, keeping it instead of overwriting: %s",
+                    metadata_path,
+                )
+                return False
+            except (AttributeError, OSError) as exc:
+                # Hard links are unavailable on some filesystems (FAT/exFAT
+                # shares, some Windows setups). Exclusive target creation keeps
+                # the no-overwrite guarantee without a check-then-replace race.
+                logger.debug(
+                    "Hard link unavailable for %s (%s); using exclusive create",
+                    metadata_path,
+                    exc,
+                )
+                try:
+                    fallback_file = open(metadata_path, 'x', encoding='utf-8')
+                except FileExistsError:
+                    logger.warning(
+                        "Sidecar already exists, keeping it instead of overwriting: %s",
+                        metadata_path,
+                    )
+                    return False
+                try:
+                    with fallback_file:
+                        json.dump(metadata_dict, fallback_file, indent=2, ensure_ascii=False)
+                except Exception:
+                    # This path created the target, so a partial fallback write
+                    # must not be mistaken for an existing valid sidecar later.
+                    try:
+                        os.remove(metadata_path)
+                    except OSError:
+                        pass
+                    raise
+                return True
+
+            return True
+
+        except Exception as e:
+            logger.error(f"Error creating metadata at {metadata_path}: {str(e)}")
+            return False
+
+        finally:
+            try:
+                os.remove(temp_path)
+            except OSError:
+                pass
+
+    @staticmethod
+    async def create_default_metadata(
+        file_path: str,
+        model_class: Type[BaseModelMetadata] = LoraMetadata,
+        *,
+        precomputed_sha256: Optional[str] = None,
+    ) -> Optional[BaseModelMetadata]:
         """
         Create basic metadata structure for a model file.
         This replaces the old get_file_info function with a more appropriately named method.
@@ -252,6 +347,7 @@ class MetadataManager:
         Args:
             file_path: Path to the model file
             model_class: Class to instantiate
+            precomputed_sha256: Hash already calculated by the caller
             
         Returns:
             BaseModelMetadata instance or None if file doesn't exist or lies
@@ -279,10 +375,13 @@ class MetadataManager:
             # Find preview image
             preview_url = find_preview_file(base_name, get_preview_dir(file_path))
             
-            # Calculate file hash
+            # Calculate file hash unless move reconciliation already did it.
             start_hash_time = time.perf_counter()
-            logger.debug(f"Calculating SHA256 hash for {real_path}...")
-            sha256 = await calculate_sha256(real_path)
+            if precomputed_sha256:
+                sha256 = precomputed_sha256.lower()
+            else:
+                logger.debug(f"Calculating SHA256 hash for {real_path}...")
+                sha256 = await calculate_sha256(real_path)
             if not sha256:
                 # An empty file has no model identity: writing a sidecar for it
                 # would persist the empty-string SHA256 placeholder and pull the
@@ -293,7 +392,10 @@ class MetadataManager:
                 )
                 return None
             hash_duration = time.perf_counter() - start_hash_time
-            logger.info(f"SHA256 hash calculated for {real_path} in {hash_duration:.3f}s")
+            if precomputed_sha256:
+                logger.debug(f"Reusing SHA256 hash calculated during reconcile for {real_path}")
+            else:
+                logger.info(f"SHA256 hash calculated for {real_path} in {hash_duration:.3f}s")
             
             # AutoV3 reads only the safetensors header, so it is cheap even for
             # large files. At creation time we always know the checked state:
@@ -354,15 +456,31 @@ class MetadataManager:
             # Record the AutoV3 state explicitly ("" = checked, no value).
             metadata.autov3 = autov3 or ""
             metadata.quantization = quantization or ""
+            metadata.quantization_source = "content" if quantization else None
 
             # Try to extract model-specific metadata
             # await MetadataManager._enrich_metadata(metadata, real_path)
             
-            # Save the created metadata
+            # Save the created metadata. Another writer may have materialised
+            # the real sidecar since this path decided none existed, so the
+            # create is exclusive: an existing file always wins.
             logger.info(f"Creating new .metadata.json for {file_path} (Reason: No existing metadata found)")
-            await MetadataManager.save_metadata(file_path, metadata)
-            
-            return metadata
+            if await MetadataManager.save_metadata_exclusive(file_path, metadata):
+                return metadata
+
+            existing, _ = await MetadataManager.load_metadata(file_path, model_class)
+            if existing is not None:
+                logger.warning(
+                    "Kept the sidecar that appeared for %s while default metadata was being created",
+                    file_path,
+                )
+                return existing
+
+            logger.error(
+                "A sidecar for %s exists but cannot be read; leaving it untouched",
+                file_path,
+            )
+            return None
             
         except Exception as e:
             logger.error(f"Error creating default metadata for {file_path}: {e}")
