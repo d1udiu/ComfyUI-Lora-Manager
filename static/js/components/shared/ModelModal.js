@@ -23,7 +23,10 @@ import { parsePresets, renderPresetTags } from './PresetTags.js';
 import { initVersionsTab } from './ModelVersionsTab.js';
 import { loadRecipesForModel } from './RecipeTab.js';
 import { translate } from '../../utils/i18nHelpers.js';
+import { sanitizeDescriptionHtml } from '../../utils/descriptionHtml.js';
 import { syncWildcardCardState } from '../../utils/wildcardCardState.js';
+import { renderSamplingPresetSection, setupSamplingPresetSection } from './SamplingPresetSection.js';
+import { createSelectDropdown } from './SelectDropdown.js';
 import { showDeleteModal } from '../../utils/modalUtils.js';
 import { sendWorkflowToComfy } from '../../utils/workflowActions.js';
 import { state } from '../../state/index.js';
@@ -494,8 +497,12 @@ export async function showModelModal(model, modelType, options = {}) {
     detachModalHandlers(modalId);
     const priorModal = document.getElementById(modalId);
     priorModal?._creatorPicker?.destroy?.();
+    priorModal?._samplingPresetSection?.destroy?.();
+    priorModal?._usageTipsPresetDropdown?.destroy?.();
     if (priorModal) {
         priorModal._creatorPicker = null;
+        priorModal._samplingPresetSection = null;
+        priorModal._usageTipsPresetDropdown = null;
     }
 
     // Fetch complete civitai metadata. The backend falls back to the cached
@@ -792,6 +799,8 @@ export async function showModelModal(model, modelType, options = {}) {
         typeSpecificContent = renderLoraSpecificContent(modelWithFullData, escapedWords);
     } else if (modelType === 'embeddings') {
         typeSpecificContent = renderEmbeddingSpecificContent(modelWithFullData, escapedWords);
+    } else if (modelType === 'checkpoints') {
+        typeSpecificContent = renderSamplingPresetSection(modelWithFullData);
     } else if (modelType === 'wildcards') {
         typeSpecificContent = renderWildcardSection(modelWithFullData, {
             expanded: options.openWildcardsSection === true,
@@ -938,7 +947,7 @@ export async function showModelModal(model, modelType, options = {}) {
                         <div class="info-item">
                             <label>${translate('modals.model.metadata.version', {}, 'Version')}</label>
                             <div class="version-name-wrapper">
-                                <span class="version-name-content">${modelWithFullData.civitai?.name || 'N/A'}</span>
+                                <span class="version-name-content">${escapeHtml(modelWithFullData.civitai?.name || 'N/A')}</span>
                                 <button class="edit-version-name-btn" title="${translate('modals.model.actions.editVersionName', {}, 'Edit version name')}">
                                     <i class="fas fa-pencil-alt"></i>
                                 </button>
@@ -947,7 +956,7 @@ export async function showModelModal(model, modelType, options = {}) {
                         <div class="info-item">
                             <label>${translate('modals.model.metadata.fileName', {}, 'File Name')}</label>
                             <div class="file-name-wrapper">
-                                <span id="file-name" class="file-name-content">${modelWithFullData.file_name || 'N/A'}</span>
+                                <span id="file-name" class="file-name-content">${escapeHtml(modelWithFullData.file_name || 'N/A')}</span>
                                 <button class="edit-file-name-btn" title="${translate('modals.model.actions.editFileName', {}, 'Edit file name')}">
                                     <i class="fas fa-pencil-alt"></i>
                                 </button>
@@ -970,7 +979,7 @@ export async function showModelModal(model, modelType, options = {}) {
                             <div class="base-wrapper">
                                 <label>${translate('modals.model.metadata.baseModel', {}, 'Base Model')}</label>
                                 <div class="base-model-display">
-                                    <span class="base-model-content">${modelWithFullData.base_model || translate('modals.model.metadata.unknown', {}, 'Unknown')}</span>
+                                    <span class="base-model-content">${escapeHtml(modelWithFullData.base_model || translate('modals.model.metadata.unknown', {}, 'Unknown'))}</span>
                                     <button class="edit-base-model-btn" title="${translate('modals.model.actions.editBaseModel', {}, 'Edit base model')}">
                                         <i class="fas fa-pencil-alt"></i>
                                     </button>
@@ -991,17 +1000,17 @@ export async function showModelModal(model, modelType, options = {}) {
                                 </button>
                             </div>
                             <div class="editable-field">
-                                <div class="notes-content" contenteditable="true" spellcheck="false">${modelWithFullData.notes || translate('modals.model.metadata.addNotesPlaceholder', {}, 'Add your notes here...')}</div>
+                                <div class="notes-content" contenteditable="true" spellcheck="false">${escapeHtml(modelWithFullData.notes || translate('modals.model.metadata.addNotesPlaceholder', {}, 'Add your notes here...'))}</div>
                             </div>
                         </div>
                         <div class="info-item full-width">
                             <label>${translate('modals.model.metadata.aboutThisVersion', {}, 'About this version')}</label>
-                            <div class="description-text">${modelWithFullData.civitai?.description || 'N/A'}</div>
+                            <div class="description-text">${sanitizeDescriptionHtml(modelWithFullData.civitai?.description || 'N/A')}</div>
                         </div>
                     </div>
                 </div>
 
-                <div class="showcase-section" data-model-hash="${modelWithFullData.sha256 || ''}" data-model-name="${escapeAttribute(modelWithFullData.file_name || modelWithFullData.model_name || '')}" data-model-type="${modelType}" data-filepath="${escapedFilePathAttr}">
+                <div class="showcase-section" data-model-hash="${escapeAttribute(modelWithFullData.sha256 || '')}" data-model-name="${escapeAttribute(modelWithFullData.file_name || modelWithFullData.model_name || '')}" data-model-type="${modelType}" data-filepath="${escapedFilePathAttr}">
                     <div class="showcase-tabs">
                         ${tabsContent}
                     </div>
@@ -1101,11 +1110,16 @@ export async function showModelModal(model, modelType, options = {}) {
             modalElement.removeEventListener('click', modalElement._clickHandler);
             delete modalElement._clickHandler;
         }
-        // The creator picker portals its panel to <body>; destroy it explicitly
-        // so closing the modal cannot leave the panel floating on the page.
+        // The creator picker, sampling preset dropdown and usage tips dropdown
+        // portal their panels to <body>; destroy them explicitly so closing the
+        // modal cannot leave a panel floating on the page.
         modalElement?._creatorPicker?.destroy?.();
+        modalElement?._samplingPresetSection?.destroy?.();
+        modalElement?._usageTipsPresetDropdown?.destroy?.();
         if (modalElement) {
             modalElement._creatorPicker = null;
+            modalElement._samplingPresetSection = null;
+            modalElement._usageTipsPresetDropdown = null;
         }
         cleanupNavigationShortcuts();
     };
@@ -1151,6 +1165,13 @@ export async function showModelModal(model, modelType, options = {}) {
         onUpdateStatusChange: handleUpdateStatusChange,
     });
     setupEditableFields(modelWithFullData.file_path, modelType);
+    if (modelType === 'checkpoints') {
+        const samplingPresetSection = setupSamplingPresetSection(modelWithFullData);
+        const modalElement = document.getElementById(modalId);
+        if (modalElement) {
+            modalElement._samplingPresetSection = samplingPresetSection;
+        }
+    }
     setupTabSwitching({
         onTabChange: async (tab) => {
             if (tab === 'versions') {
@@ -1463,6 +1484,17 @@ function setupLoraSpecificFields(filePath) {
 
     if (!presetSelector || !presetValue || !addPresetBtn || !presetTags) return;
 
+    // Use the shared custom dropdown so this select matches the sampling
+    // preset pickers instead of opening the OS-native menu.
+    const modalElement = document.getElementById('modelModal');
+    modalElement?._usageTipsPresetDropdown?.destroy?.();
+    const presetDropdown = createSelectDropdown(presetSelector, {
+        ariaLabel: translate('modals.model.metadata.usageTips', {}, 'Usage Tips'),
+    });
+    if (modalElement) {
+        modalElement._usageTipsPresetDropdown = presetDropdown;
+    }
+
     // Add button stays disabled until both a parameter and a value are provided
     const updateAddPresetButtonState = () => {
         addPresetBtn.disabled = !(presetSelector.value && presetValue.value.trim());
@@ -1555,7 +1587,11 @@ function setupLoraSpecificFields(filePath) {
             isUpdate ? 'Preset parameter updated' : 'Preset parameter added'
         );
 
-        presetSelector.value = '';
+        if (presetDropdown) {
+            presetDropdown.setValue('');
+        } else {
+            presetSelector.value = '';
+        }
         presetValue.value = '';
         presetValue.style.display = 'none';
         addPresetBtn.disabled = true;

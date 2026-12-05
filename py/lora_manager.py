@@ -36,7 +36,8 @@ from .services.websocket_manager import ws_manager
 from .services.example_images_cleanup_service import ExampleImagesCleanupService
 from .middleware.csp_middleware import relax_csp_for_remote_media
 from .middleware.error_middleware import api_json_error
-from .utils.gc_utils import freeze_long_lived_objects
+from .middleware.request_security import create_plugin_request_security_middleware
+from .utils.gc_utils import freeze_long_lived_objects, schedule_refreeze
 
 logger = logging.getLogger(__name__)
 
@@ -72,6 +73,14 @@ class _SettingsProxy:
 settings = _SettingsProxy()
 
 
+def _get_comfy_bind_hosts() -> str:
+    try:
+        from comfy.cli_args import args
+    except ImportError:
+        return getattr(PromptServer.instance, "address", "127.0.0.1")
+    return getattr(args, "listen", "127.0.0.1")
+
+
 class LoraManager:
     """Main entry point for LoRA Manager plugin"""
 
@@ -84,6 +93,10 @@ class LoraManager:
         # middleware so it catches errors from all other middlewares.
         if api_json_error not in app.middlewares:
             app.middlewares.insert(0, api_json_error)
+
+        app.middlewares.insert(
+            1, create_plugin_request_security_middleware(_get_comfy_bind_hosts)
+        )
 
         if relax_csp_for_remote_media not in app.middlewares:
             # Ensure CSP relaxer executes after ComfyUI's block_external_middleware so it can
@@ -242,14 +255,14 @@ class LoraManager:
             # Startup sweep: purge pending-delete batches that expired during a
             # previous run. Non-blocking (fire-and-forget); purge_expired only
             # removes already-expired batches, so a staged undo that survived a
-            # restart stays restorable. scan_roots=True runs the reconciliation
-            # pass first so leftover batches (the in-process registry is empty
-            # after a restart) are re-discovered on disk. Covers both plugin
-            # and standalone modes (StandaloneLoraManager reuses this
-            # classmethod).
+            # restart stays restorable. The persistent index normally avoids a
+            # model-tree walk; startup falls back to full reconciliation only
+            # once after upgrading, or when that index is missing/corrupt.
+            # Covers both plugin and standalone modes (StandaloneLoraManager
+            # reuses this classmethod).
             pending_delete_service = await get_pending_delete_service()
             asyncio.create_task(
-                pending_delete_service.purge_expired(scan_roots=True),
+                pending_delete_service.purge_expired(startup=True),
                 name="pending_delete_startup_sweep",
             )
 
@@ -333,10 +346,11 @@ class LoraManager:
             # Wait for all scanner initialization tasks to complete
             await asyncio.gather(*init_tasks, return_exceptions=True)
 
-            # The caches are hydrated now: move their long-lived objects out of
-            # GC tracking so ComfyUI's post-prompt gc.collect() no longer walks
-            # them on every prompt (issue #1147).
-            freeze_long_lived_objects("cache initialization")
+            # Standalone mode can freeze its hydrated caches to reduce GC scan
+            # time. This is a no-op in ComfyUI plugin mode, where a global
+            # freeze could also pin host model execution graphs (issue #1242).
+            if not freeze_long_lived_objects("cache initialization"):
+                schedule_refreeze("cache initialization")
 
             logger.debug("LoRA Manager: Scanner initialization completed")
 

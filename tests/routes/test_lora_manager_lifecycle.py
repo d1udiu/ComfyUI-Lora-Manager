@@ -172,10 +172,11 @@ async def test_lora_manager_lifecycle(monkeypatch: pytest.MonkeyPatch, tmp_path:
 
     freeze_calls: list[tuple[str, bool]] = []
 
-    def record_freeze(reason: str) -> None:
+    def record_freeze(reason: str) -> bool:
         freeze_calls.append(
             (reason, all(scanner.initialized for scanner in scanners.values()))
         )
+        return True
 
     monkeypatch.setattr(lora_manager, "freeze_long_lived_objects", record_freeze)
 
@@ -198,6 +199,10 @@ async def test_lora_manager_lifecycle(monkeypatch: pytest.MonkeyPatch, tmp_path:
         assert app._handler_args["max_field_size"] == lora_manager.HEADER_SIZE_LIMIT
         assert app._handler_args["max_line_size"] == lora_manager.HEADER_SIZE_LIMIT
         assert app._handler_args["foo"] == "bar"
+        assert any(
+            getattr(middleware, "__name__", "") == "request_security"
+            for middleware in app.middlewares
+        )
         assert register_calls == [True]
         assert model_factory_calls == [app]
         assert stats_setup == [app]
@@ -298,8 +303,8 @@ async def test_initialize_services_defers_scanners_during_first_run(
     purge_calls: list[bool] = []
 
     class _FakePendingDeleteService:
-        async def purge_expired(self, *, scan_roots: bool = False) -> None:
-            purge_calls.append(scan_roots)
+        async def purge_expired(self, *, startup: bool = False) -> None:
+            purge_calls.append(startup)
 
     async def _fake_pending_delete_service():
         return _FakePendingDeleteService()
@@ -339,3 +344,31 @@ async def test_initialize_services_defers_scanners_during_first_run(
     # The gate is still awaiting user confirmation afterwards.
     assert get_settings_manager().get("initial_scan_completed") is False
     assert get_first_run_manager().is_awaiting_first_scan() is True
+
+
+async def test_post_initialization_defers_freeze_while_models_are_loaded(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """A prompt already running during hydration must not be frozen.
+
+    Freezing its model graph would pin the weights and CUDA buffers for the
+    rest of the process (issue #1242), so the freeze is retried once the
+    queue drains instead.
+    """
+    scheduled: list[str] = []
+
+    async def scanner_init() -> None:
+        return None
+
+    monkeypatch.setattr(
+        lora_manager, "freeze_long_lived_objects", lambda reason: False
+    )
+    monkeypatch.setattr(
+        lora_manager, "schedule_refreeze", lambda reason: scheduled.append(reason)
+    )
+
+    await lora_manager.LoraManager._run_post_initialization_tasks(
+        [asyncio.create_task(scanner_init())]
+    )
+
+    assert scheduled == ["cache initialization"]

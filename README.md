@@ -41,6 +41,7 @@ Organize and download assets, send models and recipes directly to workflows, and
 - Send models and recipes to compatible ComfyUI nodes without manual copy-paste.
 - Use LoRA Loader, LoRA Text Loader, Lora Stacker, Prompt, Text, Pool, Randomizer, Cycler, and other specialized nodes.
 - Control LoRA strengths and trigger words, use autocomplete, and choose filename or model-name labels on nodes.
+- Schedule each LoRA's model strength over the run with a curve editor in its LoRA info card, in LoRA Loader and Lora Stacker. Curves live in the workflow row only: they are not written into `<lora:...>` text, recipes, or image metadata.
 - Save generation metadata, override metadata per save stage, and restore prompts and settings from images.
 - Expand prompts with wildcard files and generate dynamic output filenames.
 
@@ -93,7 +94,7 @@ pip install -r requirements.txt
 python standalone.py
 ```
 
-Use `python standalone.py --host 127.0.0.1 --port 9000` to change the listening address or port.
+Standalone listens on `127.0.0.1` by default. Use `python standalone.py --host 0.0.0.0 --port 9000` only when you intentionally want to expose the unauthenticated UI and API to other machines; use `--port` to change only the port.
 
 See [Getting Started](https://github.com/willmiao/ComfyUI-Lora-Manager/wiki/Getting-Started) for model paths, portable settings, and first-run configuration.
 
