@@ -17,7 +17,7 @@ import {
 } from "./loras_widget_utils.js";
 import { findLoraIndex } from "./lora_selection.js";
 import { initDrag, createContextMenu, initHeaderDrag, initReorderDrag, handleKeyboardNavigation } from "./loras_widget_events.js";
-import { forwardMiddleMouseToCanvas, forwardWheelToCanvas, enableListWheelScroll, updateDownstreamLoaders } from "./utils.js";
+import { forwardMiddleMouseToCanvas, forwardWheelToCanvas, enableListWheelScroll, updateDownstreamLoaders, updateConnectedTriggerWords, getConnectedInputLoraChainNodes, collectActiveLorasFromChain } from "./utils.js";
 import { applySelectionHighlight } from "./trigger_word_highlight.js";
 import { updateConnectedLoraInfoNodes } from "./lora_info.js";
 import { PreviewTooltip } from "./preview_tooltip.js";
@@ -28,6 +28,9 @@ import { openLorasWidgetMenu, closeLorasWidgetMenu } from "./loras_widget_menu.j
 import { openLoraInfoCard, closeLoraInfoCardFor } from "./lora_info_card.js";
 import { hasActiveLbw } from "./lora_block_weight.js";
 import { rowFollowsCurve } from "./lora_curve_row.js";
+import { registerPromotedHost } from "./subgraph_host_promotion.js";
+import { applyLoraValuesToText, debounce } from "./lora_syntax_utils.js";
+import { t } from "./i18n.js";
 
 // CSS-escape a LoRA name for use in a [data-lora-name="..."] selector. Module
 // scope so both the row rendering and the transient row feedback can use it.
@@ -75,7 +78,47 @@ const measureRowScroll = (container, row) => {
   return 0;
 };
 
-export function addLorasWidget(node, name, opts, callback) {
+/**
+ * Normalize a stored LoRA list: drop duplicates (the last occurrence of a name
+ * wins), then fill in the per-row fields the editor renders. Shared by the
+ * widget's `setValue` and by a promoted host's initial read so both sides agree
+ * on what the stored value means.
+ */
+const normalizeLoraValue = (value) => {
+  const entries = Array.isArray(value) ? value : [];
+  const uniqueEntries = entries.reduce((acc, lora) => {
+    const filtered = acc.filter((existing) => existing.name !== lora.name);
+    return [...filtered, lora];
+  }, []);
+
+  return uniqueEntries.map((lora) => {
+    const clipStrength =
+      lora.clipStrength !== undefined && lora.clipStrength !== null
+        ? lora.clipStrength
+        : lora.strength;
+    return {
+      ...lora,
+      clipStrength,
+      expanded: lora.hasOwnProperty("expanded")
+        ? lora.expanded
+        : Number(clipStrength) !== Number(lora.strength),
+      // Initialize locked to false when absent.
+      locked: lora.hasOwnProperty("locked") ? lora.locked : false,
+    };
+  });
+};
+
+/**
+ * @param {object} node
+ * @param {string} name
+ * @param {object} opts
+ * @param {Function|null} callback
+ * @param {null|{read: () => unknown, write: (next: unknown) => void}} [hostBridge]
+ *   Set when this widget is built for a promoted subgraph input: values are
+ *   then read from and written to the frontend's promoted value instead of
+ *   this node's own widget state.
+ */
+export function addLorasWidget(node, name, opts, callback, hostBridge = null) {
   ensureLmStyles();
 
   // Create container for loras — search for an empty container already
@@ -85,12 +128,16 @@ export function addLorasWidget(node, name, opts, callback) {
   // instead of creating an orphaned replacement.
   let container = null;
   let reuseExisting = false;
-  const existingContainers = document.querySelectorAll('.lm-loras-container');
-  for (const el of existingContainers) {
-    if (el.children.length === 0) {
-      container = el;
-      reuseExisting = true;
-      break;
+  // A promoted host builds a second, independent editor on a subgraph node, so
+  // it must never adopt a container left over from another mount.
+  if (!hostBridge) {
+    const existingContainers = document.querySelectorAll('.lm-loras-container');
+    for (const el of existingContainers) {
+      if (el.children.length === 0) {
+        container = el;
+        reuseExisting = true;
+        break;
+      }
     }
   }
 
@@ -124,8 +171,11 @@ export function addLorasWidget(node, name, opts, callback) {
   // Check if this is a randomizer node (lock button instead of drag handle)
   const isRandomizerNode = opts?.isRandomizerNode === true;
 
-  // Initialize default value
-  const defaultValue = opts?.defaultVal || [];
+  // Initialize default value. A promoted host reads the value the frontend
+  // stores for the subgraph input, not the node definition's default.
+  const defaultValue = hostBridge
+    ? normalizeLoraValue(hostBridge.read?.())
+    : opts?.defaultVal || [];
   const onSelectionChange = typeof opts?.onSelectionChange === "function"
     ? opts.onSelectionChange
     : null;
@@ -445,16 +495,18 @@ export function addLorasWidget(node, name, opts, callback) {
     }, {
       mixed: partiallyActive,
       disabled: !hasLoras,
-      label: allActive ? "Disable all LoRAs" : "Enable all LoRAs",
+      label: allActive ? t("widget.disableAllLoras", "Disable all LoRAs") : t("widget.enableAllLoras", "Enable all LoRAs"),
       focusable: true,
     });
     toggleAll.title = hasLoras
-      ? `${activeCount} of ${lorasData.length} LoRAs enabled · Click to ${allActive ? "disable" : "enable"} all`
-      : "No LoRAs to toggle";
+      ? (allActive
+        ? t("widget.toggleAllDisableTitle", "{active} of {total} LoRAs enabled · Click to disable all", { active: activeCount, total: lorasData.length })
+        : t("widget.toggleAllEnableTitle", "{active} of {total} LoRAs enabled · Click to enable all", { active: activeCount, total: lorasData.length }))
+      : t("widget.noLorasToToggle", "No LoRAs to toggle");
 
     // Add label to toggle all
     const toggleLabel = document.createElement("div");
-    toggleLabel.textContent = hasLoras ? `${activeCount}/${lorasData.length} on` : "0 LoRAs";
+    toggleLabel.textContent = hasLoras ? t("widget.activeCountOn", "{active}/{total} on", { active: activeCount, total: lorasData.length }) : t("widget.zeroLoras", "0 LoRAs");
     toggleLabel.className = "lm-toggle-label";
 
     const toggleContainer = document.createElement("div");
@@ -524,7 +576,7 @@ export function addLorasWidget(node, name, opts, callback) {
     if (!hasLoras) {
       // Show message when no loras are added
       const emptyMessage = document.createElement("div");
-      emptyMessage.textContent = "No LoRAs added";
+      emptyMessage.textContent = t("widget.noLorasAdded", "No LoRAs added");
       emptyMessage.className = "lm-lora-empty-state";
       container.appendChild(emptyMessage);
       updateNodeErrorFlag(false);
@@ -679,7 +731,7 @@ export function addLorasWidget(node, name, opts, callback) {
         nameEl.dataset.loraFileName = name;
       }
       if (missing) {
-        nameEl.title = "LoRA not found in local library";
+        nameEl.title = t("widget.loraNotFound", "LoRA not found in local library");
       }
 
       // Opt-in shortcut for removing a row; the row context menu and the
@@ -687,7 +739,7 @@ export function addLorasWidget(node, name, opts, callback) {
       let removeButton = null;
       if (rowControls.removeButton) {
         removeButton = createRemoveLoraButton(() => removeLoraRow(name), {
-          label: `Remove ${displayName} from this node`,
+          label: t("widget.removeLoraFromNode", "Remove {name} from this node", { name: displayName }),
         });
       }
 
@@ -778,8 +830,8 @@ export function addLorasWidget(node, name, opts, callback) {
         leftArrow = createArrowButton("left", () => {
           stepStrengthField(name, "strength", -getStrengthStepPreference());
         }, {
-          title: "Decrease model strength",
-          ariaLabel: `Decrease model strength: ${displayName}`,
+          title: t("widget.decreaseModelStrength", "Decrease model strength"),
+          ariaLabel: t("widget.decreaseModelStrengthNamed", "Decrease model strength: {name}", { name: displayName }),
         });
       }
 
@@ -787,7 +839,7 @@ export function addLorasWidget(node, name, opts, callback) {
       const strengthEl = document.createElement("input");
       strengthEl.classList.add("lm-lora-strength-input", "lm-lora-model-strength-input");
       strengthEl.type = "text";
-      strengthEl.setAttribute("aria-label", `Model strength: ${displayName}`);
+      strengthEl.setAttribute("aria-label", t("widget.modelStrength", "Model strength: {name}", { name: displayName }));
       strengthEl.value = typeof strength === 'number' ? strength.toFixed(2) : Number(strength).toFixed(2);
       applyStrengthRangeCue(strengthEl, strength, getLoraStrengthRange(name));
       attachStrengthKeyStepping(strengthEl, name, "strength");
@@ -849,8 +901,8 @@ export function addLorasWidget(node, name, opts, callback) {
         rightArrow = createArrowButton("right", () => {
           stepStrengthField(name, "strength", getStrengthStepPreference());
         }, {
-          title: "Increase model strength",
-          ariaLabel: `Increase model strength: ${displayName}`,
+          title: t("widget.increaseModelStrength", "Increase model strength"),
+          ariaLabel: t("widget.increaseModelStrengthNamed", "Increase model strength: {name}", { name: displayName }),
         });
       }
 
@@ -867,7 +919,10 @@ export function addLorasWidget(node, name, opts, callback) {
       leftSection.className = "lm-lora-entry-left";
 
       const followsCurve = rowFollowsCurve(loraData.curve);
-      const supportsCurve = ["Lora Loader (LoraManager)", "Lora Stacker (LoraManager)"].includes(node?.comfyClass);
+      // Capability lives on the node class that owns the editor. A promoted
+      // copy sits on a subgraph node, so look at the node it came from.
+      const capabilityClass = (widget.__lmSourceNode ?? node)?.comfyClass;
+      const supportsCurve = ["Lora Loader (LoraManager)", "Lora Stacker (LoraManager)"].includes(capabilityClass);
       const curveActive = supportsCurve && followsCurve;
       loraEl.classList.toggle("lm-lora-entry--curve", curveActive);
       const openCurve = (event) => {
@@ -890,11 +945,13 @@ export function addLorasWidget(node, name, opts, callback) {
       // face, and the rest of the row's marks are SVG.
       infoButton.innerHTML = `<svg width="9" height="9" viewBox="0 0 10 10" fill="currentColor" aria-hidden="true"><circle cx="5" cy="1.7" r="1.3"/><rect x="3.8" y="4" width="2.4" height="4.7" rx="1.2"/></svg>`;
       const infoCues = [
-        hasActiveLbw(loraData.lbw) ? "block weights enabled" : "",
-        supportsCurve && followsCurve ? "strength curve enabled" : "",
+        hasActiveLbw(loraData.lbw) ? t("widget.infoCueBlockWeights", "block weights enabled") : "",
+        supportsCurve && followsCurve ? t("widget.infoCueStrengthCurve", "strength curve enabled") : "",
       ].filter(Boolean);
-      infoButton.title = `LoRA info${infoCues.length ? ` (${infoCues.join(", ")})` : ""}: ${displayName}`;
-      infoButton.setAttribute("aria-label", `LoRA info: ${displayName}`);
+      infoButton.title = infoCues.length
+        ? t("widget.loraInfoWithCues", "LoRA info ({cues}): {name}", { cues: infoCues.join(", "), name: displayName })
+        : t("widget.loraInfo", "LoRA info: {name}", { name: displayName });
+      infoButton.setAttribute("aria-label", t("widget.loraInfo", "LoRA info: {name}", { name: displayName }));
       infoButton.addEventListener("click", (event) => {
         event.preventDefault();
         event.stopPropagation();
@@ -911,8 +968,8 @@ export function addLorasWidget(node, name, opts, callback) {
         // Sine wave drawn as a path: U+223F is missing from many UI faces and
         // falls back to a different shape (or a box) per platform.
         curveButton.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 12c2.4-7 6.6-7 9 0s6.6 7 9 0"/></svg>`;
-        curveButton.title = curveActive ? "Edit strength curve (enabled)" : "Edit strength curve";
-        curveButton.setAttribute("aria-label", `Edit strength curve: ${displayName}`);
+        curveButton.title = curveActive ? t("widget.editStrengthCurveEnabled", "Edit strength curve (enabled)") : t("widget.editStrengthCurve", "Edit strength curve");
+        curveButton.setAttribute("aria-label", t("widget.editStrengthCurveNamed", "Edit strength curve: {name}", { name: displayName }));
         curveButton.addEventListener("pointerdown", (event) => event.stopPropagation());
         curveButton.addEventListener("click", openCurve);
       }
@@ -939,7 +996,7 @@ export function addLorasWidget(node, name, opts, callback) {
         const modelLabel = document.createElement("span");
         modelLabel.className = "lm-lora-strength-label";
         modelLabel.textContent = "M";
-        modelLabel.title = `Model strength: ${displayName}`;
+        modelLabel.title = t("widget.modelStrength", "Model strength: {name}", { name: displayName });
         modelStrengthRow.appendChild(modelLabel);
       }
       if (curveActive) {
@@ -948,14 +1005,14 @@ export function addLorasWidget(node, name, opts, callback) {
         // to assistive tech, where a hidden one just leaves a gap.
         for (const arrow of [leftArrow, rightArrow].filter(Boolean)) {
           arrow.disabled = true;
-          arrow.title = "Model strength follows the curve";
+          arrow.title = t("widget.modelStrengthFollowsCurve", "Model strength follows the curve");
         }
         strengthEl.hidden = true;
         const curveStatus = document.createElement("span");
         curveStatus.className = "lm-lora-curve-status";
-        curveStatus.textContent = "Curve";
-        curveStatus.title = "Model strength is controlled by the curve. Disable the curve to restore the saved static strength.";
-        curveStatus.setAttribute("aria-label", `Model strength follows a curve: ${displayName}`);
+        curveStatus.textContent = t("widget.curve", "Curve");
+        curveStatus.title = t("widget.curveStrengthHelp", "Model strength is controlled by the curve. Disable the curve to restore the saved static strength.");
+        curveStatus.setAttribute("aria-label", t("widget.curveStrengthAria", "Model strength follows a curve: {name}", { name: displayName }));
         strengthControl.insertBefore(curveStatus, strengthEl);
       }
       modelStrengthRow.appendChild(strengthControl);
@@ -976,7 +1033,7 @@ export function addLorasWidget(node, name, opts, callback) {
         const clipLabel = document.createElement("span");
         clipLabel.className = "lm-lora-strength-label";
         clipLabel.textContent = "C";
-        clipLabel.title = `CLIP strength: ${displayName}`;
+        clipLabel.title = t("widget.clipStrength", "CLIP strength: {name}", { name: displayName });
         clipStrengthRow.appendChild(clipLabel);
 
         // Create clip strength control
@@ -989,8 +1046,8 @@ export function addLorasWidget(node, name, opts, callback) {
           clipLeftArrow = createArrowButton("left", () => {
             stepStrengthField(name, "clipStrength", -getStrengthStepPreference());
           }, {
-            title: "Decrease CLIP strength",
-            ariaLabel: `Decrease CLIP strength: ${displayName}`,
+            title: t("widget.decreaseClipStrength", "Decrease CLIP strength"),
+            ariaLabel: t("widget.decreaseClipStrengthNamed", "Decrease CLIP strength: {name}", { name: displayName }),
           });
         }
 
@@ -998,7 +1055,7 @@ export function addLorasWidget(node, name, opts, callback) {
         const clipStrengthEl = document.createElement("input");
         clipStrengthEl.classList.add("lm-lora-strength-input", "lm-lora-clip-strength-input");
         clipStrengthEl.type = "text";
-        clipStrengthEl.setAttribute("aria-label", `CLIP strength: ${displayName}`);
+        clipStrengthEl.setAttribute("aria-label", t("widget.clipStrength", "CLIP strength: {name}", { name: displayName }));
         clipStrengthEl.value = typeof clipStrength === 'number' ? clipStrength.toFixed(2) : Number(clipStrength).toFixed(2);
         applyStrengthRangeCue(clipStrengthEl, clipStrength, getLoraStrengthRange(name));
         attachStrengthKeyStepping(clipStrengthEl, name, "clipStrength");
@@ -1059,8 +1116,8 @@ export function addLorasWidget(node, name, opts, callback) {
           clipRightArrow = createArrowButton("right", () => {
             stepStrengthField(name, "clipStrength", getStrengthStepPreference());
           }, {
-            title: "Increase CLIP strength",
-            ariaLabel: `Increase CLIP strength: ${displayName}`,
+            title: t("widget.increaseClipStrength", "Increase CLIP strength"),
+            ariaLabel: t("widget.increaseClipStrengthNamed", "Increase CLIP strength: {name}", { name: displayName }),
           });
         }
 
@@ -1166,34 +1223,12 @@ export function addLorasWidget(node, name, opts, callback) {
       });
     },
     setValue: function(v) {
-      // Ensure v is an array; handle falsy, string, or object values safely
-      v = Array.isArray(v) ? v : [];
-      // Remove duplicates by keeping the last occurrence of each lora name
-      const uniqueValue = v.reduce((acc, lora) => {
-        // Remove any existing lora with the same name
-        const filtered = acc.filter(l => l.name !== lora.name);
-        // Add the current lora
-        return [...filtered, lora];
-      }, []);
-      
-      // Apply existing clip strength values and transfer them to the new value
-      const updatedValue = uniqueValue.map(lora => {
-        // For new loras, default clip strength to model strength and expanded to false
-        // unless clipStrength is already different from strength
-        const clipStrength = lora.clipStrength !== undefined && lora.clipStrength !== null
-          ? lora.clipStrength
-          : lora.strength;
-        return {
-          ...lora,
-          clipStrength: clipStrength,
-          expanded: lora.hasOwnProperty('expanded') ?
-                    lora.expanded :
-                    Number(clipStrength) !== Number(lora.strength),
-          locked: lora.hasOwnProperty('locked') ? lora.locked : false  // Initialize locked to false if not present
-        };
-      });
-
+      const updatedValue = normalizeLoraValue(v);
       widgetValue = updatedValue;
+
+      // A promoted host owns no state of its own: every edit goes back to the
+      // value the frontend stored for the subgraph input.
+      hostBridge?.write?.(updatedValue);
 
       // Restore selection state when loading a saved workflow
       if (!selectedLora) {
@@ -1216,6 +1251,13 @@ export function addLorasWidget(node, name, opts, callback) {
     // widget.width, which squashes the canvas overlay (frontend #11574).
     hideInPanel: true
   });
+
+  // Capability gates (curve, block weights) read the node class; a promoted
+  // copy gets the node it was promoted from so its first render already shows
+  // the right controls.
+  if (opts?.sourceNode) {
+    widget.__lmSourceNode = opts.sourceNode;
+  }
 
   widget.value = defaultValue;
   
@@ -1325,6 +1367,13 @@ export function addLorasWidget(node, name, opts, callback) {
     return true;
   };
 
+  // Keep the DOM widget layer informed: the base implementation unregisters
+  // the element from the frontend's DOM widget store, which is what removes a
+  // promoted host's copy after a demotion or re-bind.
+  const baseOnRemove = typeof widget.onRemove === "function"
+    ? widget.onRemove.bind(widget)
+    : null;
+
   widget.onRemove = () => {
     if (flashRowTimer !== null) {
       clearTimeout(flashRowTimer);
@@ -1347,6 +1396,7 @@ export function addLorasWidget(node, name, opts, callback) {
     }
     previewTooltip.cleanup();
     container.removeEventListener('keydown', handleKeyboardNavigation);
+    baseOnRemove?.();
   };
 
   return { minWidth: 400, minHeight: defaultHeight, widget };
@@ -1393,7 +1443,122 @@ app.registerExtension({
           ? () => updateDownstreamLoaders(node)
           : null;
 
-        return addLorasWidget(node, "loras", opts, callback);
+        const result = addLorasWidget(node, "loras", opts, callback);
+
+        // Show the same editor when the LoRA input is promoted to a subgraph
+        // node. The frontend only builds a promoted DOM widget for its stock
+        // textarea, so the editor registers its own host builder here; the
+        // promoted value stays in the frontend's store either way.
+        registerPromotedHost(result.widget.element, (context) => {
+          const hostNode = context.subgraphNode;
+          const sourceNode = context.source?.node ?? null;
+          const hostBridge = {
+            read: () => context.value.get(),
+            write: (next) => context.value.set(next),
+          };
+          // Selecting a row in the promoted list must highlight its trigger
+          // words like the interior editor does; the chain starts at the
+          // interior node, which still owns the links (and the traversal now
+          // follows them across subgraph boundaries).
+          const hostSelectionChange = sourceNode
+            ? (selection) => {
+                if (LORAS_WIDGET_HIGHLIGHT_NODE_CLASSES.has(sourceNode.comfyClass)) {
+                  applySelectionHighlight(sourceNode, selection);
+                }
+                updateConnectedLoraInfoNodes(sourceNode, selection);
+              }
+            : null;
+
+          const hostWidget = addLorasWidget(
+            hostNode,
+            context.inputName,
+            {
+              isRandomizerNode,
+              sourceNode,
+              onSelectionChange: hostSelectionChange,
+            },
+            null,
+            hostBridge
+          ).widget;
+
+          // Mirror the list back into the promoted text widget, the way the
+          // loader's own list callback does on the interior node (whose copy
+          // is link-fed and dead here). The two callbacks share a reentrancy
+          // flag on the host node so the text -> list merge cannot bounce.
+          // Debounced like the loader's own input sync: the list changes on
+          // every pointermove while dragging, and rewriting the textarea per
+          // frame would fight the caret.
+          // The store can change without this widget (saved values are applied
+          // while the graph configures, after the widget was built), so expose
+          // a way to re-read it.
+          hostWidget.__lmSyncFromStore = () => {
+            hostWidget.options?.setValue?.(hostBridge.read());
+          };
+
+          const syncTextFromList = debounce((value) => {
+            const textWidget =
+              hostNode.widgets?.find((w) => w.name === "text") ??
+              sourceNode?.widgets?.find((w) => w.name === "text");
+            if (!textWidget) return;
+
+            const nextText = applyLoraValuesToText(textWidget.value, value);
+            if (nextText === textWidget.value) return;
+
+            hostNode.__lmPromotedWidgetSync = true;
+            try {
+              textWidget.value = nextText;
+            } finally {
+              hostNode.__lmPromotedWidgetSync = false;
+            }
+          });
+
+          // LoRAs the node will actually run with: the promoted list plus the
+          // upstream chain inside the subgraph. The interior loader cannot
+          // compute this any more (its own list is link-fed), so the host
+          // editor sends the refresh for it.
+          const syncTriggerWordsFromList = (value) => {
+            if (!sourceNode) return;
+
+            const activeNames = new Set();
+            const nodeActive =
+              sourceNode.mode === undefined ||
+              sourceNode.mode === 0 ||
+              sourceNode.mode === 3;
+
+            if (nodeActive) {
+              for (const lora of Array.isArray(value) ? value : []) {
+                if (lora?.name && lora.active !== false) activeNames.add(lora.name);
+              }
+              for (const chainNode of getConnectedInputLoraChainNodes(sourceNode)) {
+                for (const name of collectActiveLorasFromChain(chainNode)) {
+                  activeNames.add(name);
+                }
+              }
+            }
+
+            updateConnectedTriggerWords(sourceNode, activeNames);
+          };
+
+          hostWidget.callback = (value) => {
+            syncTextFromList(value);
+            syncTriggerWordsFromList(value);
+          };
+
+          // The interior loader's own list callback no longer runs (its widget
+          // is link-fed), so the trigger words are refreshed once when the host
+          // is live: saved tag values can be older than the library.
+          setTimeout(() => {
+            try {
+              syncTriggerWordsFromList(hostWidget.value);
+            } catch (error) {
+              console.error("[LoraManager] Could not sync trigger words:", error);
+            }
+          }, 0);
+
+          return hostWidget;
+        });
+
+        return result;
       },
     };
   },

@@ -2016,37 +2016,40 @@
 
 .sampling-presets-fields {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns:
+        minmax(64px, 0.7fr)
+        minmax(64px, 0.7fr)
+        minmax(180px, 1.6fr)
+        minmax(140px, 1.2fr);
     gap: 12px;
+    column-gap: 20px;
 }
 
 .sampling-preset-field {
     display: flex;
     min-width: 0;
     flex-direction: column;
-    gap: 4px;
+    gap: 6px;
+}
+
+.sampling-preset-field-head {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 20px;
+}
+
+.sampling-preset-field-head .sampling-presets-icon-btn {
+    width: 18px;
+    height: 18px;
+    font-size: 0.7em;
 }
 
 .sampling-preset-field-label {
     color: var(--text-muted);
-    font-size: 0.75em;
-}
-
-.sampling-preset-value {
-    display: block;
-    box-sizing: border-box;
-    height: 32px;
-    min-height: 32px;
-    margin: 0;
-    padding: 0 10px;
-    overflow: hidden;
-    color: var(--text-color);
-    font-size: 0.85em;
-    font-variant-numeric: tabular-nums;
-    font-weight: 500;
-    line-height: 32px;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 16px;
 }
 
 .sampling-preset-field input {
@@ -2078,7 +2081,7 @@
     box-shadow: 0 0 0 2px color-mix(in oklch, var(--lora-accent) 18%, transparent);
 }
 
-.sampling-preset-field .is-hidden {
+.sampling-presets-section .is-hidden {
     display: none !important;
 }
 

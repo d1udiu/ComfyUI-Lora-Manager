@@ -2,6 +2,8 @@ import { app } from "../../scripts/app.js";
 import { forwardMiddleMouseToCanvas, forwardWheelToCanvas } from "./utils.js";
 import { copyToClipboard } from "./loras_widget_utils.js";
 import { ensureLmStyles } from "./lm_styles_loader.js";
+import { t } from "./i18n.js";
+import { getUiScale } from "./ui_mode.js";
 
 const MIN_HEIGHT = 150;
 const GROUP_EDITOR_ID = "lm-trigger-group-editor";
@@ -149,11 +151,9 @@ function ensureGroupEditorState(widget) {
 }
 
 function getCanvasUiScale() {
-  const rawScale = Number(app?.canvas?.ds?.scale);
-  if (!Number.isFinite(rawScale) || rawScale <= 0) {
-    return 1;
-  }
-  return Math.min(1.35, Math.max(0.85, rawScale));
+  // App mode re-hosts the tags widget into the fixed App panel, where the
+  // canvas zoom no longer applies to its size.
+  return getUiScale();
 }
 
 function roundScaled(value, scale) {
@@ -502,7 +502,7 @@ function renderGroupEditor(widget, tagData, index) {
   if (!tagData.items.length) {
     const emptyHint = document.createElement("div");
     emptyHint.className = "lm-trigger-group-editor__empty";
-    emptyHint.textContent = "No tags in this group";
+    emptyHint.textContent = t("tagsWidget.noTags", "No tags in this group");
     Object.assign(emptyHint.style, {
       fontSize: `${metrics.titleFontSize}px`,
       opacity: "0.7",
@@ -557,18 +557,20 @@ function showTagContextMenu(event, tagData, index, widget, anchorEl) {
 
   const copyOption = document.createElement('div');
   copyOption.className = 'lm-lora-menu-item';
-  copyOption.innerHTML = `<span class="lm-lora-menu-item-icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg></span>Copy`;
+  copyOption.innerHTML = `<span class="lm-lora-menu-item-icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg></span>`;
+  copyOption.appendChild(document.createTextNode(t("tagsWidget.copy", "Copy")));
   copyOption.addEventListener('click', () => {
     menu.remove();
     document.removeEventListener('click', closeMenu);
-    copyToClipboard(tagData.text, 'Copied to clipboard');
+    copyToClipboard(tagData.text, t("tagsWidget.copied", "Copied to clipboard"));
   });
   menu.appendChild(copyOption);
 
   if (isGroupTag(tagData) && Array.isArray(tagData.items) && tagData.items.length > 1) {
     const editOption = document.createElement('div');
     editOption.className = 'lm-lora-menu-item';
-    editOption.innerHTML = `<span class="lm-lora-menu-item-icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg></span>Edit Group`;
+    editOption.innerHTML = `<span class="lm-lora-menu-item-icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg></span>`;
+    editOption.appendChild(document.createTextNode(t("tagsWidget.editGroup", "Edit Group")));
     editOption.addEventListener('click', () => {
       menu.remove();
       document.removeEventListener('click', closeMenu);
@@ -619,7 +621,19 @@ function installTagWheelCaptureHook() {
   );
 }
 
+/**
+ * @param {object} node
+ * @param {string} name
+ * @param {object} opts
+ * @param {Function|null} callback
+ * @param {number} wheelSensitivity
+ * @param {{allowStrengthAdjustment?: boolean, hostBridge?: null|{read: () => unknown, write: (next: unknown) => void}}} options
+ *   `hostBridge` is set when this widget edits a promoted subgraph input: the
+ *   value then lives in the frontend's store for that input instead of this
+ *   node's own widget state.
+ */
 export function addTagsWidget(node, name, opts, callback, wheelSensitivity = 0.02, options = {}) {
+  const hostBridge = options?.hostBridge ?? null;
   const container = document.createElement("div");
   container.className = "lm-widget-root comfy-tags-container";
 
@@ -676,7 +690,11 @@ export function addTagsWidget(node, name, opts, callback, wheelSensitivity = 0.0
     container.classList.add("lm-vue-node");
   }
 
-  const initialTagsData = opts?.defaultVal || [];
+  // A promoted host reads the value the frontend stores for the subgraph input
+  // instead of the node definition's default.
+  const initialTagsData = hostBridge
+    ? hostBridge.read?.() ?? []
+    : opts?.defaultVal || [];
 
   function renderSimpleTag(tagData, index, widget, showStrengthInfo) {
     const { text, active, highlighted, strength } = tagData;
@@ -800,7 +818,7 @@ export function addTagsWidget(node, name, opts, callback, wheelSensitivity = 0.0
         opacity: groupState.hasInactiveChildren ? "0.9" : "0.72",
         flexShrink: "0",
       });
-      editButton.title = "Edit group tags";
+      editButton.title = t("tagsWidget.editGroupTags", "Edit group tags");
 
       const openEditor = (event) => {
         event.preventDefault();
@@ -870,7 +888,7 @@ export function addTagsWidget(node, name, opts, callback, wheelSensitivity = 0.0
       closeGroupEditor(widget);
       const emptyMessage = document.createElement("div");
       emptyMessage.className = "lm-tags-empty";
-      emptyMessage.textContent = "No trigger words detected";
+      emptyMessage.textContent = t("tagsWidget.noTriggerWords", "No trigger words detected");
       container.appendChild(emptyMessage);
       return;
     }
@@ -908,6 +926,9 @@ export function addTagsWidget(node, name, opts, callback, wheelSensitivity = 0.0
     },
     setValue: function(v) {
       widgetValue = Array.isArray(v) ? v : [];
+      // A promoted host owns no state of its own: every edit goes back to the
+      // value the frontend stored for the subgraph input.
+      hostBridge?.write?.(widgetValue);
       renderTags(widgetValue, widget);
     },
     getMinHeight: () => MIN_HEIGHT,

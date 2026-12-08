@@ -4,7 +4,7 @@ This document is the canonical set of conventions for translating LoRA Manager U
 It applies to **human translators and AI agents** alike. Read it before editing anything in
 `locales/`.
 
-Source of truth: `locales/en.json` (10 locales, 2653 leaf keys; all locales share the exact
+Source of truth: `locales/en.json` (10 locales, 2661 leaf keys; all locales share the exact
 same key structure).
 
 Locales: `en`, `zh-CN`, `zh-TW`, `ja`, `ko`, `fr`, `de`, `es`, `ru`, `he` (RTL).
@@ -402,6 +402,26 @@ Locales: `en`, `zh-CN`, `zh-TW`, `ja`, `ko`, `fr`, `de`, `es`, `ru`, `he` (RTL).
 > R7, so `en.json` now uses ASCII `...` (the `SamplingPresetSection.js` / `BaseModelPicker.js`
 > fallbacks moved with them; the nine locales already used `...` for the search placeholder).
 > No `[TODO: Translate]` placeholder remains.
+
+> **Status (2026-12, sampling preset overrides):** the recommended preset became editable per
+> field and the ComfyUI node learned to report substitutions, adding 7 web keys
+> (`saveRecommended` / `savedRecommended` / `saveRecommendedFailed` / `restoreField` /
+> `restoreFieldValue` / `restoreAll` / `editedFields`) and 12 node keys under
+> `loraManager.samplingPreset` (`noCustomPreset` / `noRecommendedPreset` / `overrideFailed` /
+> `overrideSaved` / `restoreButton` / `restoreFailed` / `restored` / `restoring` /
+> `samplerSubstituted` / `schedulerSubstituted` / `updateFailed` / `updated`). All are
+> translated in the same pass: 9 locales for the web UI, 8 for the ComfyUI catalog (no `he`
+> there). `restoreFieldValue` keeps `{value}` as the inferred value and `editedFields` keeps
+> `{count}`; the node's substituted-value strings keep `{value}` (recommended name) and
+> `{replacement}` (installed name), and those two names are never translated. No
+> `[TODO: Translate]` placeholder remains.
+
+> **Status (2026-12, verify-all duplicate hashes):** the duplicates banner gained a
+> **Verify All Hashes** action that runs the existing per-group verification over every
+> unverified group, so 8 keys were added — `duplicates.verifyAll` / `.verifyAllTooltip` /
+> `.verifyingAll` and the five `toast.models.verificationAll*` toasts — and translated in all
+> 9 locales in the same pass (renderings in §2, "Duplicates manager"). No
+> `[TODO: Translate]` placeholder remains.
 
 ---
 
@@ -1355,6 +1375,7 @@ when the selection would empty whole groups. The copy reuses the existing duplic
 |---|---|
 | keep this (per-card button) | zh-CN 保留此项 · zh-TW 保留此項 · ja これを保持 · ko 이 항목 유지 · fr Garder cet élément · de Dieses behalten · es Mantener este elemento · ru Оставить этот элемент · he שמור פריט זה |
 | keep latest versions (banner button) | zh-CN 保留最新版本 · zh-TW 保留最新版本 · ja 最新バージョンを保持 · ko 최신 버전 유지 · fr Garder les dernières versions · de Neueste Versionen behalten · es Mantener versiones más recientes · ru Оставить последние версии · he שמור גרסאות אחרונות |
+| verify all hashes (banner button) | zh-CN 验证所有哈希 · zh-TW 驗證所有雜湊 · ja すべてのハッシュを検証 · ko 모든 해시 검증 · fr Vérifier tous les hash · de Alle Hashes verifizieren · es Verificar todos los hashes · ru Проверить все хеши · he אמת את כל ה-hashes |
 | delete selected duplicates (dialog title) | zh-CN 删除已选重复项 · zh-TW 刪除所選重複項 · ja 選択した重複を削除 · ko 선택한 중복 삭제 · fr Supprimer les doublons sélectionnés · de Ausgewählte Duplikate löschen · es Eliminar los duplicados seleccionados · ru Удалить выбранные дубликаты · he מחק כפילויות נבחרות |
 | exit duplicates (toolbar button) | zh-CN 退出重复项 · zh-TW 離開重複項 · ja 重複を終了 · ko 중복 종료 · fr Quitter les doublons · de Duplikate beenden · es Salir de duplicados · ru Выйти из дубликатов · he צא מכפילויות |
 | item (a selected card) | reuse the undo copy: zh-CN 项目 · zh-TW 項目 · ja 項目 · ko 항목 · fr élément · de Element · es elemento · ru элемент · he פריט |
@@ -1376,6 +1397,14 @@ when the selection would empty whole groups. The copy reuses the existing duplic
   short — it is a toolbar label.
 - `duplicates.noGroups` is the models page's empty state once the last group is resolved; the
   recipes page keeps `recipes.duplicates.noGroups`, which describes the matching basis instead.
+- `duplicates.verifyAll` is the banner label and `verifyAllTooltip` says the SHA256 is
+  recalculated from each file's full contents (SHA256 stays Latin; "hash" follows the §5
+  rendering of each locale). `duplicates.verifyingAll` carries `{done}`/`{total}` and keeps
+  the "N/M groups" progress shape with each locale's progressive verb form. The toasts reuse
+  the duplicate-group noun of `duplicates.found`; `verificationAllMismatch` counts **files**
+  in `{count}` (the `verificationCompleteMismatch` shape) while `verificationAllComplete` /
+  `.verificationAllFailed` / `.verificationAllCancelled` count **groups**, so the two counts
+  never share a key. The cancellation toast says the run stopped early, not that it failed.
 
 ### Precision override feature (weight precision / quantization level)
 
@@ -1429,12 +1458,16 @@ in each locale (zh-CN 步数/采样器/调度器, zh-TW 步數/取樣器/排程�
 
 - The two mode buttons sit in one segmented control, so **Recommended** / **Custom** are the
   adjectives that fit the header, not the "Recommended preset" sentence.
-- The save button is icon-only; `create` / `editCustom` are its tooltips and carry the full noun
-  (zh-CN 创建 / 编辑自定义预设, fr Créer / Modifier le préréglage personnalisé, …).
-  `saveCustom` is byte-identical to `common.actions.save`, while `update` uses each locale's
-  imperative update verb (Mettre à jour, Aktualisieren, Actualizar, Обновить, עדכן) instead of
-  the `modelCard.badges.update` badge noun, because the button overwrites an existing custom
+- The action button is mode-aware: in recommended mode `saveRecommended` /
+  `savedRecommended` / `saveRecommendedFailed` cover editing the recommended preset in place,
+  and `restoreField` / `restoreAll` revert to the inferred value, with `restoreFieldValue`
+  carrying that value in the tooltip (`{value}`). In custom mode `saveCustom` is
+  byte-identical to `common.actions.save`, while `update` uses each locale's imperative
+  update verb (Mettre à jour, Aktualisieren, Actualizar, Обновить, עדכן) instead of the
+  `modelCard.badges.update` badge noun, because the button overwrites an existing custom
   preset.
+- `editedFields` (`{count}`) is a status-line fragment, not a sentence; it is appended after
+  the inference status with ` · ` in every locale.
 - `sendStandalone` is byte-identical to `toast.general.cannotInteractStandalone` in every
   locale (same sentence, same action).
 - `inferred` / `inferredPartial` carry `{count}` = the number of example images that had

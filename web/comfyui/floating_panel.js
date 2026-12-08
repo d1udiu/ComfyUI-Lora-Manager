@@ -1,3 +1,6 @@
+import { t } from "./i18n.js";
+import { isAppMode } from "./ui_mode.js";
+
 const DEFAULT_RECT = { width: 860, height: 560 };
 
 function finite(value, fallback) {
@@ -76,8 +79,8 @@ export function createFloatingPanel({
   const closeButton = document.createElement("button");
   closeButton.type = "button";
   closeButton.className = "lm-floating-panel__close";
-  closeButton.setAttribute("aria-label", "Close");
-  closeButton.title = "Close (Esc)";
+  closeButton.setAttribute("aria-label", t("floatingPanel.close", "Close"));
+  closeButton.title = t("floatingPanel.closeTitle", "Close (Esc)");
   closeButton.textContent = "×";
   header.append(heading, closeButton);
 
@@ -87,9 +90,12 @@ export function createFloatingPanel({
   footer.className = "lm-floating-panel__footer";
   const resizeGrip = document.createElement("div");
   resizeGrip.className = "lm-floating-panel__resize";
-  resizeGrip.title = "Drag to resize";
+  resizeGrip.title = t("floatingPanel.dragToResize", "Drag to resize");
   element.append(header, body, footer, resizeGrip);
-  const canvasLayer = document.getElementById("graph-canvas")?.parentElement;
+  // App mode hides the graph canvas container, so a panel parented inside it
+  // would never paint even though its computed position is valid. Mount on
+  // <body> there; z-index 998 still keeps it below ComfyUI's chrome (999).
+  const canvasLayer = isAppMode() ? null : document.getElementById("graph-canvas")?.parentElement;
   (canvasLayer || document.body).appendChild(element);
 
   let rect = readRect(storageKey, {
