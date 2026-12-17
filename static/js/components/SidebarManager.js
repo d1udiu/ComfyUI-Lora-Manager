@@ -3221,6 +3221,9 @@ export class SidebarManager {
         if (typeof this.pageControls?.isVlmActive === 'function' && this.pageControls.isVlmActive()) {
             this.pageControls.exitVlmForNavigation();
         }
+        if (this.pageControls?.pageState?.temporaryLaunch) {
+            this.pageControls.pageState.temporaryLaunch = null;
+        }
 
         // Normalize path: null or undefined means root
         const normalizedPath = (path === null || path === undefined) ? '' : path;
@@ -3713,6 +3716,15 @@ export class SidebarManager {
     }
 
     restoreSelectedFolder() {
+        const temporaryLaunch = this.pageControls?.pageState?.temporaryLaunch;
+        if (temporaryLaunch) {
+            this.selectedPath = temporaryLaunch.libraryWide ? '' : temporaryLaunch.folder;
+            this.updateTreeSelection();
+            this.updateBreadcrumbs();
+            this.updateSidebarHeader();
+            return;
+        }
+
         const activeFolder = getStorageItem(`${this.pageType}_activeFolder`);
         if (activeFolder && typeof activeFolder === 'string') {
             // Fall back to the root when the persisted folder no longer

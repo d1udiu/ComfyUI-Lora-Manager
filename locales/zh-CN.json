@@ -44,7 +44,8 @@
             "korean": "한국어",
             "french": "Français",
             "spanish": "Español",
-            "Hebrew": "עברית"
+            "Hebrew": "עברית",
+            "arabic": "العربية"
         },
         "fileSize": {
             "zero": "0 字节",
@@ -2245,6 +2246,7 @@
         "moveModel": {
             "targetLocationPreview": "目标位置预览：",
             "selectModelRoot": "选择模型根目录：",
+            "typeChangeHint": "移动到此根目录的模型会被归类为 {type}。",
             "targetFolderPath": "目标文件夹路径：",
             "browseFolders": "浏览文件夹：",
             "createNewFolder": "新建文件夹",
@@ -2618,6 +2620,7 @@
             "statSuccess": "成功",
             "statFailed": "失败",
             "statSkipped": "已跳过",
+            "statNotProcessed": "未处理",
             "statOffline": "驱动器离线",
             "statTotal": "总计扫描",
             "statDuration": "耗时",
@@ -2628,7 +2631,8 @@
             "downloadCsv": "下载 CSV",
             "columnModelName": "模型名称",
             "columnError": "错误",
-            "rateLimitedNotice": "获取已中止：已达到元数据提供方的速率限制。请稍后重新执行“从 CivitAI 获取元数据”，以重试剩余的模型。"
+            "rateLimitedNotice": "获取已中止：已达到元数据提供方的速率限制。请稍后重新执行“从 CivitAI 获取元数据”，以重试剩余的模型。",
+            "providerCooldownNotice": "因 CivArchive 暂时受到速率限制，已跳过 {count} 个模型。它们仍会保留，下次获取时会重试。"
         },
         "downloadBatchSummary": {
             "title": "批量下载摘要",

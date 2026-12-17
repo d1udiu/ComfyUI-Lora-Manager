@@ -44,7 +44,8 @@
             "korean": "한국어",
             "french": "Français",
             "spanish": "Español",
-            "Hebrew": "עברית"
+            "Hebrew": "עברית",
+            "arabic": "العربية"
         },
         "fileSize": {
             "zero": "0 Octets",
@@ -2245,6 +2246,7 @@
         "moveModel": {
             "targetLocationPreview": "Aperçu de l'emplacement cible :",
             "selectModelRoot": "Sélectionner la racine du modèle :",
+            "typeChangeHint": "Les modèles déplacés dans cette racine sont classés comme {type}.",
             "targetFolderPath": "Chemin du dossier cible :",
             "browseFolders": "Parcourir les dossiers :",
             "createNewFolder": "Créer un nouveau dossier",
@@ -2618,6 +2620,7 @@
             "statSuccess": "Réussi",
             "statFailed": "Échoué",
             "statSkipped": "Ignoré",
+            "statNotProcessed": "Non traité",
             "statOffline": "Lecteur hors ligne",
             "statTotal": "Total scanné",
             "statDuration": "Durée",
@@ -2628,7 +2631,8 @@
             "downloadCsv": "Télécharger CSV",
             "columnModelName": "Nom du modèle",
             "columnError": "Erreur",
-            "rateLimitedNotice": "Récupération interrompue : la limite de débit du fournisseur de métadonnées a été atteinte. Relancez « Récupérer les métadonnées depuis CivitAI » plus tard pour réessayer les modèles restants."
+            "rateLimitedNotice": "Récupération interrompue : la limite de débit du fournisseur de métadonnées a été atteinte. Relancez « Récupérer les métadonnées depuis CivitAI » plus tard pour réessayer les modèles restants.",
+            "providerCooldownNotice": "{count} modèles ignorés car CivArchive a temporairement atteint sa limite de débit. Ils restent en attente et seront réessayés lors de la prochaine récupération."
         },
         "downloadBatchSummary": {
             "title": "Résumé du téléchargement groupé",

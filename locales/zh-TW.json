@@ -44,7 +44,8 @@
             "korean": "한국어",
             "french": "Français",
             "spanish": "Español",
-            "Hebrew": "עברית"
+            "Hebrew": "עברית",
+            "arabic": "العربية"
         },
         "fileSize": {
             "zero": "0 位元組",
@@ -2245,6 +2246,7 @@
         "moveModel": {
             "targetLocationPreview": "目標位置預覽：",
             "selectModelRoot": "選擇模型根目錄：",
+            "typeChangeHint": "移動到此根目錄的模型會被歸類為 {type}。",
             "targetFolderPath": "目標資料夾路徑：",
             "browseFolders": "瀏覽資料夾：",
             "createNewFolder": "建立新資料夾",
@@ -2618,6 +2620,7 @@
             "statSuccess": "成功",
             "statFailed": "失敗",
             "statSkipped": "已跳過",
+            "statNotProcessed": "未處理",
             "statOffline": "磁碟機離線",
             "statTotal": "總計掃描",
             "statDuration": "耗時",
@@ -2628,7 +2631,8 @@
             "downloadCsv": "下載 CSV",
             "columnModelName": "模型名稱",
             "columnError": "錯誤",
-            "rateLimitedNotice": "取得已中止：已達到中繼資料提供者的速率限制。請稍後重新執行「從 CivitAI 取得 metadata」，以重試剩餘的模型。"
+            "rateLimitedNotice": "取得已中止：已達到中繼資料提供者的速率限制。請稍後重新執行「從 CivitAI 取得 metadata」，以重試剩餘的模型。",
+            "providerCooldownNotice": "因 CivArchive 暫時受到速率限制，已跳過 {count} 個模型。它們仍會保留，下次取得時會重試。"
         },
         "downloadBatchSummary": {
             "title": "批次下載摘要",

@@ -77,20 +77,36 @@ class DownloadCoordinator:
                 "Missing required parameter: Please provide either 'model_id' or 'model_version_id'"
             )
 
-        result = await download_manager.download_from_civitai(
-            model_id=model_id,
-            model_version_id=model_version_id,
-            save_dir=payload.get("model_root"),
-            relative_path=payload.get("relative_path", ""),
-            use_default_paths=payload.get("use_default_paths", False),
-            use_save_dir_as_root=payload.get("use_save_dir_as_root", False),
-            progress_callback=progress_callback,
-            download_id=download_id,
-            source=payload.get("source"),
-            # Normalize falsy file_params (e.g. {}) to None so download gates
-            # treat it as "no explicit file selection" (#1058).
-            file_params=payload.get("file_params") or None,
+        await self._ws_manager.broadcast_download_progress(
+            download_id,
+            {
+                "status": "progress",
+                "progress": 0,
+                "download_id": download_id,
+                "bytes_downloaded": 0,
+                "total_bytes": None,
+                "bytes_per_second": 0.0,
+            },
         )
+
+        try:
+            result = await download_manager.download_from_civitai(
+                model_id=model_id,
+                model_version_id=model_version_id,
+                save_dir=payload.get("model_root"),
+                relative_path=payload.get("relative_path", ""),
+                use_default_paths=payload.get("use_default_paths", False),
+                use_save_dir_as_root=payload.get("use_save_dir_as_root", False),
+                progress_callback=progress_callback,
+                download_id=download_id,
+                source=payload.get("source"),
+                # Normalize falsy file_params (e.g. {}) to None so download gates
+                # treat it as "no explicit file selection" (#1058).
+                file_params=payload.get("file_params") or None,
+            )
+        except Exception:
+            self._ws_manager.cleanup_download_progress(download_id)
+            raise
 
         result["download_id"] = download_id
         return result
@@ -123,6 +139,14 @@ class DownloadCoordinator:
         )
 
         return result
+
+    async def has_active_download(self, download_id: str) -> bool:
+        """Return whether any backend worker still tracks ``download_id``."""
+        download_manager = await self._download_manager_factory()
+        checker = getattr(download_manager, "has_active_download", None)
+        if checker is None:
+            return False
+        return bool(checker(download_id))
 
     async def skip_download(self, download_id: str) -> Dict[str, Any]:
         """Skip a download while preserving all partial files on disk."""

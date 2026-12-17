@@ -981,11 +981,26 @@ class CivitaiClient:
         Returns:
             List of version dicts or None on failure.
         """
+        versions, _complete = await self.get_model_versions_by_hashes_ex(hashes)
+        if not versions:
+            return None if hashes else []
+        return versions
+
+    async def get_model_versions_by_hashes_ex(
+        self, hashes: List[str]
+    ) -> Tuple[List[Dict[str, Any]], bool]:
+        """Batch by-hash lookup that also reports whether every request landed.
+
+        ``complete`` is ``False`` when any batch request failed, so callers
+        cannot treat a missing hash as a confirmed miss (the request may simply
+        not have been answered). ``RateLimitError`` still propagates.
+        """
         if not hashes:
-            return []
+            return [], True
 
         BATCH_SIZE = 100
         all_versions: List[Dict[str, Any]] = []
+        complete = True
 
         for start in range(0, len(hashes), BATCH_SIZE):
             batch = hashes[start : start + BATCH_SIZE]
@@ -997,6 +1012,7 @@ class CivitaiClient:
                     json=batch,
                 )
                 if not success:
+                    complete = False
                     logger.warning(
                         "Batch by-hash request failed for %d hashes: %s",
                         len(batch),
@@ -1007,17 +1023,100 @@ class CivitaiClient:
                 if isinstance(result, list):
                     all_versions.extend(cast(Any, result))
                 else:
+                    complete = False
                     logger.debug(
                         "Unexpected by-hash response type: %s", type(result)
                     )
             except RateLimitError:
                 raise
             except Exception as exc:  # pragma: no cover - defensive logging
+                complete = False
                 logger.error(
                     "Error fetching model versions by hashes: %s", exc
                 )
 
-        return all_versions if all_versions else None
+        return all_versions, complete
+
+    async def get_enriched_versions_by_hashes(
+        self, hashes: List[str]
+    ) -> Tuple[Dict[str, Dict[str, Any]], set[str], bool]:
+        """Return enriched CivitAI versions keyed by lowercase SHA256.
+
+        Returns ``(versions, resolved_hashes, complete)``. ``resolved_hashes``
+        are the hashes the by-hash endpoint returned a version for (even when
+        the follow-up model-data call dropped them), so callers can tell a
+        confirmed miss from a failed request. ``complete`` is ``False`` when a
+        batch request failed and misses cannot be trusted.
+        """
+        wanted = {
+            value.lower()
+            for value in hashes
+            if isinstance(value, str)
+            and len(value) == 64
+            and all(char in "0123456789abcdefABCDEF" for char in value)
+            and not is_empty_placeholder_hash(value)
+        }
+        if not wanted:
+            return {}, set(), True
+
+        versions, complete = await self.get_model_versions_by_hashes_ex(
+            sorted(wanted)
+        )
+        if not versions:
+            return {}, set(), complete
+
+        by_hash: Dict[str, Dict[str, Any]] = {}
+        for version in versions:
+            if not isinstance(version, dict):
+                continue
+            for file_info in version.get("files") or []:
+                if not isinstance(file_info, dict):
+                    continue
+                hashes_payload = file_info.get("hashes")
+                if not isinstance(hashes_payload, dict):
+                    continue
+                sha = hashes_payload.get("SHA256")
+                if isinstance(sha, str) and sha.lower() in wanted:
+                    by_hash.setdefault(sha.lower(), version)
+        resolved = set(by_hash)
+        if not by_hash:
+            return {}, resolved, complete
+
+        model_id_set: set[int] = set()
+        for version in by_hash.values():
+            model_id = version.get("modelId")
+            if isinstance(model_id, int):
+                model_id_set.add(model_id)
+        model_ids = sorted(model_id_set)
+        models: Dict[int, Dict[str, Any]] = {}
+        batch_size = 50
+        for start in range(0, len(model_ids), batch_size):
+            chunk = model_ids[start : start + batch_size]
+            success, result = await self._make_request(
+                "GET",
+                f"{self.base_url}/models",
+                use_auth=True,
+                params={"ids": ",".join(str(item) for item in chunk), "nsfw": "true"},
+            )
+            if not success:
+                continue
+            items = result.get("items") if isinstance(result, dict) else None
+            for item in items or []:
+                if isinstance(item, dict) and isinstance(item.get("id"), int):
+                    models[item["id"]] = item
+
+        enriched: Dict[str, Dict[str, Any]] = {}
+        for sha, version in by_hash.items():
+            model_id = version.get("modelId")
+            if not isinstance(model_id, int):
+                continue
+            model_data = models.get(model_id)
+            if model_data is None:
+                continue
+            self._enrich_version_with_model_data(version, model_data)
+            self._remove_comfy_metadata(version)
+            enriched[sha] = version
+        return enriched, resolved, complete
 
     async def get_user_models(
         self, username: str, cursor: Optional[str] = None

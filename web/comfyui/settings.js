@@ -15,6 +15,14 @@ import {
 const TRIGGER_WORD_WHEEL_SENSITIVITY_ID = "loramanager.trigger_word_wheel_sensitivity";
 const TRIGGER_WORD_WHEEL_SENSITIVITY_DEFAULT = 0.02;
 
+const TRIGGER_GLOSS_PROVIDER_ID = "loramanager.trigger_gloss_provider";
+const TRIGGER_GLOSS_PROVIDER_DEFAULT = "google";
+const triggerGlossProviderListeners = new Set();
+
+const TRIGGER_GLOSS_TARGET_LANGUAGE_ID = "loramanager.trigger_gloss_target_language";
+const TRIGGER_GLOSS_TARGET_LANGUAGE_DEFAULT = "ui";
+const triggerGlossTargetListeners = new Set();
+
 const AUTO_PATH_CORRECTION_SETTING_ID = "loramanager.auto_path_correction";
 const AUTO_PATH_CORRECTION_DEFAULT = true;
 
@@ -179,6 +187,54 @@ const getWheelSensitivity = (() => {
         }
     };
 })();
+
+const getTriggerGlossProviderPreference = () => {
+    try {
+        return app?.extensionManager?.setting?.get?.(TRIGGER_GLOSS_PROVIDER_ID)
+            ?? TRIGGER_GLOSS_PROVIDER_DEFAULT;
+    } catch {
+        return TRIGGER_GLOSS_PROVIDER_DEFAULT;
+    }
+};
+
+const onTriggerGlossProviderChanged = (listener) => {
+    triggerGlossProviderListeners.add(listener);
+    return () => triggerGlossProviderListeners.delete(listener);
+};
+
+const notifyTriggerGlossProviderChanged = () => {
+    for (const listener of triggerGlossProviderListeners) {
+        try {
+            listener();
+        } catch (error) {
+            console.warn("LoRA Manager: trigger gloss provider listener failed", error);
+        }
+    }
+};
+
+const getTriggerGlossTargetLanguagePreference = () => {
+    try {
+        return app?.extensionManager?.setting?.get?.(TRIGGER_GLOSS_TARGET_LANGUAGE_ID)
+            ?? TRIGGER_GLOSS_TARGET_LANGUAGE_DEFAULT;
+    } catch {
+        return TRIGGER_GLOSS_TARGET_LANGUAGE_DEFAULT;
+    }
+};
+
+const onTriggerGlossTargetChanged = (listener) => {
+    triggerGlossTargetListeners.add(listener);
+    return () => triggerGlossTargetListeners.delete(listener);
+};
+
+const notifyTriggerGlossTargetChanged = () => {
+    for (const listener of triggerGlossTargetListeners) {
+        try {
+            listener();
+        } catch (error) {
+            console.warn("LoRA Manager: trigger gloss target listener failed", error);
+        }
+    }
+};
 
 const getAutoPathCorrectionPreference = (() => {
     let settingsUnavailableLogged = false;
@@ -722,7 +778,10 @@ const NODE_LORA_CONTROL_ENTRIES = [
     type: "boolean",
     defaultValue: NODE_LORA_CONTROLS[key].defaultValue,
     tooltip,
-    category: ["LoRA Manager", "LoRA Widget", "Row Controls"],
+    // The last category element identifies the setting itself: the settings
+    // dialog builds a tree from these paths, so two settings sharing a full
+    // path collapse into one node (the later registration wins).
+    category: ["LoRA Manager", "LoRA Widget", "Row Controls", name],
     onChange: () => {
         notifyNodeLoraControlsChanged();
     },
@@ -757,6 +816,44 @@ app.registerExtension({
             defaultValue: TRIGGER_WORD_WHEEL_SENSITIVITY_DEFAULT,
             tooltip: "Mouse wheel sensitivity for adjusting trigger word strength (default: 0.02)",
             category: ["LoRA Manager", "Trigger Word Toggle", "Wheel Sensitivity"],
+        },
+        {
+            id: TRIGGER_GLOSS_PROVIDER_ID,
+            name: "Trigger gloss provider",
+            type: "combo",
+            options: [
+                { value: "google", text: "Google Translate" },
+                { value: "ai", text: "AI Provider" },
+            ],
+            defaultValue: TRIGGER_GLOSS_PROVIDER_DEFAULT,
+            tooltip: "Provider used for read-only trigger-word meanings. AI Provider reuses the LoRA Manager AI Provider configuration. Providers never fall back to each other automatically.",
+            category: ["LoRA Manager", "Trigger Word Toggle", "Trigger Gloss", "Provider"],
+            onChange: () => notifyTriggerGlossProviderChanged(),
+        },
+        {
+            id: TRIGGER_GLOSS_TARGET_LANGUAGE_ID,
+            name: "Trigger gloss target language",
+            type: "combo",
+            options: [
+                { value: "ui", text: "Follow ComfyUI language" },
+                { value: "zh-CN", text: "Simplified Chinese" },
+                { value: "zh-TW", text: "Traditional Chinese" },
+                { value: "en", text: "English" },
+                { value: "ja", text: "Japanese" },
+                { value: "ko", text: "Korean" },
+                { value: "fr", text: "French" },
+                { value: "de", text: "German" },
+                { value: "es", text: "Spanish" },
+                { value: "ru", text: "Russian" },
+                { value: "pt", text: "Portuguese" },
+                { value: "it", text: "Italian" },
+                { value: "ar", text: "Arabic" },
+                { value: "he", text: "Hebrew" },
+            ],
+            defaultValue: TRIGGER_GLOSS_TARGET_LANGUAGE_DEFAULT,
+            tooltip: "Language used for read-only trigger-word meanings. Source trigger words, workflow values and generated prompts are never changed. External translation is requested only when you show meanings.",
+            category: ["LoRA Manager", "Trigger Word Toggle", "Trigger Gloss", "Target Language"],
+            onChange: () => notifyTriggerGlossTargetChanged(),
         },
         {
             id: AUTO_PATH_CORRECTION_SETTING_ID,
@@ -1027,6 +1124,10 @@ export {
     PROMPT_TAG_AUTOCOMPLETE_SETTING_ID,
     LORA_ACTIVE_FILTERS_AUTOCOMPLETE_SETTING_ID,
     getWheelSensitivity,
+    getTriggerGlossProviderPreference,
+    onTriggerGlossProviderChanged,
+    getTriggerGlossTargetLanguagePreference,
+    onTriggerGlossTargetChanged,
     getAutoPathCorrectionPreference,
     getAutocompleteAppendCommaPreference,
     getAutocompleteAutoFormatPreference,

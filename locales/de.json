@@ -44,7 +44,8 @@
             "korean": "한국어",
             "french": "Français",
             "spanish": "Español",
-            "Hebrew": "עברית"
+            "Hebrew": "עברית",
+            "arabic": "العربية"
         },
         "fileSize": {
             "zero": "0 Bytes",
@@ -2245,6 +2246,7 @@
         "moveModel": {
             "targetLocationPreview": "Zielort-Vorschau:",
             "selectModelRoot": "Modell-Stammverzeichnis auswählen:",
+            "typeChangeHint": "In dieses Stammverzeichnis verschobene Modelle werden als {type} eingestuft.",
             "targetFolderPath": "Zielordnerpfad:",
             "browseFolders": "Ordner durchsuchen:",
             "createNewFolder": "Neuen Ordner erstellen",
@@ -2618,6 +2620,7 @@
             "statSuccess": "Erfolgreich",
             "statFailed": "Fehlgeschlagen",
             "statSkipped": "Übersprungen",
+            "statNotProcessed": "Nicht verarbeitet",
             "statOffline": "Laufwerk offline",
             "statTotal": "Gesamt geprüft",
             "statDuration": "Dauer",
@@ -2628,7 +2631,8 @@
             "downloadCsv": "CSV herunterladen",
             "columnModelName": "Modellname",
             "columnError": "Fehler",
-            "rateLimitedNotice": "Abruf abgebrochen: Das Ratenlimit des Metadaten-Anbieters wurde erreicht. Führen Sie „Metadaten von CivitAI abrufen“ später erneut aus, um die verbleibenden Modelle zu wiederholen."
+            "rateLimitedNotice": "Abruf abgebrochen: Das Ratenlimit des Metadaten-Anbieters wurde erreicht. Führen Sie „Metadaten von CivitAI abrufen“ später erneut aus, um die verbleibenden Modelle zu wiederholen.",
+            "providerCooldownNotice": "{count} Modelle übersprungen, weil das Ratenlimit für CivArchive gerade aktiv ist. Diese bleiben vorgemerkt und werden beim nächsten Abruf erneut versucht."
         },
         "downloadBatchSummary": {
             "title": "Zusammenfassung des Batch-Downloads",

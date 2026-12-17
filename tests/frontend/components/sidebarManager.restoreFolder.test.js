@@ -77,6 +77,43 @@ describe('SidebarManager.restoreSelectedFolder', () => {
     expect(resetAndReload).toHaveBeenCalledTimes(1);
   });
 
+  it('keeps saved state untouched during a temporary library-wide launch', () => {
+    const { manager, resetAndReload } = createManager({
+      treeData: { Civitai: {} },
+    });
+    manager.pageControls.pageState.activeFolder = null;
+    manager.pageControls.pageState.temporaryLaunch = {
+      baseModels: ['Flux.1 D'],
+      libraryWide: true,
+    };
+
+    manager.restoreSelectedFolder();
+
+    expect(manager.selectedPath).toBe('');
+    expect(manager.pageControls.pageState.activeFolder).toBeNull();
+    expect(getStorageItem('recipes_activeFolder')).toBe('Civitai/_Missing');
+    expect(resetAndReload).not.toHaveBeenCalled();
+  });
+
+  it('selects a temporary nested folder without validating or saving it', () => {
+    const { manager, resetAndReload } = createManager({
+      treeData: { Civitai: {} },
+    });
+    manager.pageControls.pageState.activeFolder = 'Styles/Characters/Anime';
+    manager.pageControls.pageState.temporaryLaunch = {
+      baseModels: ['Flux.1 D'],
+      folder: 'Styles/Characters/Anime',
+      libraryWide: false,
+    };
+
+    manager.restoreSelectedFolder();
+
+    expect(manager.selectedPath).toBe('Styles/Characters/Anime');
+    expect(manager.pageControls.pageState.activeFolder).toBe('Styles/Characters/Anime');
+    expect(getStorageItem('recipes_activeFolder')).toBe('Civitai/_Missing');
+    expect(resetAndReload).not.toHaveBeenCalled();
+  });
+
   it('keeps the persisted folder when it exists in the tree', () => {
     const { manager, resetAndReload } = createManager({
       treeData: { Civitai: { _Missing: {} } },

@@ -44,7 +44,8 @@
             "korean": "한국어",
             "french": "Français",
             "spanish": "Español",
-            "Hebrew": "עברית"
+            "Hebrew": "עברית",
+            "arabic": "العربية"
         },
         "fileSize": {
             "zero": "0 Bytes",
@@ -2245,6 +2246,7 @@
         "moveModel": {
             "targetLocationPreview": "Vista previa de ubicación de destino:",
             "selectModelRoot": "Seleccionar raíz del modelo:",
+            "typeChangeHint": "Los modelos movidos a esta raíz se clasifican como {type}.",
             "targetFolderPath": "Ruta de carpeta de destino:",
             "browseFolders": "Explorar carpetas:",
             "createNewFolder": "Crear nueva carpeta",
@@ -2618,6 +2620,7 @@
             "statSuccess": "Éxito",
             "statFailed": "Fallido",
             "statSkipped": "Omitido",
+            "statNotProcessed": "No procesado",
             "statOffline": "Unidad sin conexión",
             "statTotal": "Total escaneado",
             "statDuration": "Duración",
@@ -2628,7 +2631,8 @@
             "downloadCsv": "Descargar CSV",
             "columnModelName": "Nombre del modelo",
             "columnError": "Error",
-            "rateLimitedNotice": "Obtención cancelada: se alcanzó el límite de solicitudes del proveedor de metadatos. Vuelve a ejecutar «Obtener metadatos de CivitAI» más tarde para reintentar los modelos restantes."
+            "rateLimitedNotice": "Obtención cancelada: se alcanzó el límite de solicitudes del proveedor de metadatos. Vuelve a ejecutar «Obtener metadatos de CivitAI» más tarde para reintentar los modelos restantes.",
+            "providerCooldownNotice": "{count} modelos omitidos porque CivArchive ha alcanzado temporalmente su límite de solicitudes. Permanecen en espera y se reintentarán en la próxima obtención."
         },
         "downloadBatchSummary": {
             "title": "Resumen de descarga por lotes",

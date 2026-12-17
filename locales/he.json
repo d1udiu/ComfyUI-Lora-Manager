@@ -44,7 +44,8 @@
             "korean": "한국어",
             "french": "Français",
             "spanish": "Español",
-            "Hebrew": "עברית"
+            "Hebrew": "עברית",
+            "arabic": "العربية"
         },
         "fileSize": {
             "zero": "0 בתים",
@@ -2245,6 +2246,7 @@
         "moveModel": {
             "targetLocationPreview": "תצוגה מקדימה של מיקום יעד:",
             "selectModelRoot": "בחר שורש מודל:",
+            "typeChangeHint": "[TODO: Translate] Models moved into this root are classified as {type}.",
             "targetFolderPath": "נתיב תיקיית יעד:",
             "browseFolders": "דפדף בתיקיות:",
             "createNewFolder": "צור תיקייה חדשה",
@@ -2618,6 +2620,7 @@
             "statSuccess": "הצלחה",
             "statFailed": "נכשל",
             "statSkipped": "דולג",
+            "statNotProcessed": "[TODO: Translate] Not Processed",
             "statOffline": "כונן לא זמין",
             "statTotal": "סה\"כ נסרק",
             "statDuration": "משך",
@@ -2628,7 +2631,8 @@
             "downloadCsv": "הורד CSV",
             "columnModelName": "שם המודל",
             "columnError": "שגיאה",
-            "rateLimitedNotice": "האחזור הופסק: הגבלת הקצב של ספק המטא-נתונים הושגה. הרץ שוב את «אחזר מטא-נתונים מ-CivitAI» מאוחר יותר כדי לנסות שוב את המודלים הנותרים."
+            "rateLimitedNotice": "האחזור הופסק: הגבלת הקצב של ספק המטא-נתונים הושגה. הרץ שוב את «אחזר מטא-נתונים מ-CivitAI» מאוחר יותר כדי לנסות שוב את המודלים הנותרים.",
+            "providerCooldownNotice": "[TODO: Translate] Skipped {count} models because CivArchive is cooling down. They stay queued and will be retried on the next fetch."
         },
         "downloadBatchSummary": {
             "title": "סיכום הורדה בכמות",

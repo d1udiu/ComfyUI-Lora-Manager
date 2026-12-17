@@ -114,9 +114,14 @@ DEFAULT_SETTINGS: Dict[str, Any] = {
     # page's upscaler sub_type) via hash matching against its bulk catalogue.
     "enable_openmodeldb_api": True,
     "metadata_provider_order": "civitai_archive_sqlite",
+    "bulk_refresh_batch_prefetch": True,
+    "bulk_refresh_concurrency": 4,
     "rate_limit_gate_enabled": True,
     "rate_limit_max_wait_seconds": 300,
     "rate_limit_min_interval_seconds": 0.75,
+    # CivArchive has a much smaller quota than CivitAI; pace it slower so a
+    # bulk refresh does not burn the window and arm a ~30 min cooldown.
+    "rate_limit_civarchive_min_interval_seconds": 2.0,
     "proxy_enabled": False,
     "proxy_host": "",
     "proxy_port": "",

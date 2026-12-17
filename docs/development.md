@@ -2,6 +2,19 @@
 
 User documentation lives in the [project Wiki](https://github.com/willmiao/ComfyUI-Lora-Manager/wiki). This page covers local development and verification for contributors working with the source code.
 
+## Worktrees
+
+Place feature worktrees beside the main repository under `custom_nodes`, using `../ComfyUI-Lora-Manager-<feature>` (for example, `../ComfyUI-Lora-Manager-wildcards`). This keeps the worktree visible to ComfyUI for plugin integration testing instead of hiding it under the main repository's `.worktrees/` directory.
+
+After the feature branch has been merged and the worktree is no longer needed, commit or discard any remaining work, then clean up from the main worktree:
+
+```bash
+git worktree remove ../ComfyUI-Lora-Manager-wildcards
+git branch -d feature/wildcards-management
+```
+
+Use the actual worktree and branch names for other features. `git branch -d` intentionally refuses to delete an unmerged branch; do not replace it with `-D` unless the unmerged work is deliberately being discarded.
+
 ## Backend setup
 
 Install runtime and development dependencies:
@@ -9,6 +22,12 @@ Install runtime and development dependencies:
 ```bash
 pip install -r requirements.txt
 pip install -r requirements-dev.txt
+```
+
+Run the standalone server on port 8188:
+
+```bash
+python standalone.py --port 8188
 ```
 
 Run all backend tests:
@@ -20,8 +39,8 @@ pytest
 Run one file or test:
 
 ```bash
-pytest tests/test_recipes.py
-pytest tests/test_recipes.py::test_function_name
+pytest tests/services/test_recipe_services.py
+pytest tests/services/test_recipe_services.py::test_save_recipe_video_stores_workflow_in_recipe_json
 ```
 
 Generate backend coverage reports:
@@ -75,6 +94,17 @@ npm test
 
 Use `npm run dev` for watch-mode builds during widget development. Production output is written to `web/comfyui/vue-widgets/`.
 
+## Test conventions
+
+Backend configuration lives in `pytest.ini`, including `--import-mode=importlib` and `testpaths=tests`. Fixtures in `tests/conftest.py` mock ComfyUI dependencies; use `tmp_path_factory` for isolation. Relevant markers include `@pytest.mark.asyncio` and `@pytest.mark.no_settings_dir_isolation` for tests that need real settings paths.
+
+Frontend tests use vitest and jsdom:
+
+- Vanilla JS tests: `tests/frontend/**/*.test.js`, with setup in `tests/frontend/setup.js`.
+- Vue widget tests: `vue-widgets/tests/**/*.test.ts`, using jsdom and `@vue/test-utils`.
+
+For UI and browser verification, see `docs/testing/ui-verification.md`.
+
 ## Localization
 
 After adding user-facing strings to `locales/en.json`, synchronize translation keys:
@@ -83,7 +113,7 @@ After adding user-facing strings to `locales/en.json`, synchronize translation k
 python scripts/sync_translation_keys.py
 ```
 
-Keep the maintained JSON layout. New untranslated values in other locales are expected to remain `[TODO: Translate]` placeholders until the feature owner requests translations. Community-maintained locales (currently `he`, see `docs/i18n-translation-guidelines.md`) never get a translation pass: their placeholders are stripped at load time and render as the embedded English.
+Keep the maintained JSON layout. New untranslated values in other locales are expected to remain `[TODO: Translate]` placeholders until the feature owner requests translations. Community-maintained locales (currently `he` and `ar`, see `docs/i18n-translation-guidelines.md`) never get a translation pass: their placeholders are stripped at load time and render as the embedded English.
 
 ## Windows-only bug reports
 

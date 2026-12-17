@@ -116,6 +116,45 @@ describe('BaseModelApiClient View Local Versions folder scope', () => {
     expect(params.get('civitai_model_id')).toBe('1234');
   });
 
+  it('lets a temporary launch override session filters without consuming them', async () => {
+    sessionStore.set('vlm_model_id', '1234');
+    sessionStore.set('vlm_model_name', 'Pose Pack');
+    sessionStore.set('vlm_page_type', 'loras');
+    sessionStore.set('recipe_to_lora_filterLoraHash', 'abc123');
+
+    const pageState = {
+      ...makePageState(null),
+      temporaryLaunch: { baseModels: ['Flux.1 D'], libraryWide: true },
+      filters: { baseModel: ['Flux.1 D'] },
+    };
+    const client = await createClient();
+    const params = client._buildQueryParams({}, pageState);
+
+    expect(params.has('folder')).toBe(false);
+    expect(params.getAll('base_model')).toEqual(['Flux.1 D']);
+    expect(params.has('civitai_model_id')).toBe(false);
+    expect(params.has('lora_hash')).toBe(false);
+    expect(sessionStore.get('vlm_model_id')).toBe('1234');
+    expect(sessionStore.get('recipe_to_lora_filterLoraHash')).toBe('abc123');
+  });
+
+  it('passes a temporary nested folder together with the base model filter', async () => {
+    const pageState = {
+      ...makePageState('Styles/Characters/Anime'),
+      temporaryLaunch: {
+        baseModels: ['Flux.1 D'],
+        folder: 'Styles/Characters/Anime',
+        libraryWide: false,
+      },
+      filters: { baseModel: ['Flux.1 D'] },
+    };
+    const client = await createClient();
+    const params = client._buildQueryParams({}, pageState);
+
+    expect(params.get('folder')).toBe('Styles/Characters/Anime');
+    expect(params.getAll('base_model')).toEqual(['Flux.1 D']);
+  });
+
   it('keeps the folder when the stored filter belongs to another page', async () => {
     sessionStore.set('vlm_model_id', '1234');
     sessionStore.set('vlm_model_name', 'A Checkpoint');

@@ -44,7 +44,8 @@
             "korean": "한국어",
             "french": "Français",
             "spanish": "Español",
-            "Hebrew": "עברית"
+            "Hebrew": "עברית",
+            "arabic": "العربية"
         },
         "fileSize": {
             "zero": "0バイト",
@@ -2245,6 +2246,7 @@
         "moveModel": {
             "targetLocationPreview": "ターゲット場所プレビュー：",
             "selectModelRoot": "モデルルートを選択：",
+            "typeChangeHint": "このルートに移動されたモデルは {type} として分類されます。",
             "targetFolderPath": "ターゲットフォルダパス：",
             "browseFolders": "フォルダを参照：",
             "createNewFolder": "新しいフォルダを作成",
@@ -2618,6 +2620,7 @@
             "statSuccess": "成功",
             "statFailed": "失敗",
             "statSkipped": "スキップ",
+            "statNotProcessed": "未処理",
             "statOffline": "ドライブ オフライン",
             "statTotal": "スキャン合計",
             "statDuration": "所要時間",
@@ -2628,7 +2631,8 @@
             "downloadCsv": "CSVをダウンロード",
             "columnModelName": "モデル名",
             "columnError": "エラー",
-            "rateLimitedNotice": "取得を中止しました：メタデータ提供元のレート制限に達しました。残りのモデルを再試行するには、後で「CivitAIからメタデータを取得」を再実行してください。"
+            "rateLimitedNotice": "取得を中止しました：メタデータ提供元のレート制限に達しました。残りのモデルを再試行するには、後で「CivitAIからメタデータを取得」を再実行してください。",
+            "providerCooldownNotice": "CivArchive が一時的にレート制限中のため、{count} 個のモデルをスキップしました。これらのモデルは待機状態のまま残り、次回取得時に再試行されます。"
         },
         "downloadBatchSummary": {
             "title": "バッチダウンロードの概要",
