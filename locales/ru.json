@@ -412,6 +412,7 @@
             "videoSettings": "Настройки видео",
             "cardPreview": "Превью карточек",
             "layoutSettings": "Настройки макета",
+            "sorting": "Сортировка",
             "licenseIcons": "Значки лицензии",
             "misc": "Разное",
             "backup": "Резервные копии",
@@ -484,8 +485,8 @@
             }
         },
         "videoSettings": {
-            "autoplayOnHover": "Автовоспроизведение видео при наведении",
-            "autoplayOnHoverHelp": "Воспроизводить превью видео только при наведении курсора"
+            "autoplayVideoPreviews": "Автовоспроизведение превью видео",
+            "autoplayVideoPreviewsHelp": "Автоматически воспроизводить превью видео. Если отключено, видео воспроизводится только при наведении курсора"
         },
         "cardPreview": {
             "cycleOnHover": "Переключать примеры изображений при наведении",
@@ -776,6 +777,11 @@
             "notReadable": "Путь недоступен для чтения",
             "notWritable": "Путь недоступен для записи"
         },
+        "tagSortOrder": {
+            "title": "Пользовательский порядок тегов",
+            "description": "Задайте порядок, используемый при сортировке по пользовательскому порядку тегов. Разделяйте теги запятыми или новыми строками. Модели без совпадающего тега отображаются в конце. Это не влияет на папки загрузки или организации.",
+            "placeholder": "excellent, good, average, needs_review, untested"
+        },
         "priorityTags": {
             "title": "Приоритетные теги",
             "description": "Настройте порядок приоритетов тегов для каждого типа моделей (например, character, concept, style(toon|toon_style)).",
@@ -1047,6 +1053,9 @@
                 "usage": "Число использований",
                 "usageDesc": "Больше",
                 "usageAsc": "Меньше",
+                "tagOrder": "Пользовательский порядок тегов",
+                "tagOrderAsc": "Настроенный порядок",
+                "tagOrderDesc": "Обратный настроенный порядок",
                 "versionsCount": "Локальные версии",
                 "versionsCountDesc": "Сначала больше версий",
                 "versionsCountAsc": "Сначала меньше версий",
@@ -1989,6 +1998,7 @@
                 "outside_roots": "Вне корней библиотеки",
                 "missing_metadata": "Нет метаданных",
                 "path_too_long": "Слишком длинный целевой путь",
+                "category_root_changed": "Перемещение между категориями",
                 "target_exists": "Целевой путь уже существует",
                 "planned_collision": "Конфликт запланированных перемещений",
                 "move_failed": "Перемещение не удалось",
@@ -2819,6 +2829,13 @@
             "promptFailed": "Не удалось отправить промпт",
             "imageSourceMissing": "Источник изображения не указан",
             "noImageTargets": "В Workflow нет совместимых целевых узлов для изображений.\nЩёлкните правой кнопкой мыши по узлу Load Image в ComfyUI → Mark as → Send Image Target",
+            "imageMarkerIgnored": "Маркер Send Image Target на узле «{title}» проигнорирован: у этого узла нет входа для изображения. Изображение будет отправлено в другой узел изображения.",
+            "imageTargetUnusable": "Узел, отмеченный как цель для изображения «{title}», не может принимать изображения: {reason}.\nСнимите маркер с этого узла или отметьте узел Load Image.",
+            "imageTargetReasonUnavailable": "у него нет доступного входа для изображения",
+            "imageTargetReasonDisabled": "он отключён или обойдён",
+            "imageTargetReasonExcluded": "он исключён из целей отправки",
+            "imageTargetReasonOutputFolder": "он загружает изображения из папки output ComfyUI, а не из папки input",
+            "imageTargetReasonConnected": "его вход для изображения подключён к другому узлу",
             "imageSent": "Изображение отправлено в Workflow",
             "imageSendFailed": "Не удалось отправить изображение в Workflow: {message}",
             "imageSending": "Отправка изображения в Workflow...",
@@ -2999,6 +3016,39 @@
             "shown": "Показано {time}",
             "dismissed": "Закрыто {time}",
             "active": "Активно"
+        }
+    },
+    "extension": {
+        "title": "LM Civitai Extension",
+        "headline": "Используйте LoRA Manager прямо на CivitAI",
+        "description": "Используйте локальную библиотеку и workflow загрузки на CivitAI и CivArchive.",
+        "shortDescription": "Проверяйте состояние локальной библиотеки и загружайте модели, рецепты и workflow с CivitAI одним щелчком.",
+        "features": {
+            "libraryStatus": "Сразу видно, какие модели и версии уже есть в вашей локальной библиотеке.",
+            "oneClickDownloads": "Загружайте модели, рецепты, workflow и необходимые компоненты одним щелчком.",
+            "downloadQueue": "Управляйте параллельными загрузками и очередью загрузок, не покидая CivitAI."
+        },
+        "status": {
+            "optional": "Необязательное расширение",
+            "checking": "Проверка...",
+            "notDetected": "Не обнаружено",
+            "connected": "Подключено",
+            "connectedVersion": "Подключено · v{version}",
+            "licenseInactive": "Установлено · лицензия Supporter не активирована",
+            "updateRequired": "Требуется обновление расширения"
+        },
+        "actions": {
+            "learnMore": "Подробнее",
+            "installChrome": "Установить для Chrome",
+            "installFirefox": "Установить для Firefox",
+            "guide": "Руководство пользователя",
+            "supporter": "Варианты поддержки"
+        },
+        "trialNote": "Это необязательное расширение включает 7-дневную пробную версию со всеми функциями. Для дальнейшего использования требуется действующая лицензия Supporter. Основные функции LoRA Manager не требуют расширения.",
+        "support": {
+            "title": "Поддержите разработку и разблокируйте LM Civitai Extension",
+            "description": "Пользователи, поддерживающие проект, получают лицензию на расширение в знак благодарности. Все функции можно бесплатно опробовать в течение 7 дней; основные функции LoRA Manager остаются без изменений.",
+            "action": "Узнать больше и установить"
         }
     },
     "support": {
@@ -3493,6 +3543,10 @@
             "refreshNow": "Обновить сейчас",
             "refreshingIn": "Обновление через",
             "seconds": "секунд"
+        },
+        "civitaiExtension": {
+            "title": "Используйте LoRA Manager на CivitAI",
+            "content": "Смотрите, какие модели у вас уже есть, и загружайте модели, рецепты и workflow одним щелчком с помощью LM Civitai Extension."
         },
         "communitySupport": {
             "title": "Поддержите развитие LoRA Manager ❤️",

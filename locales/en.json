@@ -412,6 +412,7 @@
       "videoSettings": "Video Settings",
       "cardPreview": "Card Preview",
       "layoutSettings": "Layout Settings",
+      "sorting": "Sorting",
       "licenseIcons": "License Icons",
       "misc": "Miscellaneous",
       "backup": "Backups",
@@ -484,8 +485,8 @@
       }
     },
     "videoSettings": {
-      "autoplayOnHover": "Autoplay Videos on Hover",
-      "autoplayOnHoverHelp": "Only play video previews when hovering over them"
+      "autoplayVideoPreviews": "Autoplay Video Thumbnails",
+      "autoplayVideoPreviewsHelp": "Automatically play video thumbnails. When disabled, videos play only while hovering over them"
     },
     "cardPreview": {
       "cycleOnHover": "Cycle Example Images on Hover",
@@ -776,6 +777,11 @@
       "notReadable": "Path is not readable",
       "notWritable": "Path is not writable"
     },
+    "tagSortOrder": {
+      "title": "Custom Tag Order",
+      "description": "Set the order used by Custom Tag Order sorting. Separate tags with commas or new lines. Models without a matching tag appear last. This does not affect download or organization folders.",
+      "placeholder": "excellent, good, average, needs_review, untested"
+    },
     "priorityTags": {
       "title": "Priority Tags",
       "description": "Customize the tag priority order for each model type (e.g., character, concept, style(toon|toon_style))",
@@ -1047,6 +1053,9 @@
         "usage": "Use Count",
         "usageDesc": "Most",
         "usageAsc": "Least",
+        "tagOrder": "Custom Tag Order",
+        "tagOrderAsc": "Configured order",
+        "tagOrderDesc": "Reverse configured order",
         "versionsCount": "Local Versions",
         "versionsCountDesc": "Most versions first",
         "versionsCountAsc": "Fewest versions first",
@@ -1989,6 +1998,7 @@
         "outside_roots": "Outside library roots",
         "missing_metadata": "Missing metadata",
         "path_too_long": "Target path too long",
+        "category_root_changed": "Cross-category move",
         "target_exists": "Target already exists",
         "planned_collision": "Planned move collision",
         "move_failed": "Move failed",
@@ -2819,6 +2829,13 @@
       "promptFailed": "Failed to send prompt",
       "imageSourceMissing": "No image source provided",
       "noImageTargets": "No compatible image targets in the workflow.\nRight-click a Load Image node in ComfyUI → Mark as → Send Image Target",
+      "imageMarkerIgnored": "Ignored the Send Image Target marker on \"{title}\": the node has no image input. Sending to another image node instead.",
+      "imageTargetUnusable": "The node marked as image target \"{title}\" cannot receive images: {reason}.\nClear the marker on that node or mark a Load Image node.",
+      "imageTargetReasonUnavailable": "it has no usable image input",
+      "imageTargetReasonDisabled": "it is muted or bypassed",
+      "imageTargetReasonExcluded": "it is excluded from send targets",
+      "imageTargetReasonOutputFolder": "it loads images from ComfyUI's output folder instead of input",
+      "imageTargetReasonConnected": "its image input is connected to another node",
       "imageSent": "Image sent to workflow",
       "imageSendFailed": "Failed to send image to workflow: {message}",
       "imageSending": "Sending image to workflow...",
@@ -2999,6 +3016,39 @@
       "shown": "Shown {time}",
       "dismissed": "Dismissed {time}",
       "active": "Active"
+    }
+  },
+  "extension": {
+    "title": "LM Civitai Extension",
+    "headline": "Use LoRA Manager directly on CivitAI",
+    "description": "Bring your local library and download workflow to CivitAI and CivArchive.",
+    "shortDescription": "See local library status and download models, recipes, and workflows from CivitAI with one click.",
+    "features": {
+      "libraryStatus": "See at a glance which models and versions are already in your local library.",
+      "oneClickDownloads": "Download models, recipes, workflows, and Required Components with one click.",
+      "downloadQueue": "Manage parallel downloads and your queue without leaving CivitAI."
+    },
+    "status": {
+      "optional": "Optional extension",
+      "checking": "Checking...",
+      "notDetected": "Not detected",
+      "connected": "Connected",
+      "connectedVersion": "Connected · v{version}",
+      "licenseInactive": "Installed · Supporter license inactive",
+      "updateRequired": "Extension update required"
+    },
+    "actions": {
+      "learnMore": "Learn more",
+      "installChrome": "Install for Chrome",
+      "installFirefox": "Install for Firefox",
+      "guide": "User guide",
+      "supporter": "View supporter options"
+    },
+    "trialNote": "This optional extension includes a 7-day full-feature trial. Continued use requires a valid Supporter license. LoRA Manager's core features do not require the extension.",
+    "support": {
+      "title": "Support development and unlock LM Civitai Extension",
+      "description": "Supporters receive an extension license as a thank-you. Try all features free for 7 days, with no changes to LoRA Manager's core features.",
+      "action": "Learn more & install"
     }
   },
   "support": {
@@ -3493,6 +3543,10 @@
       "refreshNow": "Refresh Now",
       "refreshingIn": "Refreshing in",
       "seconds": "seconds"
+    },
+    "civitaiExtension": {
+      "title": "Bring LoRA Manager to CivitAI",
+      "content": "See which models you already own and download models, recipes, and workflows with one click using LM Civitai Extension."
     },
     "communitySupport": {
       "title": "Keep LoRA Manager Thriving with Your Support ❤️",

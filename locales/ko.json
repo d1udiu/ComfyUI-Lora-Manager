@@ -412,6 +412,7 @@
             "videoSettings": "비디오 설정",
             "cardPreview": "카드 미리보기",
             "layoutSettings": "레이아웃 설정",
+            "sorting": "정렬",
             "licenseIcons": "라이선스 아이콘",
             "misc": "기타",
             "backup": "백업",
@@ -484,8 +485,8 @@
             }
         },
         "videoSettings": {
-            "autoplayOnHover": "호버 시 비디오 자동 재생",
-            "autoplayOnHoverHelp": "마우스를 올렸을 때만 비디오 미리보기를 재생합니다"
+            "autoplayVideoPreviews": "비디오 미리보기 자동 재생",
+            "autoplayVideoPreviewsHelp": "비디오 미리보기를 자동으로 재생합니다. 비활성화하면 비디오에 마우스를 올렸을 때만 재생합니다"
         },
         "cardPreview": {
             "cycleOnHover": "호버 시 예시 이미지 전환",
@@ -776,6 +777,11 @@
             "notReadable": "경로를 읽을 수 없습니다",
             "notWritable": "경로에 쓸 수 없습니다"
         },
+        "tagSortOrder": {
+            "title": "사용자 지정 태그 순서",
+            "description": "사용자 지정 태그 순서 정렬에 사용할 순서를 설정합니다. 태그를 쉼표나 줄 바꿈으로 구분하세요. 일치하는 태그가 없는 모델은 마지막에 표시됩니다. 이 설정은 다운로드 또는 정리 폴더에 영향을 주지 않습니다.",
+            "placeholder": "excellent, good, average, needs_review, untested"
+        },
         "priorityTags": {
             "title": "우선순위 태그",
             "description": "모델 유형별 태그 우선순위를 사용자 지정합니다(예: character, concept, style(toon|toon_style)).",
@@ -1047,6 +1053,9 @@
                 "usage": "사용 횟수",
                 "usageDesc": "많은 순",
                 "usageAsc": "적은 순",
+                "tagOrder": "사용자 지정 태그 순서",
+                "tagOrderAsc": "설정된 순서",
+                "tagOrderDesc": "설정된 역순",
                 "versionsCount": "로컬 버전 수",
                 "versionsCountDesc": "버전 수 많은 순",
                 "versionsCountAsc": "버전 수 적은 순",
@@ -1989,6 +1998,7 @@
                 "outside_roots": "라이브러리 루트 밖",
                 "missing_metadata": "메타데이터 없음",
                 "path_too_long": "대상 경로가 너무 김",
+                "category_root_changed": "카테고리 간 이동",
                 "target_exists": "대상이 이미 존재",
                 "planned_collision": "이동 계획 충돌",
                 "move_failed": "이동 실패",
@@ -2819,6 +2829,13 @@
             "promptFailed": "프롬프트 보내기 실패",
             "imageSourceMissing": "이미지 소스가 제공되지 않았습니다",
             "noImageTargets": "워크플로에 호환되는 이미지 대상이 없습니다.\nComfyUI에서 Load Image 노드를 마우스 오른쪽 버튼으로 클릭 → Mark as → Send Image Target",
+            "imageMarkerIgnored": "'{title}' 노드의 Send Image Target 마커를 무시했습니다: 이 노드에는 이미지 입력이 없습니다. 대신 다른 이미지 노드로 보냅니다.",
+            "imageTargetUnusable": "이미지 대상으로 표시된 '{title}' 노드는 이미지를 받을 수 없습니다: {reason}.\n해당 노드의 마커를 지우거나 Load Image 노드에 마커를 지정하세요.",
+            "imageTargetReasonUnavailable": "사용 가능한 이미지 입력이 없습니다",
+            "imageTargetReasonDisabled": "음소거되었거나 바이패스되었습니다",
+            "imageTargetReasonExcluded": "보내기 대상에서 제외되었습니다",
+            "imageTargetReasonOutputFolder": "ComfyUI의 input 폴더 대신 output 폴더에서 이미지를 불러옵니다",
+            "imageTargetReasonConnected": "이미지 입력이 다른 노드에 연결되어 있습니다",
             "imageSent": "이미지를 워크플로로 보냈습니다",
             "imageSendFailed": "이미지를 워크플로로 보내지 못했습니다: {message}",
             "imageSending": "이미지를 워크플로로 보내는 중...",
@@ -2999,6 +3016,39 @@
             "shown": "{time}에 표시",
             "dismissed": "{time}에 닫힘",
             "active": "활성"
+        }
+    },
+    "extension": {
+        "title": "LM Civitai Extension",
+        "headline": "CivitAI에서 LoRA Manager를 바로 사용하세요",
+        "description": "로컬 라이브러리와 다운로드 워크플로를 CivitAI 및 CivArchive에서 사용하세요.",
+        "shortDescription": "로컬 라이브러리 상태를 확인하고 CivitAI에서 모델, 레시피, 워크플로를 한 번의 클릭으로 다운로드하세요.",
+        "features": {
+            "libraryStatus": "로컬 라이브러리에 있는 모델과 버전을 한눈에 확인하세요.",
+            "oneClickDownloads": "모델, 레시피, 워크플로, 필수 구성 요소를 한 번의 클릭으로 다운로드하세요.",
+            "downloadQueue": "CivitAI를 떠나지 않고 병렬 다운로드와 다운로드 대기열을 관리하세요."
+        },
+        "status": {
+            "optional": "선택적 확장 기능",
+            "checking": "확인 중...",
+            "notDetected": "감지되지 않음",
+            "connected": "연결됨",
+            "connectedVersion": "연결됨 · v{version}",
+            "licenseInactive": "설치됨 · 서포터 라이선스 비활성화됨",
+            "updateRequired": "확장 기능 업데이트 필요"
+        },
+        "actions": {
+            "learnMore": "자세히 보기",
+            "installChrome": "Chrome용 설치",
+            "installFirefox": "Firefox용 설치",
+            "guide": "사용 안내서",
+            "supporter": "서포터 옵션 보기"
+        },
+        "trialNote": "이 선택적 확장 기능은 7일간 전체 기능 체험을 제공합니다. 계속 사용하려면 유효한 서포터 라이선스가 필요합니다. LoRA Manager의 핵심 기능에는 확장 기능이 필요하지 않습니다.",
+        "support": {
+            "title": "개발을 지원하고 LM Civitai Extension 잠금 해제",
+            "description": "서포터에게는 감사의 의미로 확장 기능 라이선스를 제공합니다. 모든 기능을 7일간 무료로 체험할 수 있으며, LoRA Manager의 핵심 기능은 그대로 유지됩니다.",
+            "action": "자세히 보기 및 설치"
         }
     },
     "support": {
@@ -3493,6 +3543,10 @@
             "refreshNow": "지금 새로고침",
             "refreshingIn": "새로고침까지",
             "seconds": "초"
+        },
+        "civitaiExtension": {
+            "title": "CivitAI에서 LoRA Manager 사용",
+            "content": "LM Civitai Extension을 사용해 이미 보유한 모델을 확인하고 모델, 레시피, 워크플로를 한 번의 클릭으로 다운로드하세요."
         },
         "communitySupport": {
             "title": "여러분의 지원으로 LoRA Manager가 계속 성장합니다 ❤️",

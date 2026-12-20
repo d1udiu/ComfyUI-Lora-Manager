@@ -412,6 +412,7 @@
             "videoSettings": "הגדרות וידאו",
             "cardPreview": "תצוגה מקדימה של כרטיסים",
             "layoutSettings": "הגדרות פריסה",
+            "sorting": "[TODO: Translate] Sorting",
             "licenseIcons": "סמלי רישיון",
             "misc": "שונות",
             "backup": "גיבויים",
@@ -484,8 +485,8 @@
             }
         },
         "videoSettings": {
-            "autoplayOnHover": "נגן וידאו אוטומטית בריחוף",
-            "autoplayOnHoverHelp": "נגן תצוגות מקדימות של וידאו רק בעת ריחוף מעליהן"
+            "autoplayVideoPreviews": "[TODO: Translate] Autoplay Video Thumbnails",
+            "autoplayVideoPreviewsHelp": "[TODO: Translate] Automatically play video thumbnails. When disabled, videos play only while hovering over them"
         },
         "cardPreview": {
             "cycleOnHover": "עבור בין תמונות דוגמה בריחוף",
@@ -776,6 +777,11 @@
             "notReadable": "הנתיב לא ניתן לקריאה",
             "notWritable": "הנתיב לא ניתן לכתיבה"
         },
+        "tagSortOrder": {
+            "title": "[TODO: Translate] Custom Tag Order",
+            "description": "[TODO: Translate] Set the order used by Custom Tag Order sorting. Separate tags with commas or new lines. Models without a matching tag appear last. This does not affect download or organization folders.",
+            "placeholder": "[TODO: Translate] excellent, good, average, needs_review, untested"
+        },
         "priorityTags": {
             "title": "תגיות עדיפות",
             "description": "התאם את סדר העדיפות של התגיות עבור כל סוג מודל (לדוגמה: character, concept, style(toon|toon_style))",
@@ -1047,6 +1053,9 @@
                 "usage": "מספר שימושים",
                 "usageDesc": "הכי הרבה",
                 "usageAsc": "הכי פחות",
+                "tagOrder": "[TODO: Translate] Custom Tag Order",
+                "tagOrderAsc": "[TODO: Translate] Configured order",
+                "tagOrderDesc": "[TODO: Translate] Reverse configured order",
                 "versionsCount": "גרסאות מקומיות",
                 "versionsCountDesc": "הכי הרבה גרסאות ראשונות",
                 "versionsCountAsc": "הכי מעט גרסאות ראשונות",
@@ -1989,6 +1998,7 @@
                 "outside_roots": "מחוץ לשורשי הספרייה",
                 "missing_metadata": "חסרים מטא-נתונים",
                 "path_too_long": "נתיב היעד ארוך מדי",
+                "category_root_changed": "[TODO: Translate] Cross-category move",
                 "target_exists": "היעד כבר קיים",
                 "planned_collision": "התנגשות בהעברות מתוכננות",
                 "move_failed": "ההעברה נכשלה",
@@ -2819,6 +2829,13 @@
             "promptFailed": "שליחת הפרומפט נכשלה",
             "imageSourceMissing": "לא סופק מקור תמונה",
             "noImageTargets": "אין יעדי תמונה תואמים ב-workflow.\nלחץ לחיצה ימנית על צומת Load Image ב-ComfyUI → Mark as → Send Image Target",
+            "imageMarkerIgnored": "הסימון Send Image Target בצומת «{title}» לא נלקח בחשבון: לצומת הזה אין כניסת תמונה. השליחה תופנה לצומת תמונה אחר.",
+            "imageTargetUnusable": "הצומת המסומן כיעד תמונה «{title}» אינו יכול לקבל תמונות: {reason}.\nהסר את הסימון מהצומת או סמן צומת Load Image.",
+            "imageTargetReasonUnavailable": "אין לו כניסת תמונה שמישה",
+            "imageTargetReasonDisabled": "הוא מושתק או עוקף",
+            "imageTargetReasonExcluded": "הוא מוחרג מיעדי השליחה",
+            "imageTargetReasonOutputFolder": "הוא טוען תמונות מתיקיית output של ComfyUI במקום מתיקיית input",
+            "imageTargetReasonConnected": "כניסת התמונה שלו מחוברת לצומת אחר",
             "imageSent": "התמונה נשלחה אל workflow",
             "imageSendFailed": "שליחת התמונה אל workflow נכשלה: {message}",
             "imageSending": "שולח את התמונה אל workflow...",
@@ -2999,6 +3016,39 @@
             "shown": "הוצג {time}",
             "dismissed": "הוסר {time}",
             "active": "פעיל"
+        }
+    },
+    "extension": {
+        "title": "[TODO: Translate] LM Civitai Extension",
+        "headline": "[TODO: Translate] Use LoRA Manager directly on CivitAI",
+        "description": "[TODO: Translate] Bring your local library and download workflow to CivitAI and CivArchive.",
+        "shortDescription": "[TODO: Translate] See local library status and download models, recipes, and workflows from CivitAI with one click.",
+        "features": {
+            "libraryStatus": "[TODO: Translate] See at a glance which models and versions are already in your local library.",
+            "oneClickDownloads": "[TODO: Translate] Download models, recipes, workflows, and Required Components with one click.",
+            "downloadQueue": "[TODO: Translate] Manage parallel downloads and your queue without leaving CivitAI."
+        },
+        "status": {
+            "optional": "[TODO: Translate] Optional extension",
+            "checking": "[TODO: Translate] Checking...",
+            "notDetected": "[TODO: Translate] Not detected",
+            "connected": "[TODO: Translate] Connected",
+            "connectedVersion": "[TODO: Translate] Connected · v{version}",
+            "licenseInactive": "[TODO: Translate] Installed · Supporter license inactive",
+            "updateRequired": "[TODO: Translate] Extension update required"
+        },
+        "actions": {
+            "learnMore": "[TODO: Translate] Learn more",
+            "installChrome": "[TODO: Translate] Install for Chrome",
+            "installFirefox": "[TODO: Translate] Install for Firefox",
+            "guide": "[TODO: Translate] User guide",
+            "supporter": "[TODO: Translate] View supporter options"
+        },
+        "trialNote": "[TODO: Translate] This optional extension includes a 7-day full-feature trial. Continued use requires a valid Supporter license. LoRA Manager's core features do not require the extension.",
+        "support": {
+            "title": "[TODO: Translate] Support development and unlock LM Civitai Extension",
+            "description": "[TODO: Translate] Supporters receive an extension license as a thank-you. Try all features free for 7 days, with no changes to LoRA Manager's core features.",
+            "action": "[TODO: Translate] Learn more & install"
         }
     },
     "support": {
@@ -3493,6 +3543,10 @@
             "refreshNow": "רענן כעת",
             "refreshingIn": "מרענן בעוד",
             "seconds": "שניות"
+        },
+        "civitaiExtension": {
+            "title": "[TODO: Translate] Bring LoRA Manager to CivitAI",
+            "content": "[TODO: Translate] See which models you already own and download models, recipes, and workflows with one click using LM Civitai Extension."
         },
         "communitySupport": {
             "title": "תמכו בהמשך פיתוח LoRA Manager ❤️",

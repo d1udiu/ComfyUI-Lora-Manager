@@ -412,6 +412,7 @@
             "videoSettings": "视频设置",
             "cardPreview": "卡片预览",
             "layoutSettings": "布局设置",
+            "sorting": "排序",
             "licenseIcons": "许可协议图标",
             "misc": "其他",
             "backup": "备份",
@@ -484,8 +485,8 @@
             }
         },
         "videoSettings": {
-            "autoplayOnHover": "悬停时自动播放视频",
-            "autoplayOnHoverHelp": "仅在悬停时播放视频预览"
+            "autoplayVideoPreviews": "自动播放视频缩略图",
+            "autoplayVideoPreviewsHelp": "自动播放视频缩略图；关闭后，仅在鼠标悬停时播放视频"
         },
         "cardPreview": {
             "cycleOnHover": "悬停时轮播示例图片",
@@ -776,6 +777,11 @@
             "notReadable": "路径不可读",
             "notWritable": "路径不可写"
         },
+        "tagSortOrder": {
+            "title": "自定义标签顺序",
+            "description": "设置自定义标签排序所用的顺序。用逗号或换行分隔标签。没有匹配标签的模型排在最后。此设置不会影响下载或整理文件夹。",
+            "placeholder": "excellent, good, average, needs_review, untested"
+        },
         "priorityTags": {
             "title": "优先标签",
             "description": "为每种模型类型自定义标签优先级顺序 (例如: character, concept, style(toon|toon_style))",
@@ -1047,6 +1053,9 @@
                 "usage": "使用次数",
                 "usageDesc": "最多",
                 "usageAsc": "最少",
+                "tagOrder": "自定义标签顺序",
+                "tagOrderAsc": "配置顺序",
+                "tagOrderDesc": "配置顺序（反向）",
                 "versionsCount": "本地版本数",
                 "versionsCountDesc": "版本数从多到少",
                 "versionsCountAsc": "版本数从少到多",
@@ -1989,6 +1998,7 @@
                 "outside_roots": "库根目录之外",
                 "missing_metadata": "缺少元数据",
                 "path_too_long": "目标路径过长",
+                "category_root_changed": "跨类别移动",
                 "target_exists": "目标已存在",
                 "planned_collision": "计划移动冲突",
                 "move_failed": "移动失败",
@@ -2819,6 +2829,13 @@
             "promptFailed": "提示词发送失败",
             "imageSourceMissing": "未提供图片来源",
             "noImageTargets": "工作流中没有兼容的图片目标节点。\n在 ComfyUI 中右键 Load Image 节点 → Mark as → Send Image Target",
+            "imageMarkerIgnored": "已忽略节点“{title}”上的 Send Image Target 标记：该节点没有图片输入。将改为发送到其他图片节点。",
+            "imageTargetUnusable": "被标记为图片目标的节点“{title}”无法接收图片：{reason}。\n请清除该节点的标记，或标记一个 Load Image 节点。",
+            "imageTargetReasonUnavailable": "它没有可用的图片输入",
+            "imageTargetReasonDisabled": "它已静音或已绕过",
+            "imageTargetReasonExcluded": "它已被排除在发送目标之外",
+            "imageTargetReasonOutputFolder": "它从 ComfyUI 的 output 文件夹而不是 input 文件夹加载图片",
+            "imageTargetReasonConnected": "它的图片输入已连接到另一个节点",
             "imageSent": "图片已发送到工作流",
             "imageSendFailed": "发送图片到工作流失败：{message}",
             "imageSending": "正在发送图片到工作流...",
@@ -2999,6 +3016,39 @@
             "shown": "{time} 显示",
             "dismissed": "{time} 关闭",
             "active": "仍在显示"
+        }
+    },
+    "extension": {
+        "title": "LM Civitai Extension",
+        "headline": "在 CivitAI 上直接使用 LoRA Manager",
+        "description": "将你的本地模型库和下载工作流带到 CivitAI 与 CivArchive。",
+        "shortDescription": "查看本地模型库状态，并从 CivitAI 一键下载模型、配方和工作流。",
+        "features": {
+            "libraryStatus": "一目了然地查看本地模型库中已有哪些模型和版本。",
+            "oneClickDownloads": "一键下载模型、配方、工作流和必需组件。",
+            "downloadQueue": "无需离开 CivitAI 即可管理并行下载和下载队列。"
+        },
+        "status": {
+            "optional": "可选扩展",
+            "checking": "正在检查...",
+            "notDetected": "未检测到",
+            "connected": "已连接",
+            "connectedVersion": "已连接 · v{version}",
+            "licenseInactive": "已安装 · 支持者许可证未激活",
+            "updateRequired": "需要更新扩展"
+        },
+        "actions": {
+            "learnMore": "了解更多",
+            "installChrome": "安装 Chrome 扩展",
+            "installFirefox": "安装 Firefox 扩展",
+            "guide": "使用指南",
+            "supporter": "查看支持者选项"
+        },
+        "trialNote": "此可选扩展提供 7 天全功能试用。继续使用需要有效的支持者许可证。LoRA Manager 的核心功能不依赖此扩展。",
+        "support": {
+            "title": "支持开发并解锁 LM Civitai Extension",
+            "description": "支持者将获得扩展许可证作为感谢。你可以免费试用全部功能 7 天，LoRA Manager 的核心功能不受影响。",
+            "action": "了解详情并安装"
         }
     },
     "support": {
@@ -3493,6 +3543,10 @@
             "refreshNow": "立即刷新",
             "refreshingIn": "将在",
             "seconds": "秒后刷新"
+        },
+        "civitaiExtension": {
+            "title": "在 CivitAI 上使用 LoRA Manager",
+            "content": "使用 LM Civitai Extension 查看你已拥有的模型，并一键下载模型、配方和工作流。"
         },
         "communitySupport": {
             "title": "LM 浏览器插件限时优惠 ⚡",

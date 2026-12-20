@@ -19,7 +19,7 @@ from .utils.cache_paths import CacheType, get_cache_file_path, get_legacy_cache_
 from .utils.constants import (
     OTHER_MODEL_FOLDER_SUBTYPES,
 )
-from .utils.root_paths import normalize_root_identity
+from .utils.root_paths import is_same_or_child_path, normalize_root_identity
 from .utils.settings_paths import (
     ensure_settings_file,
     get_settings_dir,
@@ -962,10 +962,7 @@ class Config:
         # Check if the path is contained in any mapped target path
         for target_path, link_path in self._path_mappings.items():
             # Match whole path components to avoid prefix collisions (e.g., /a/b vs /a/bc)
-            if normalized_path == target_path:
-                return link_path
-
-            if normalized_path.startswith(target_path + "/"):
+            if is_same_or_child_path(normalized_path, target_path, separator="/"):
                 # If the path starts with the target path, replace with link path
                 mapped_path = normalized_path.replace(target_path, link_path, 1)
                 return mapped_path
@@ -977,10 +974,7 @@ class Config:
         # Check if the path is contained in any mapped target path
         for target_path, link_path_mapped in self._path_mappings.items():
             # Match whole path components
-            if normalized_link == link_path_mapped:
-                return target_path
-
-            if normalized_link.startswith(link_path_mapped + "/"):
+            if is_same_or_child_path(normalized_link, link_path_mapped, separator="/"):
                 # If the path starts with the link path, replace with actual path
                 mapped_path = normalized_link.replace(link_path_mapped, target_path, 1)
                 return mapped_path
@@ -1976,7 +1970,7 @@ class Config:
         candidate_str = os.path.normcase(str(candidate))
         for root in self._preview_root_paths:
             root_str = os.path.normcase(str(root))
-            if candidate_str == root_str or candidate_str.startswith(root_str + os.sep):
+            if is_same_or_child_path(candidate_str, root_str):
                 return True
 
         logger.debug(
@@ -2015,7 +2009,7 @@ class Config:
             candidate_str = os.path.normcase(os.path.abspath(str(path)))
             for root in self._preview_root_paths:
                 root_str = os.path.normcase(os.path.abspath(str(root)))
-                if candidate_str == root_str or candidate_str.startswith(root_str + os.sep):
+                if is_same_or_child_path(candidate_str, root_str):
                     return True
             return False
 

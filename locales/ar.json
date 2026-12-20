@@ -412,6 +412,7 @@
             "videoSettings": "إعدادات الفيديو",
             "cardPreview": "معاينة البطاقة",
             "layoutSettings": "إعدادات التخطيط",
+            "sorting": "[TODO: Translate] Sorting",
             "licenseIcons": "أيقونات الترخيص",
             "misc": "متفرقات",
             "backup": "النسخ الاحتياطية",
@@ -484,8 +485,8 @@
             }
         },
         "videoSettings": {
-            "autoplayOnHover": "تشغيل مقاطع الفيديو تلقائيًا عند التمرير",
-            "autoplayOnHoverHelp": "تشغيل معاينات الفيديو فقط عند تمرير المؤشر فوقها"
+            "autoplayVideoPreviews": "[TODO: Translate] Autoplay Video Thumbnails",
+            "autoplayVideoPreviewsHelp": "[TODO: Translate] Automatically play video thumbnails. When disabled, videos play only while hovering over them"
         },
         "cardPreview": {
             "cycleOnHover": "التبديل بين صور الأمثلة عند التمرير فوق البطاقة",
@@ -776,6 +777,11 @@
             "notReadable": "المسار غير قابل للقراءة",
             "notWritable": "المسار غير قابل للكتابة"
         },
+        "tagSortOrder": {
+            "title": "[TODO: Translate] Custom Tag Order",
+            "description": "[TODO: Translate] Set the order used by Custom Tag Order sorting. Separate tags with commas or new lines. Models without a matching tag appear last. This does not affect download or organization folders.",
+            "placeholder": "[TODO: Translate] excellent, good, average, needs_review, untested"
+        },
         "priorityTags": {
             "title": "الوسوم ذات الأولوية",
             "description": "خصّص ترتيب أولوية الوسوم لكل نوع نموذج (مثال: character, concept, style(toon|toon_style))",
@@ -1047,6 +1053,9 @@
                 "usage": "عدد مرات الاستخدام",
                 "usageDesc": "الأكثر",
                 "usageAsc": "الأقل",
+                "tagOrder": "[TODO: Translate] Custom Tag Order",
+                "tagOrderAsc": "[TODO: Translate] Configured order",
+                "tagOrderDesc": "[TODO: Translate] Reverse configured order",
                 "versionsCount": "الإصدارات المحلية",
                 "versionsCountDesc": "الأكثر إصدارات أولاً",
                 "versionsCountAsc": "الأقل إصدارات أولاً",
@@ -1989,6 +1998,7 @@
                 "outside_roots": "خارج المجلدات الجذرية للمكتبة",
                 "missing_metadata": "البيانات الوصفية مفقودة",
                 "path_too_long": "المسار الهدف طويل جدًا",
+                "category_root_changed": "[TODO: Translate] Cross-category move",
                 "target_exists": "الهدف موجود بالفعل",
                 "planned_collision": "تعارض في عملية النقل المخطّطة",
                 "move_failed": "فشل النقل",
@@ -2819,6 +2829,13 @@
             "promptFailed": "فشل إرسال الموجّه",
             "imageSourceMissing": "لم يتم توفير مصدر للصورة",
             "noImageTargets": "لا توجد أهداف صور متوافقة في Workflow.\nانقر بالزر الأيمن على عقدة Load Image في ComfyUI > Mark as > Send Image Target",
+            "imageMarkerIgnored": "[TODO: Translate] Ignored the Send Image Target marker on \"{title}\": the node has no image input. Sending to another image node instead.",
+            "imageTargetUnusable": "[TODO: Translate] The node marked as image target \"{title}\" cannot receive images: {reason}.\nClear the marker on that node or mark a Load Image node.",
+            "imageTargetReasonUnavailable": "[TODO: Translate] it has no usable image input",
+            "imageTargetReasonDisabled": "[TODO: Translate] it is muted or bypassed",
+            "imageTargetReasonExcluded": "[TODO: Translate] it is excluded from send targets",
+            "imageTargetReasonOutputFolder": "[TODO: Translate] it loads images from ComfyUI's output folder instead of input",
+            "imageTargetReasonConnected": "[TODO: Translate] its image input is connected to another node",
             "imageSent": "تم إرسال الصورة إلى Workflow",
             "imageSendFailed": "فشل إرسال الصورة إلى Workflow: {message}",
             "imageSending": "جارٍ إرسال الصورة إلى Workflow...",
@@ -2999,6 +3016,39 @@
             "shown": "عُرضت {time}",
             "dismissed": "أُخفيت {time}",
             "active": "نشطة"
+        }
+    },
+    "extension": {
+        "title": "[TODO: Translate] LM Civitai Extension",
+        "headline": "[TODO: Translate] Use LoRA Manager directly on CivitAI",
+        "description": "[TODO: Translate] Bring your local library and download workflow to CivitAI and CivArchive.",
+        "shortDescription": "[TODO: Translate] See local library status and download models, recipes, and workflows from CivitAI with one click.",
+        "features": {
+            "libraryStatus": "[TODO: Translate] See at a glance which models and versions are already in your local library.",
+            "oneClickDownloads": "[TODO: Translate] Download models, recipes, workflows, and Required Components with one click.",
+            "downloadQueue": "[TODO: Translate] Manage parallel downloads and your queue without leaving CivitAI."
+        },
+        "status": {
+            "optional": "[TODO: Translate] Optional extension",
+            "checking": "[TODO: Translate] Checking...",
+            "notDetected": "[TODO: Translate] Not detected",
+            "connected": "[TODO: Translate] Connected",
+            "connectedVersion": "[TODO: Translate] Connected · v{version}",
+            "licenseInactive": "[TODO: Translate] Installed · Supporter license inactive",
+            "updateRequired": "[TODO: Translate] Extension update required"
+        },
+        "actions": {
+            "learnMore": "[TODO: Translate] Learn more",
+            "installChrome": "[TODO: Translate] Install for Chrome",
+            "installFirefox": "[TODO: Translate] Install for Firefox",
+            "guide": "[TODO: Translate] User guide",
+            "supporter": "[TODO: Translate] View supporter options"
+        },
+        "trialNote": "[TODO: Translate] This optional extension includes a 7-day full-feature trial. Continued use requires a valid Supporter license. LoRA Manager's core features do not require the extension.",
+        "support": {
+            "title": "[TODO: Translate] Support development and unlock LM Civitai Extension",
+            "description": "[TODO: Translate] Supporters receive an extension license as a thank-you. Try all features free for 7 days, with no changes to LoRA Manager's core features.",
+            "action": "[TODO: Translate] Learn more & install"
         }
     },
     "support": {
@@ -3493,6 +3543,10 @@
             "refreshNow": "تحديث الآن",
             "refreshingIn": "التحديث خلال",
             "seconds": "ثانية"
+        },
+        "civitaiExtension": {
+            "title": "[TODO: Translate] Bring LoRA Manager to CivitAI",
+            "content": "[TODO: Translate] See which models you already own and download models, recipes, and workflows with one click using LM Civitai Extension."
         },
         "communitySupport": {
             "title": "حافظ على ازدهار LoRA Manager بدعمك ❤️",

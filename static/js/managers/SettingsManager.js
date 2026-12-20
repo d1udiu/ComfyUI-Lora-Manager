@@ -20,6 +20,7 @@ import { bannerService } from './BannerService.js';
 import { directoryPickerModal } from '../components/DirectoryPickerModal.js';
 import { showSidecarMigrationSummary } from '../components/SidecarMigrationSummaryModal.js';
 import { environmentPanel } from '../components/EnvironmentPanel.js';
+import { extensionPromoManager } from './ExtensionPromoManager.js';
 import { openComfyUISettings as requestComfyUISettings } from '../utils/comfySettingsNavigation.js';
 import { isSameRoot, resolveRootSelection } from '../utils/rootPaths.js';
 
@@ -298,8 +299,7 @@ export class SettingsManager {
     }
 
     normalizeDownloadSkipBaseModels(value) {
-        const allowed = new Set(this.getAvailableDownloadSkipBaseModels());
-        return this.normalizePatternList(value).filter(model => allowed.has(model));
+        return this.normalizePatternList(value);
     }
 
     normalizeDownloadRootRules(value) {
@@ -591,7 +591,7 @@ export class SettingsManager {
         if (downloadSkipBaseModelsContainer) {
             downloadSkipBaseModelsContainer.addEventListener('change', (event) => {
                 if (event.target instanceof HTMLInputElement && event.target.name === 'downloadSkipBaseModel') {
-                    this.saveDownloadSkipBaseModels();
+                    this.saveDownloadSkipBaseModels(event.target.value, event.target.checked);
                 }
             });
         }
@@ -657,6 +657,7 @@ export class SettingsManager {
 
                 if (sectionId === 'about') {
                     environmentPanel.ensureLoaded();
+                    extensionPromoManager.refreshStatus();
                 }
             });
         });
@@ -1212,10 +1213,10 @@ export class SettingsManager {
         }
         this.setDownloadSkipBaseModelsPanelOpen(false);
 
-        // Set video autoplay on hover setting
-        const autoplayOnHoverCheckbox = document.getElementById('autoplayOnHover');
-        if (autoplayOnHoverCheckbox) {
-            autoplayOnHoverCheckbox.checked = state.global.settings.autoplay_on_hover || false;
+        // Set video thumbnail autoplay setting
+        const autoplayVideoPreviewsCheckbox = document.getElementById('autoplayVideoPreviews');
+        if (autoplayVideoPreviewsCheckbox) {
+            autoplayVideoPreviewsCheckbox.checked = state.global.settings.autoplay_video_previews || false;
         }
 
         // Set card preview cycling settings
@@ -1360,6 +1361,9 @@ export class SettingsManager {
         // Load download filename templates
         this.loadFilenameTemplates();
 
+        // Load custom tag sort order
+        this.loadTagSortOrderSettings();
+
         // Load priority tag settings
         this.loadPriorityTagSettings();
 
@@ -1498,6 +1502,13 @@ export class SettingsManager {
             textarea.addEventListener('blur', () => this.handlePriorityTagSave(modelType));
             textarea.addEventListener('keydown', (event) => this.handlePriorityTagKeyDown(event, modelType));
         });
+    }
+
+    loadTagSortOrderSettings() {
+        const input = document.getElementById('tagSortOrderInput');
+        if (input) {
+            input.value = state.global.settings.tag_sort_order || '';
+        }
     }
 
     loadPriorityTagSettings() {
@@ -4542,23 +4553,29 @@ export class SettingsManager {
             state.global.settings.download_skip_base_models
         );
         const selected = new Set(selectedValues);
-        const options = this.getAvailableDownloadSkipBaseModels();
+        const options = [...new Set([
+            ...this.getAvailableDownloadSkipBaseModels(),
+            ...selectedValues,
+        ])].sort();
         const query = (searchInput?.value || '').trim().toLowerCase();
         const filteredOptions = query
             ? options.filter((baseModel) => baseModel.toLowerCase().includes(query))
             : options;
 
-        container.innerHTML = filteredOptions.map((baseModel) => `
-            <label class="base-model-skip-option">
-                <input
-                    type="checkbox"
-                    name="downloadSkipBaseModel"
-                    value="${baseModel}"
-                    ${selected.has(baseModel) ? 'checked' : ''}
-                >
-                <span>${baseModel}</span>
-            </label>
-        `).join('');
+        container.innerHTML = '';
+        filteredOptions.forEach((baseModel) => {
+            const label = document.createElement('label');
+            label.className = 'base-model-skip-option';
+            const input = document.createElement('input');
+            input.type = 'checkbox';
+            input.name = 'downloadSkipBaseModel';
+            input.value = baseModel;
+            input.checked = selected.has(baseModel);
+            const text = document.createElement('span');
+            text.textContent = baseModel;
+            label.append(input, text);
+            container.appendChild(label);
+        });
 
         if (emptyState) {
             emptyState.hidden = filteredOptions.length > 0;
@@ -4628,16 +4645,19 @@ export class SettingsManager {
         this.setDownloadSkipBaseModelsPanelOpen(panel.hidden);
     }
 
-    async saveDownloadSkipBaseModels() {
+    async saveDownloadSkipBaseModels(baseModel, checked) {
         const container = document.getElementById('downloadSkipBaseModelsContainer');
         const errorElement = document.getElementById('downloadSkipBaseModelsError');
         if (!container) return;
 
-        const selected = Array.from(
-            container.querySelectorAll('input[name="downloadSkipBaseModel"]:checked')
-        ).map((input) => input.value);
-        const normalized = this.normalizeDownloadSkipBaseModels(selected);
         const current = this.normalizeDownloadSkipBaseModels(state.global.settings.download_skip_base_models);
+        const selected = new Set(current);
+        if (checked) {
+            selected.add(baseModel);
+        } else {
+            selected.delete(baseModel);
+        }
+        const normalized = this.normalizeDownloadSkipBaseModels([...selected]);
 
         if (normalized.join('|') === current.join('|')) {
             if (errorElement) {
@@ -5769,9 +5789,9 @@ export class SettingsManager {
         document.documentElement.style.setProperty('--card-blur-amount', `${cardBlurAmount}px`);
 
         // Apply autoplay setting to existing videos in card previews
-        const autoplayOnHover = state.global.settings.autoplay_on_hover;
+        const autoplayVideoPreviews = state.global.settings.autoplay_video_previews;
         document.querySelectorAll('.card-preview video').forEach(video => {
-            configureModelCardVideo(video, autoplayOnHover);
+            configureModelCardVideo(video, autoplayVideoPreviews);
         });
 
         // Apply display density class to grid

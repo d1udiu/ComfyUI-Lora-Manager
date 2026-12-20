@@ -17,7 +17,7 @@
     <!-- Video Settings -->
     <div class="settings-subsection">
         {{ sm.subsection_header('settings.sections.videoSettings') }}
-        {{ sm.setting_toggle('autoplayOnHover', 'autoplay_on_hover', 'settings.videoSettings.autoplayOnHover', 'settings.videoSettings.autoplayOnHoverHelp') }}
+        {{ sm.setting_toggle('autoplayVideoPreviews', 'autoplay_video_previews', 'settings.videoSettings.autoplayVideoPreviews', 'settings.videoSettings.autoplayVideoPreviewsHelp') }}
     </div>
 
     <!-- Card Preview -->
@@ -147,6 +147,28 @@
             ('example_images', 'settings.layoutSettings.modelCardFooterActionOptions.exampleImages'),
             ('replace_preview', 'settings.layoutSettings.modelCardFooterActionOptions.replacePreview'),
         ], 'settings.layoutSettings.modelCardFooterActionHelp') }}
+    </div>
+
+    <!-- Sorting -->
+    <div class="settings-subsection">
+        {{ sm.subsection_header('settings.sections.sorting') }}
+        <div class="setting-item">
+            <div class="setting-row">
+                <div class="setting-info">
+                    <label for="tagSortOrderInput">
+                        {{ t('settings.tagSortOrder.title') }}
+                        <i class="fas fa-info-circle info-icon" data-tooltip="{{ t('settings.tagSortOrder.description') }}"></i>
+                    </label>
+                </div>
+            </div>
+            <textarea
+                id="tagSortOrderInput"
+                class="priority-tags-input"
+                placeholder="{{ t('settings.tagSortOrder.placeholder') }}"
+                onblur="settingsManager.saveInputSetting('tagSortOrderInput', 'tag_sort_order')"
+                onkeydown="if(event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); this.blur(); }"
+            ></textarea>
+        </div>
     </div>
 
     <!-- License Icons -->

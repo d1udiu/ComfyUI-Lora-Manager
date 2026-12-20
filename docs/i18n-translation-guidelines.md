@@ -365,7 +365,7 @@ predate this policy.
 > **Status (2026-11, auto-organize preview):** the bulk auto-organize flow gained a dry-run
 > preview dialog (`modals.autoOrganizePreview.*`, 44 keys: the scope line, three stat cards,
 > the Moves / Skipped / Issues tabs with search and pagination, the organization-rule line,
-> and the nine skip-reason chips). It shipped as `[TODO: Translate]` in all 9 locales and is
+> and the ten skip-reason chips). It shipped as `[TODO: Translate]` in all 9 locales and is
 > now translated in the same pass (renderings in §2, "Auto-organize preview feature"). Two
 > source strings were fixed while translating: `loadingTitle` and `searchPlaceholder` used
 > U+2026 `…`, which violates R7, so `en.json` now uses ASCII `...` (the call-site fallbacks in
@@ -508,6 +508,18 @@ predate this policy.
 > Les modèles déplacés dans cette racine sont classés comme {type}. · In dieses Stammverzeichnis
 > verschobene Modelle werden als {type} eingestuft. · Los modelos movidos a esta raíz se
 > clasifican como {type}. · Модели, перемещённые в эту корневую папку, классифицируются как {type}.
+
+> **Status (2026-12, ComfyUI hook stage schedules):** Create Hook LoRA's native stage-schedule
+> editor added 38 keys across `stage.*` (20), `infoCard.stages.*` / `infoCard.tabStages` (9), and
+> the `widget.*Stage*` / `widget.stages*` group (9) in the ComfyUI widget catalogs. All eight
+> non-English catalogs (de, es, fr, ja, ko, ru, zh-CN, zh-TW) are translated. **Stage** is
+> 阶段 · 階段 · ステージ · 스테이지 · étape · Stufe · etapa · этап; **stage schedule** is
+> 阶段调度 · 階段排程 · ステージスケジュール · 스테이지 스케줄 · planification des étapes ·
+> Stufenplan · programación de etapas · план этапов. The warning's "the Loader" uses each
+> locale's existing LoRA node noun (LoRA 加载器 · LoRA 載入器 · LoRA ローダー · LoRA 불러오기 ·
+> Chargeur LoRA · LoRA-Loader · Cargador de LoRA · Загрузчик LoRA). No `[TODO: Translate]`
+> placeholder remains in these keys; unrelated pre-existing placeholders such as
+> `widget.samplingProgress` are unchanged.
 
 ---
 
@@ -1155,6 +1167,7 @@ The interval options keep the locale's unit notation ("2 s" in the Latin locales
 | Term | Rendering |
 |---|---|
 | Card Preview (section title) | zh-CN 卡片预览 · zh-TW 卡片預覽 · ja カードプレビュー · ko 카드 미리보기 · fr Aperçu des cartes · de Kartenvorschau · es Vista previa de tarjeta · ru Превью карточек · he תצוגה מקדימה של כרטיסים |
+| Video thumbnails (autoplay setting) | zh-CN 视频缩略图 · zh-TW 影片縮圖 · ja 動画プレビュー · ko 비디오 미리보기 · fr aperçus vidéo · de Video-Vorschauen · es vistas previas de video · ru превью видео |
 | Cycle Example Images on Hover | zh-CN 悬停时轮播示例图片 · zh-TW 滑鼠懸停時輪播範例圖片 · ja ホバー時に例画像を切り替え · ko 호버 시 예시 이미지 전환 · fr Faire défiler les images d'exemple au survol · de Beispielbilder bei Hover durchblättern · es Cambiar imágenes de ejemplo al pasar el ratón · ru Переключать примеры изображений при наведении · he עבור בין תמונות דוגמה בריחוף |
 | Cycle Interval | zh-CN 轮播间隔 · zh-TW 輪播間隔 · ja 切り替え間隔 · ko 전환 간격 · fr Intervalle de défilement · de Wechselintervall · es Intervalo de cambio · ru Интервал переключения · he מרווח החלפה |
 | interval options (fast / normal / relaxed) | zh-CN 快 / 正常 / 舒缓 · zh-TW 快 / 正常 / 舒緩 · ja 速い / 標準 / のんびり · ko 빠름 / 보통 / 느긋함 · fr Rapide / Normal / Posé · de Schnell / Normal / Gemächlich · es Rápido / Normal / Pausado · ru Быстрый / Обычный / Неспешный · he מהיר / רגיל / נינוח |
@@ -1426,8 +1439,9 @@ auto-organize from `settings.sections.autoOrganize` / `loras.bulkOperations.auto
 | `movesTab` ("Moves") | zh-CN 移动 · zh-TW 移動 · ja 移動 · ko 이동 · fr Déplacements · de Verschiebungen · es Movimientos · ru Перемещения · he העברות |
 | "planned move collision" (reason chip) | zh-CN 计划移动冲突 · zh-TW 計畫移動衝突 · ja 移動計画の衝突 · ko 이동 계획 충돌 · fr Collision de déplacements prévus · de Kollision geplanter Verschiebungen · es Colisión de movimientos previstos · ru Конфликт запланированных перемещений · he התנגשות בהעברות מתוכננות |
 | "outside library roots" (reason chip) | zh-CN 库根目录之外 · zh-TW 模型庫根目錄之外 · ja ライブラリルート外 · ko 라이브러리 루트 밖 · fr En dehors des racines de la bibliothèque · de Außerhalb der Bibliotheks-Stammverzeichnisse · es Fuera de las raíces de la biblioteca · ru Вне корней библиотеки · he מחוץ לשורשי הספרייה |
+| "cross-category move" (reason chip) | zh-CN 跨类别移动 · zh-TW 跨類別移動 · ja カテゴリ間の移動 · ko 카테고리 간 이동 · fr Déplacement entre catégories · de Kategorieübergreifende Verschiebung · es Movimiento entre categorías · ru Перемещение между категориями |
 
-- The nine `reasons.*` chips are **fragments, not sentences**: they sit next to the model name
+- The ten `reasons.*` chips are **fragments, not sentences**: they sit next to the model name
   in a small badge, so no locale adds a trailing period and each keeps the source's short
   phrasing (`already_organized` reuses the locale's own "organized" verb).
 - `pageStatus` keeps the source's en dash (`{from}–{to} of {total}`) but the locale's own "N of
@@ -1563,6 +1577,25 @@ in each locale (zh-CN 步数/采样器/调度器, zh-TW 步數/取樣器/排程�
 - The status line under the header is a fragment, not a sentence (`customSaved` holds
   "this model's metadata" with the §5 metadata noun). `saving` is the button's busy label and
   keeps the ASCII `...` of `common.status.loading`.
+
+### Browser extension promotion
+
+The permanent About/Support entries and shared introduction dialog promote the optional
+**LM Civitai Extension**. The product name stays byte-identical in every locale, while the
+site brand in surrounding prose is **CivitAI**. Recipe and Workflow follow the established
+per-locale terms above. The trial note must retain all three facts: the 7-day full-feature
+trial, the valid Supporter license required for continued use, and LoRA Manager's core
+features not requiring the extension.
+
+| Term | Rendering |
+|---|---|
+| extension (browser companion) | zh-CN 扩展 · zh-TW 擴充功能 · ja 拡張機能 · ko 확장 기능 · fr extension · de Erweiterung · es extensión · ru расширение |
+| Supporter license | zh-CN 支持者许可证 · zh-TW 支持者授權 · ja サポーターライセンス · ko 서포터 라이선스 · fr licence Supporter · de Supporter-Lizenz · es licencia de Supporter · ru лицензия Supporter |
+| Required Components | zh-CN 必需组件 · zh-TW 必要元件 · ja 必須コンポーネント · ko 필수 구성 요소 · fr composants requis · de erforderliche Komponenten · es componentes necesarios · ru необходимые компоненты |
+| download queue | zh-CN 下载队列 · zh-TW 下載佇列 · ja ダウンロードキュー · ko 다운로드 대기열 · fr file d’attente de téléchargement · de Download-Warteschlange · es cola de descargas · ru очередь загрузок |
+
+`connectedVersion` preserves `{version}` verbatim and the ` · v` separator. Statuses such as
+French/Spanish *Connectée* and *Installée* agree with the feminine noun for extension.
 
 ### Trigger-word glosses (ComfyUI tag widget)
 

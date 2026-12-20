@@ -412,6 +412,7 @@
             "videoSettings": "Paramètres vidéo",
             "cardPreview": "Aperçu des cartes",
             "layoutSettings": "Paramètres d'affichage",
+            "sorting": "Tri",
             "licenseIcons": "Icônes de licence",
             "misc": "Divers",
             "backup": "Sauvegardes",
@@ -484,8 +485,8 @@
             }
         },
         "videoSettings": {
-            "autoplayOnHover": "Lecture automatique vidéo au survol",
-            "autoplayOnHoverHelp": "Lire les aperçus vidéo uniquement lors du survol"
+            "autoplayVideoPreviews": "Lecture automatique des aperçus vidéo",
+            "autoplayVideoPreviewsHelp": "Lire automatiquement les aperçus vidéo. Lorsque cette option est désactivée, les vidéos sont lues uniquement lors du survol"
         },
         "cardPreview": {
             "cycleOnHover": "Faire défiler les images d'exemple au survol",
@@ -776,6 +777,11 @@
             "notReadable": "Le chemin n’est pas lisible",
             "notWritable": "Le chemin n’est pas accessible en écriture"
         },
+        "tagSortOrder": {
+            "title": "Ordre personnalisé des tags",
+            "description": "Définissez l’ordre utilisé par le tri Ordre personnalisé des tags. Séparez les tags par des virgules ou des sauts de ligne. Les modèles sans tag correspondant apparaissent en dernier. Ce paramètre n’affecte pas les dossiers de téléchargement ou d’organisation.",
+            "placeholder": "excellent, good, average, needs_review, untested"
+        },
         "priorityTags": {
             "title": "Tags prioritaires",
             "description": "Personnalisez l'ordre de priorité des tags pour chaque type de modèle (par ex. : character, concept, style(toon|toon_style))",
@@ -1047,6 +1053,9 @@
                 "usage": "Nombre d'utilisations",
                 "usageDesc": "Plus",
                 "usageAsc": "Moins",
+                "tagOrder": "Ordre personnalisé des tags",
+                "tagOrderAsc": "Ordre configuré",
+                "tagOrderDesc": "Ordre configuré inverse",
                 "versionsCount": "Versions locales",
                 "versionsCountDesc": "Plus de versions d'abord",
                 "versionsCountAsc": "Moins de versions d'abord",
@@ -1989,6 +1998,7 @@
                 "outside_roots": "En dehors des racines de la bibliothèque",
                 "missing_metadata": "Métadonnées manquantes",
                 "path_too_long": "Chemin cible trop long",
+                "category_root_changed": "Déplacement entre catégories",
                 "target_exists": "La cible existe déjà",
                 "planned_collision": "Collision de déplacements prévus",
                 "move_failed": "Échec du déplacement",
@@ -2819,6 +2829,13 @@
             "promptFailed": "Échec de l'envoi du prompt",
             "imageSourceMissing": "Aucune source d’image fournie",
             "noImageTargets": "Aucune cible d’image compatible dans le Workflow.\nCliquez avec le bouton droit sur un nœud Load Image dans ComfyUI → Mark as → Send Image Target",
+            "imageMarkerIgnored": "Marqueur Send Image Target ignoré sur le nœud « {title} » : ce nœud n’a pas d’entrée d’image. L’image sera envoyée à un autre nœud d’image.",
+            "imageTargetUnusable": "Le nœud marqué comme cible d’image « {title} » ne peut pas recevoir d’images : {reason}.\nEffacez le marqueur de ce nœud ou marquez un nœud Load Image.",
+            "imageTargetReasonUnavailable": "il n’a pas d’entrée d’image utilisable",
+            "imageTargetReasonDisabled": "il est muet ou contourné",
+            "imageTargetReasonExcluded": "il est exclu des cibles d’envoi",
+            "imageTargetReasonOutputFolder": "il charge les images depuis le dossier output de ComfyUI au lieu du dossier input",
+            "imageTargetReasonConnected": "son entrée d’image est connectée à un autre nœud",
             "imageSent": "Image envoyée au Workflow",
             "imageSendFailed": "Échec de l’envoi de l’image au Workflow : {message}",
             "imageSending": "Envoi de l’image au Workflow...",
@@ -2999,6 +3016,39 @@
             "shown": "Affiché {time}",
             "dismissed": "Ignoré {time}",
             "active": "Actif"
+        }
+    },
+    "extension": {
+        "title": "LM Civitai Extension",
+        "headline": "Utilisez LoRA Manager directement sur CivitAI",
+        "description": "Retrouvez votre bibliothèque locale et votre workflow de téléchargement sur CivitAI et CivArchive.",
+        "shortDescription": "Consultez l’état de votre bibliothèque locale et téléchargez des modèles, des Recipes et des workflows depuis CivitAI en un clic.",
+        "features": {
+            "libraryStatus": "Repérez d’un coup d’œil les modèles et versions déjà présents dans votre bibliothèque locale.",
+            "oneClickDownloads": "Téléchargez des modèles, des Recipes, des workflows et les composants requis en un clic.",
+            "downloadQueue": "Gérez les téléchargements parallèles et votre file d’attente sans quitter CivitAI."
+        },
+        "status": {
+            "optional": "Extension facultative",
+            "checking": "Vérification...",
+            "notDetected": "Non détectée",
+            "connected": "Connectée",
+            "connectedVersion": "Connectée · v{version}",
+            "licenseInactive": "Installée · licence Supporter inactive",
+            "updateRequired": "Mise à jour de l’extension requise"
+        },
+        "actions": {
+            "learnMore": "En savoir plus",
+            "installChrome": "Installer pour Chrome",
+            "installFirefox": "Installer pour Firefox",
+            "guide": "Guide d’utilisation",
+            "supporter": "Voir les options de soutien"
+        },
+        "trialNote": "Cette extension facultative comprend un essai de 7 jours avec toutes les fonctionnalités. Une licence Supporter valide est nécessaire pour continuer à l’utiliser. Les fonctionnalités principales de LoRA Manager ne nécessitent pas l’extension.",
+        "support": {
+            "title": "Soutenez le développement et débloquez LM Civitai Extension",
+            "description": "Les contributeurs reçoivent une licence d’extension en remerciement. Essayez toutes les fonctionnalités gratuitement pendant 7 jours, sans changement pour les fonctionnalités principales de LoRA Manager.",
+            "action": "En savoir plus et installer"
         }
     },
     "support": {
@@ -3493,6 +3543,10 @@
             "refreshNow": "Actualiser maintenant",
             "refreshingIn": "Actualisation dans",
             "seconds": "secondes"
+        },
+        "civitaiExtension": {
+            "title": "Utilisez LoRA Manager sur CivitAI",
+            "content": "Voyez quels modèles vous possédez déjà et téléchargez des modèles, des Recipes et des workflows en un clic avec LM Civitai Extension."
         },
         "communitySupport": {
             "title": "Soutenez l'avenir de LoRA Manager ❤️",

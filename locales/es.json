@@ -412,6 +412,7 @@
             "videoSettings": "Configuración de video",
             "cardPreview": "Vista previa de tarjeta",
             "layoutSettings": "Configuración de diseño",
+            "sorting": "Ordenación",
             "licenseIcons": "Iconos de licencia",
             "misc": "Varios",
             "backup": "Copias de seguridad",
@@ -484,8 +485,8 @@
             }
         },
         "videoSettings": {
-            "autoplayOnHover": "Reproducir videos automáticamente al pasar el ratón",
-            "autoplayOnHoverHelp": "Solo reproducir vistas previas de video al pasar el ratón sobre ellas"
+            "autoplayVideoPreviews": "Reproducir automáticamente las vistas previas de video",
+            "autoplayVideoPreviewsHelp": "Reproducir automáticamente las vistas previas de video. Si se desactiva, los videos solo se reproducen al pasar el ratón sobre ellos"
         },
         "cardPreview": {
             "cycleOnHover": "Cambiar imágenes de ejemplo al pasar el ratón",
@@ -776,6 +777,11 @@
             "notReadable": "La ruta no es legible",
             "notWritable": "La ruta no es escribible"
         },
+        "tagSortOrder": {
+            "title": "Orden personalizado de etiquetas",
+            "description": "Define el orden utilizado por la ordenación Orden personalizado de etiquetas. Separa las etiquetas con comas o saltos de línea. Los modelos sin una etiqueta coincidente aparecen al final. Esto no afecta a las carpetas de descarga ni de organización.",
+            "placeholder": "excellent, good, average, needs_review, untested"
+        },
         "priorityTags": {
             "title": "Etiquetas prioritarias",
             "description": "Personaliza el orden de prioridad de etiquetas para cada tipo de modelo (p. ej., character, concept, style(toon|toon_style))",
@@ -1047,6 +1053,9 @@
                 "usage": "Número de usos",
                 "usageDesc": "Más",
                 "usageAsc": "Menos",
+                "tagOrder": "Orden personalizado de etiquetas",
+                "tagOrderAsc": "Orden configurado",
+                "tagOrderDesc": "Orden configurado inverso",
                 "versionsCount": "Versiones locales",
                 "versionsCountDesc": "Más versiones primero",
                 "versionsCountAsc": "Menos versiones primero",
@@ -1989,6 +1998,7 @@
                 "outside_roots": "Fuera de las raíces de la biblioteca",
                 "missing_metadata": "Faltan metadatos",
                 "path_too_long": "Ruta de destino demasiado larga",
+                "category_root_changed": "Movimiento entre categorías",
                 "target_exists": "El destino ya existe",
                 "planned_collision": "Colisión de movimientos previstos",
                 "move_failed": "Error al mover",
@@ -2819,6 +2829,13 @@
             "promptFailed": "Error al enviar el prompt",
             "imageSourceMissing": "No se proporcionó ninguna fuente de imagen",
             "noImageTargets": "No hay destinos de imagen compatibles en el flujo de trabajo.\nHaz clic derecho en un nodo Load Image de ComfyUI → Mark as → Send Image Target",
+            "imageMarkerIgnored": "Se ignoró el marcador Send Image Target en el nodo «{title}»: este nodo no tiene entrada de imagen. Se enviará a otro nodo de imagen.",
+            "imageTargetUnusable": "El nodo marcado como destino de imagen «{title}» no puede recibir imágenes: {reason}.\nBorra el marcador de ese nodo o marca un nodo Load Image.",
+            "imageTargetReasonUnavailable": "no tiene una entrada de imagen utilizable",
+            "imageTargetReasonDisabled": "está silenciado u omitido",
+            "imageTargetReasonExcluded": "está excluido de los destinos de envío",
+            "imageTargetReasonOutputFolder": "carga imágenes desde la carpeta output de ComfyUI en lugar de la carpeta input",
+            "imageTargetReasonConnected": "su entrada de imagen está conectada a otro nodo",
             "imageSent": "Imagen enviada al flujo de trabajo",
             "imageSendFailed": "No se pudo enviar la imagen al flujo de trabajo: {message}",
             "imageSending": "Enviando la imagen al flujo de trabajo...",
@@ -2999,6 +3016,39 @@
             "shown": "Mostrado {time}",
             "dismissed": "Descartado {time}",
             "active": "Activo"
+        }
+    },
+    "extension": {
+        "title": "LM Civitai Extension",
+        "headline": "Usa LoRA Manager directamente en CivitAI",
+        "description": "Lleva tu biblioteca local y tu workflow de descarga a CivitAI y CivArchive.",
+        "shortDescription": "Consulta el estado de tu biblioteca local y descarga modelos, recetas y workflows desde CivitAI con un clic.",
+        "features": {
+            "libraryStatus": "Ve de un vistazo qué modelos y versiones ya están en tu biblioteca local.",
+            "oneClickDownloads": "Descarga modelos, recetas, workflows y componentes necesarios con un clic.",
+            "downloadQueue": "Gestiona las descargas paralelas y tu cola de descargas sin salir de CivitAI."
+        },
+        "status": {
+            "optional": "Extensión opcional",
+            "checking": "Comprobando...",
+            "notDetected": "No detectada",
+            "connected": "Conectada",
+            "connectedVersion": "Conectada · v{version}",
+            "licenseInactive": "Instalada · licencia de Supporter inactiva",
+            "updateRequired": "Actualización de la extensión necesaria"
+        },
+        "actions": {
+            "learnMore": "Más información",
+            "installChrome": "Instalar para Chrome",
+            "installFirefox": "Instalar para Firefox",
+            "guide": "Guía de uso",
+            "supporter": "Ver opciones de apoyo"
+        },
+        "trialNote": "Esta extensión opcional incluye una prueba de 7 días con todas las funciones. Para seguir usándola se necesita una licencia de Supporter válida. Las funciones principales de LoRA Manager no requieren la extensión.",
+        "support": {
+            "title": "Apoya el desarrollo y desbloquea LM Civitai Extension",
+            "description": "Los colaboradores reciben una licencia de la extensión como agradecimiento. Prueba todas las funciones gratis durante 7 días, sin cambios en las funciones principales de LoRA Manager.",
+            "action": "Más información e instalación"
         }
     },
     "support": {
@@ -3493,6 +3543,10 @@
             "refreshNow": "Actualizar ahora",
             "refreshingIn": "Actualizando en",
             "seconds": "segundos"
+        },
+        "civitaiExtension": {
+            "title": "Usa LoRA Manager en CivitAI",
+            "content": "Ve qué modelos ya tienes y descarga modelos, recetas y workflows con un clic mediante LM Civitai Extension."
         },
         "communitySupport": {
             "title": "Mantén LoRA Manager vivo con tu apoyo ❤️",

@@ -2,6 +2,7 @@ import asyncio
 import contextlib
 import json
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -88,9 +89,44 @@ async def test_get_opened_map_reloads_on_file_change(tmp_path, monkeypatch):
     stats.record_open("r1")
     await _wait_for_save(stats_file)
 
+    previous_ns = stats_file.stat().st_mtime_ns
     stats_file.write_text(json.dumps({"r2": 500.0}), encoding="utf-8")
+    # Filesystems with coarse or lazily updated timestamps (notably Windows)
+    # can keep the old mtime across a fast rewrite; advance it explicitly so
+    # this test deterministically exercises a timestamp change.
+    stats_module.os.utime(stats_file, ns=(previous_ns, previous_ns + 1_000_000))
     opened_map = stats.get_opened_map()
     assert opened_map == {"r2": 500.0}
+    await _finalize(tasks)
+
+
+@pytest.mark.asyncio
+async def test_get_opened_map_reloads_when_only_ns_mtime_changes(tmp_path, monkeypatch):
+    stats, tasks, settings_dir = _prepare(tmp_path, monkeypatch)
+    stats_file = settings_dir / "stats" / RecipeOpenStats.STATS_FILENAME
+    real_stat = stats_module.os.stat
+
+    def coarse_stat(*args, **kwargs):
+        result = real_stat(*args, **kwargs)
+        return SimpleNamespace(
+            st_mtime=0.0,
+            st_mtime_ns=result.st_mtime_ns,
+            st_size=result.st_size,
+        )
+
+    monkeypatch.setattr(stats_module.os, "stat", coarse_stat)
+
+    stats.record_open("r1")
+    await _wait_for_save(stats_file)
+    previous_ns = real_stat(stats_file).st_mtime_ns
+
+    stats_file.write_text(json.dumps({"r2": 500.0}), encoding="utf-8")
+    stats_module.os.utime(
+        stats_file,
+        ns=(previous_ns, previous_ns + 1000),
+    )
+
+    assert stats.get_opened_map() == {"r2": 500.0}
     await _finalize(tasks)
 
 
