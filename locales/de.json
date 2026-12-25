@@ -147,6 +147,7 @@
             "viewOnSource": "Auf {source} ansehen",
             "sendToWorkflow": "An ComfyUI senden (Klick: Anhängen, Shift+Klick: Ersetzen)",
             "copyLoRASyntax": "LoRA-Syntax kopieren",
+            "moreActions": "Weitere Aktionen",
             "checkpointNameCopied": "Checkpoint-Name kopiert",
             "toggleBlur": "Unschärfe umschalten",
             "show": "Anzeigen",
@@ -1088,6 +1089,12 @@
             "bulk": {
                 "title": "Massenoperationen",
                 "action": "Massenbearbeitung"
+            },
+            "selectAll": {
+                "action": "Alle auswählen",
+                "selectAllTitle": "Alle gefilterten Modelle auswählen (Ctrl/Cmd+A)",
+                "deselectAll": "Alle abwählen",
+                "deselectAllTitle": "Aktuelle Auswahl löschen"
             },
             "duplicates": {
                 "title": "Duplikate finden",

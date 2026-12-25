@@ -147,6 +147,7 @@
             "viewOnSource": "Открыть {source}",
             "sendToWorkflow": "Отправить в ComfyUI (Клик: Добавить, Shift+Клик: Заменить)",
             "copyLoRASyntax": "Копировать синтаксис LoRA",
+            "moreActions": "Другие действия",
             "checkpointNameCopied": "Имя checkpoint скопировано",
             "toggleBlur": "Переключить размытие",
             "show": "Показать",
@@ -1088,6 +1089,12 @@
             "bulk": {
                 "title": "Массовые операции",
                 "action": "Массово"
+            },
+            "selectAll": {
+                "action": "Выбрать все",
+                "selectAllTitle": "Выбрать все отфильтрованные модели (Ctrl/Cmd+A)",
+                "deselectAll": "Снять выделение со всех",
+                "deselectAllTitle": "Очистить текущий выбор"
             },
             "duplicates": {
                 "title": "Найти дубликаты",
