@@ -31,6 +31,7 @@ from ...services.model_file_service import (
 )
 from ...services.model_lifecycle_service import _require_path_in_library_roots
 from ...services.model_scanner import ReconcileScope
+from ...services.pending_delete_service import get_pending_delete_service
 from ...services.preview_asset_service import PreviewAssetService
 from ...services.service_registry import ServiceRegistry
 from ...services.settings_manager import SettingsManager, get_settings_manager
@@ -60,6 +61,7 @@ from ...utils.civitai_utils import (
 from ...utils.file_utils import calculate_sha256
 from ...utils.metadata_manager import MetadataManager
 from ...utils.paid_access import is_early_access_deadline_active
+from ...utils.preview_selection import normalize_preview_source, preview_source_for_url
 from ...utils.root_paths import normalize_root_identity
 from ...utils.sidecar_paths import get_metadata_path
 from ...utils.url_utils import relative_root_prefix
@@ -544,6 +546,28 @@ class ModelManagementHandler:
         self._tag_update_service = tag_update_service
         self._lifecycle_service = lifecycle_service
 
+    @staticmethod
+    async def _attach_undo_window_ms(result: object) -> None:
+        """Attach authoritative backend Undo window remaining ms when batch exists."""
+        if not isinstance(result, dict):
+            return
+        batch_ids: list[str] = []
+        single = result.get("batch_id")
+        if isinstance(single, str) and single:
+            batch_ids.append(single)
+        multi = result.get("batch_ids")
+        if isinstance(multi, list):
+            batch_ids.extend(b for b in multi if isinstance(b, str) and b)
+        if not batch_ids:
+            return
+        try:
+            service = await get_pending_delete_service()
+            remaining_ms = await service.remaining_undo_ms(batch_ids)
+            if remaining_ms is not None:
+                result["undo_expires_in_ms"] = remaining_ms
+        except Exception:  # pragma: no cover - defensive best-effort metadata
+            return
+
     async def delete_model(self, request: web.Request) -> web.Response:
         try:
             data = await request.json()
@@ -552,6 +576,7 @@ class ModelManagementHandler:
                 return web.Response(text="Model path is required", status=400)
 
             result = await self._lifecycle_service.delete_model(file_path)
+            await self._attach_undo_window_ms(result)
             _broadcast_models_changed()
             return web.json_response(result)
         except ValueError as exc:
@@ -874,12 +899,23 @@ class ModelManagementHandler:
                 )
 
             nsfw_level = 0
-            field = await reader.next()
-            if field and field.name == "nsfw_level":
-                try:
-                    nsfw_level = int((await field.read()).decode())
-                except (ValueError, TypeError):
-                    self._logger.warning("Invalid NSFW level format, using default 0")
+            preview_source: Optional[Dict[str, Any]] = None
+            while True:
+                field = await reader.next()
+                if field is None:
+                    break
+                if field.name == "nsfw_level":
+                    try:
+                        nsfw_level = int((await field.read()).decode())
+                    except (ValueError, TypeError):
+                        self._logger.warning("Invalid NSFW level format, using default 0")
+                elif field.name == "preview_source":
+                    try:
+                        parsed_source = json.loads((await field.read()).decode())
+                    except (ValueError, TypeError):
+                        parsed_source = None
+                    if isinstance(parsed_source, Mapping):
+                        preview_source = normalize_preview_source(parsed_source)
 
             result = await self._preview_service.replace_preview(
                 model_path=model_path,
@@ -889,6 +925,7 @@ class ModelManagementHandler:
                 nsfw_level=nsfw_level,
                 update_preview_in_cache=self._service.scanner.update_preview_in_cache,
                 metadata_loader=self._metadata_sync.load_local_metadata,
+                preview_source=preview_source,
             )
 
             return web.json_response(
@@ -898,6 +935,7 @@ class ModelManagementHandler:
                         str(result["preview_path"])
                     ),
                     "preview_nsfw_level": result["preview_nsfw_level"],
+                    "preview_source": result.get("preview_source"),
                 }
             )
         except Exception as exc:
@@ -987,6 +1025,36 @@ class ModelManagementHandler:
                 url_path = image_url
             original_filename = url_path.split("/")[-1] if "/" in url_path else None
 
+            raw_source = data.get("preview_source")
+            resolved_preview_source = (
+                normalize_preview_source(raw_source)
+                if isinstance(raw_source, Mapping)
+                else None
+            )
+            if resolved_preview_source is None:
+                try:
+                    local_meta = await self._metadata_sync.load_local_metadata(
+                        get_metadata_path(model_path)
+                    )
+                    civitai_data = (
+                        local_meta.get("civitai")
+                        if isinstance(local_meta, Mapping)
+                        else None
+                    )
+                    resolved_preview_source = preview_source_for_url(
+                        civitai_data, image_url
+                    )
+                except Exception as exc:
+                    self._logger.warning(
+                        "Failed to infer preview source for %s: %s",
+                        model_path,
+                        exc,
+                    )
+                    resolved_preview_source = {
+                        "type": "external",
+                        "url": image_url,
+                    }
+
             result = await self._preview_service.replace_preview(
                 model_path=model_path,
                 preview_data=preview_bytes,
@@ -995,6 +1063,7 @@ class ModelManagementHandler:
                 nsfw_level=nsfw_level,
                 update_preview_in_cache=self._service.scanner.update_preview_in_cache,
                 metadata_loader=self._metadata_sync.load_local_metadata,
+                preview_source=resolved_preview_source,
             )
 
             return web.json_response(
@@ -1004,6 +1073,7 @@ class ModelManagementHandler:
                         str(result["preview_path"])
                     ),
                     "preview_nsfw_level": result["preview_nsfw_level"],
+                    "preview_source": result.get("preview_source"),
                 }
             )
         except Exception as exc:
@@ -1219,6 +1289,7 @@ class ModelManagementHandler:
                 )
 
             result = await self._lifecycle_service.bulk_delete_models(file_paths)
+            await self._attach_undo_window_ms(result)
             _broadcast_models_changed()
             return web.json_response(result)
         except ValueError as exc:
@@ -1240,6 +1311,18 @@ class ModelManagementHandler:
                     },
                     status=400,
                 )
+
+            scanner = getattr(self._service, "scanner", None)
+            if scanner is not None and callable(getattr(scanner, "get_model_roots", None)):
+                try:
+                    for path in file_paths:
+                        _require_path_in_library_roots(
+                            path, scanner, label="file_path"
+                        )
+                except ValueError as exc:
+                    return web.json_response(
+                        {"success": False, "error": str(exc)}, status=400
+                    )
 
             results = await self._metadata_sync.verify_duplicate_hashes(
                 file_paths=file_paths,
@@ -1656,8 +1739,14 @@ class ModelQueryHandler:
 
         # Apply folder filter
         if filters.get("folder"):
-            folder = filters["folder"]
-            result = [m for m in result if m.get("folder", "").startswith(folder)]
+            # Match the folder and its subfolders, not "SDXL_old" for "SDXL"
+            folder = filters["folder"].rstrip("/")
+            result = [
+                m
+                for m in result
+                if m.get("folder", "") == folder
+                or m.get("folder", "").startswith(f"{folder}/")
+            ]
 
         # Apply favorites filter
         if filters.get("favorites_only"):
@@ -1893,6 +1982,28 @@ class ModelQueryHandler:
                 exc_info=True,
             )
             return web.json_response({"success": False, "error": str(exc)}, status=500)
+
+    async def get_model_details(self, request: web.Request) -> web.Response:
+        """Local cached details for deep links and the detail focus sheet."""
+        from .model_query_support import build_model_details_response
+
+        return await build_model_details_response(
+            self._service,
+            request,
+            logger=self._logger,
+            settings_manager_factory=get_settings_manager,
+        )
+
+    async def get_folder_index(self, request: web.Request) -> web.Response:
+        """Complete library-relative folder tree with subtree counts from cache."""
+        from .model_query_support import build_folder_index_response
+
+        return await build_folder_index_response(
+            self._service,
+            request,
+            cache_owner=self,
+            logger=self._logger,
+        )
 
     async def get_model_description(self, request: web.Request) -> web.Response:
         try:
@@ -2863,9 +2974,12 @@ class ModelCivitaiHandler:
             # Model-level tags travel with each version so the download
             # location step can preview download_root_rules tag matches.
             model_tags = response.get("tags") or []
+            model_name = response.get("name") or ""
 
             for version in versions:
                 version["modelTags"] = model_tags
+                version["modelName"] = model_name
+                version["modelType"] = model_type
                 version_id = None
                 version_id_raw = version.get("id")
                 if version_id_raw is not None:
@@ -4256,6 +4370,8 @@ class ModelHandlerSet:
             "get_model_preview_url": self.query.get_model_preview_url,
             "get_model_civitai_url": self.query.get_model_civitai_url,
             "get_model_metadata": self.query.get_model_metadata,
+            "get_model_details": self.query.get_model_details,
+            "get_folder_index": self.query.get_folder_index,
             "get_model_description": self.query.get_model_description,
             "get_relative_paths": self.query.get_relative_paths,
             "update_active_filters": self.query.update_active_filters,
