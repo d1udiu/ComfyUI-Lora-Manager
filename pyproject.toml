@@ -5,15 +5,18 @@ version = "1.3.4"
 license = {file = "LICENSE"}
 dependencies = [
     "aiohttp",
+    "aiohttp-socks",
     "jinja2", 
     "safetensors",
     "piexif",
     "Pillow",
     "olefile", # for getting rid of warning message
     "toml",
+    "numpy",
     "natsort",
     "GitPython",
     "aiosqlite",
+    "beautifulsoup4",
     "platformdirs",
     "pyyaml"
 ]
